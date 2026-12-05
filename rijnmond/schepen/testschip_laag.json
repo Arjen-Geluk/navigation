@@ -1,0 +1,9 @@
+{
+  "naam": "Testschip laag",
+  "doorvaarthoogte_m": 2.60,
+  "doorvaarthoogte_gestreken_m": null,
+  "diepgang_m": 1.00,
+  "snelheid_kn": 6.0,
+  "thuishaven": "Coolhaven, Rotterdam (achter de Kleine Parksluis)",
+  "opmerking": "Testschip zonder naam. Thuishaven achter de Kleine Parksluis met vaste overspanning. Snelheid, diepgang en thuishaven zijn aannames om te testen."
+}
