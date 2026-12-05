@@ -36,11 +36,15 @@ jobs:
         working-directory: rijnmond
         continue-on-error: true
         run: node beheer/haal_rmm.mjs
-      - name: Ruwe gegevens niet publiceren
-        run: rm -rf rijnmond/data/ruw
+      - name: Site samenstellen (zonder verborgen bestanden, zoals de oude publicatie vanuit main)
+        run: |
+          rm -rf rijnmond/data/ruw
+          mkdir _site
+          tar --exclude='./_site' --exclude='./.*' -cf - . | tar -xf - -C _site
+          find _site -maxdepth 2 | head -40
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: uitrol
         uses: actions/deploy-pages@v4
