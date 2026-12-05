@@ -40,10 +40,12 @@ function planDag(net, omg, schip, van, naar, dagStart, { vanUur = 6, totUur = 20
     if (!r.fout) opties.push(r);
   }
   if (!opties.length) return { dag: dagStart, status: 'rood' };
-  opties.sort((a, b) => a.reistijd - b.reistijd);
+  // bij daglicht gaat voor; daarna de kortste reistijd
+  const isD = o => o.trajecten.some(t => t.donker) ? 1 : 0;
+  opties.sort((a, b) => isD(a) - isD(b) || a.reistijd - b.reistijd);
   const r = opties[0], donker = r.trajecten.some(t => t.donker), zonderStroom = (r.soorten.geen || 0) > 0.2 * r.afstand;
-  const status = r.openingen || r.wacht > 30 * MIN || donker || r.gebeurtenissen.some(g => g.status === 'onbekend') ? 'oranje' : 'groen';
+  const status = r.openingen || r.wacht > 30 * MIN || donker || zonderStroom || r.gebeurtenissen.some(g => g.status === 'onbekend') ? 'oranje' : 'groen';
   // venster: alle vertrektijden waarvan de reistijd binnen 10% van de beste ligt
-  const goed = opties.filter(o => o.reistijd <= r.reistijd * 1.1).map(o => o.vertrek).sort((a, b) => a - b);
+  const goed = opties.filter(o => isD(o) === isD(r) && o.reistijd <= r.reistijd * 1.1).map(o => o.vertrek).sort((a, b) => a - b);
   return { dag: dagStart, status, route: r, venster: [goed[0], goed[goed.length - 1]], zonderStroom, opening: r.openingen > 0, donker };
 }

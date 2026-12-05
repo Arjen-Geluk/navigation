@@ -1,0 +1,40 @@
+# Vertrektool Rijnmond: ververst rijnmond/data/rmm.json (RWS-model Rijn-Maasmonding, stroom en waterstand per rivierkilometer)
+# uit Matroos. De browser kan Matroos niet zelf aanspreken (geen CORS), daarom staat de laatste run als JSON naast de pagina.
+# Het model draait elke 6 uur; deze workflow kijkt elke 3 uur en commit alleen als er een nieuwe run is.
+name: Rijnmond-gegevens verversen
+
+on:
+  schedule:
+    - cron: '20 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rijnmond-data
+  cancel-in-progress: false
+
+jobs:
+  verversen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Modelrun ophalen
+        working-directory: rijnmond
+        run: |
+          echo "OUD=$(node -p "require('./data/rmm.json').analyse")" >> "$GITHUB_ENV"
+          node beheer/haal_rmm.mjs
+      - name: Committen als er een nieuwe run is
+        run: |
+          NIEUW=$(node -p "require('./rijnmond/data/rmm.json').analyse")
+          if [ "$NIEUW" = "$OUD" ]; then echo "geen nieuwe run ($NIEUW)"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rijnmond/data/rmm.json
+          git commit -m "Rijnmond: modelrun Rijn-Maasmonding $NIEUW"
+          git push

@@ -28,13 +28,13 @@ function tekenKalender(uit) {
   const woord = { groen: TAAL === 'nl' ? 'goed' : 'good', oranje: TAAL === 'nl' ? 'haalbaar' : 'possible', rood: TAAL === 'nl' ? 'niet haalbaar' : 'not possible' };
   const cel = (d, i) => {
     const l = lokaal(d.dag + 12 * UUR), r = d.route;
-    const regels = [`<b>${l.d}-${l.m}</b>`, `<span class="st ${d.status}"></span>${woord[d.status]}`];
+    const regels = [`<b>${DAGEN[TAAL][l.wd]} ${l.d}-${l.m}</b>`, `<span class="st ${d.status}"></span>${woord[d.status]}`];
     if (r) {
       regels.push(`${klok(d.venster[0])}${d.venster[1] > d.venster[0] ? '–' + klok(d.venster[1]) : ''}`, duurTekst(r.reistijd));
       const m = [d.opening && tt('opening'), d.donker && tt('donker'), d.zonderStroom && tt('geenStroom'), r.wacht > 30 * MIN && `${duurTekst(r.wacht)} ${TAAL === 'nl' ? 'wachten' : 'waiting'}`].filter(Boolean);
       if (m.length) regels.push(`<span class="sub">${esc(m.join(', '))}</span>`);
     }
-    return `<button type="button" class="dag ${d.status}" data-i="${i}" title="${r ? esc(tt('kiesVertrek')) : ''}">${regels.join('<br>')}</button>`;
+    return `<button type="button" class="dag ${d.status}" data-i="${i}" title="${r ? esc(tt('kiesVertrek')) : ''}">${regels.map(x => `<span>${x}</span>`).join('')}</button>`;
   };
   $('kalender').innerHTML = `<div class="kalender">${kop}${'<div></div>'.repeat(leeg)}${uit.map(cel).join('')}</div>`;
   $('kalender').querySelectorAll('.dag').forEach(b => b.onclick = () => {
