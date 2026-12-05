@@ -1,19 +1,23 @@
 # Voortgang – Vertrektool Rijnmond
 
 ## Stand
-05-12-2026 (nacht): fase 1 grotendeels en fase 2 gebouwd; de 8 testreizen slagen (`npm test`).
-Fase 3 begonnen: `bron/pagina.html` (skelet met tabbladen Reis, Vertrektijden, Reisplan, Kaart, Weken vooruit, Schip,
-Bronnen & uitleg) en `bron/stijl.css` (tokens + nieuwe datakleuren) staan er. `bron/ui/` is nog leeg.
+06-12-2026: versie 1 af. Fase 1, 2 en 3 gebouwd; alle 12 tests slagen (8 testreizen + 4 voor de privé-laag, `npm test`).
+`index.html` werkt lokaal (`npm run toon` → http://localhost:8642/rijnmond/) en is op telefoonformaat gecontroleerd.
+`RAPPORT.md` is geschreven. Branch `rijnmond` is na Arjens akkoord ("akkoord", 05-12-2026) naar GitHub gepusht.
 
 ## Volgende stap
-Fase 3 verder: `bron/ui/*.js` schrijven (10_taal, 20_staat, 30_reis, 40_grafiek, 50_reisplan, 60_kaart, 70_plannen,
-80_schip, 85_bronnen, 90_start) tegen de element-id's in `bron/pagina.html`; daarna `beheer/bouw.mjs` (naar het
-voorbeeld van `wedstrijden/beheer/bouw.mjs`, met privacycontrole op namen uit `lokaal/rijnmond/`).
-Meting: één routeberekening kost 12–33 ms in Node, dus een vertrekgrafiek (96 vertrektijden) kan in de browser
-(in stukjes met een pauze per vertrektijd). Daarna: service worker + manifest, privé-laag (NLTides), `docs/BRONNEN.md`,
-GitHub Action voor `data/rmm.json`, landingspagina-tegel, visuele controle, `RAPPORT.md`, fase 4.
+Fase 4 (lijn 2): eigen open stroomatlas uit `fews_rmm_km` + astronomisch getij Hoek van Holland, toetsen tegen NLTides
+(ONTWERP §6d). Daarvoor is een NLTides-export nodig van de punten in *Open punten* (handeling van Arjen).
+Daarna: pull request `rijnmond` → `main` (na akkoord van Arjen).
 
 ## Gedaan
+- 06-12-2026: pagina (fase 3): `bron/pagina.html`, `bron/stijl.css`, `bron/ui/*.js`, `beheer/bouw.mjs` (privacycontrole op
+  namen en NLTides-ID's uit `lokaal/rijnmond/`); service worker `sw.js` + `manifest.webmanifest`; privé-laag
+  (`beheer/nltides.mjs`, verzonnen voorbeeld `tests/voorbeeld_nltides/`, `tests/prive.test.mjs`); `docs/BRONNEN.md`;
+  GitHub Action `.github/workflows/rijnmond-data.yml`; tegel op de landingspagina en regel in de root-`CLAUDE.md`;
+  nieuwe datakleuren (band-*, stroom-*) in het design system *Navigation* (tokens.json).
+- 06-12-2026: hwHoek: de bult tussen de twee laagwaters (agger) bij Hoek van Holland werd als hoogwater gezien; opgelost.
+- 06-12-2026: planningsstand kiest bij daglicht vóór kortste reistijd; dagen zonder stroomgegevens zijn oranje.
 - 05-12-2026: ontwerp, CLAUDE.md, testschepen.
 - 05-12-2026: branch `rijnmond` vanaf `main`.
 - Bronnen getoetst (details komen in `docs/BRONNEN.md`):
@@ -34,6 +38,10 @@ GitHub Action voor `data/rmm.json`, landingspagina-tegel, visuele controle, `RAP
 - Testreizen `tests/testreizen.test.mjs` (8 stuks) met `tests/momentopname.json` (run 05-12-2026 18 UTC): alle 8 slagen.
 
 ## Aannames
+- Vertrekgrafiek: groen = binnen 15% van de snelste reistijd en zonder opening of > 15 min wachten; planningsstand: venster =
+  vertrektijden binnen 10% van de beste, tussen 06:00 en 20:00, daglicht gaat voor.
+- Wind (Open-Meteo) alleen als waarschuwing op open water, vanaf 17 kn (5 Bft); niet in de vaartijd verwerkt.
+- Pagina: omgeving (waterstanden, modelrun) wordt in localStorage bewaard (~1 MB) voor gebruik zonder internet.
 - Testschepen: snelheid door het water 6 kn (aanname, alleen om te testen).
 - Schut- en wachttijd per sluis: 30 min; tijd voor een brugopening: 5 min.
 - Voormelding: uit de VIN-toelichting gelezen ("30 minuten voormelding", "2 uur van tevoren"); staat er niets: 0 min
@@ -49,6 +57,17 @@ GitHub Action voor `data/rmm.json`, landingspagina-tegel, visuele controle, `RAP
 - Feestdagen: Nieuwjaar, Pasen, Koningsdag, Bevrijdingsdag (lustrum), Hemelvaart, Pinksteren, Kerst.
 
 ## Open punten
+- **NLTides-export nodig (Arjen):** stroompunten op de Lek tussen Hagestein en Amerongen (daar heeft het RWS-model geen
+  stroming), ongeveer elke 2 km: 51,990 N 5,13 E · 51,977 N 5,19 E · 51,964 N 5,23 E (Culemborg) · 51,963 N 5,29 E ·
+  51,968 N 5,35 E · 51,969 N 5,40 E (Maurik) · 51,985 N 5,46 E (Amerongen); plus voor de toets van fase 4 een paar punten in
+  het RMM-gebied (Nieuwe Maas Leuvehaven, Hollandsche IJssel Krimpen, Noord, Oude Maas Spijkenisse, Dordtsche Kil). Zet
+  de XML's in `lokaal/rijnmond/nltides/` en draai `npm run nltides`.
+- **Repo-groei door de GitHub Action:** elke nieuwe modelrun is een commit van ~0,9 MB (4× per dag ≈ 1,3 GB per jaar in de
+  git-geschiedenis). Voorstel: GitHub Pages laten bouwen via een Action (artefact, geen commit) of de data op een aparte
+  branch met geforceerde push. Keuze van Arjen; tot dan staat de workflow er wel, maar draait pas na samenvoegen in `main`.
+- Design system: de nieuwe componenten (brugkaartje, tijdlijn, kalender, vertrekgrafiek) staan nog niet als component in
+  het design system, alleen de nieuwe kleuren.
+- Meldingen uit de rekenkern (redenen, waarschuwingen) zijn alleen Nederlands; de pagina zelf is NL/EN.
 - Snelheid en diepgang van de eigen schepen (`lokaal/rijnmond/`).
 - Grens op de Amer: Keizersveer?
 - Bedientijden Nieuwe Leuvebrug en Kleine Parksluis nalezen in het Rotterdamse besluit van 2024 (VIN geeft nu: Nieuwe Leuvebrug
@@ -59,4 +78,8 @@ GitHub Action voor `data/rmm.json`, landingspagina-tegel, visuele controle, `RAP
   niet gevonden is; tussenoplossing: stremmingen handmatig invoeren op de pagina.
 
 ## Ideeën – later
+- Stremmingen automatisch uit de NtS-berichten zodra het datumformaat van de API bekend is.
+- Afvoerscenario's (hoog/laag) in de planningsstand.
+- QR-code voor de deellink van het schip.
+- Engelse teksten voor de meldingen uit de rekenkern.
 - GPS-snelheid over de grond gebruiken om de opgegeven snelheid te controleren.
