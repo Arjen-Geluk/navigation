@@ -1,0 +1,22 @@
+{
+  "toelichting": "Vaste vertrek- en aankomstplaatsen (naast de jachthavens uit VIN). Ligging in graden WGS84 [lon, lat]; de pagina zoekt het dichtstbijzijnde punt op het vaarwegennetwerk.",
+  "plaatsen": [
+    { "id": "leuvehaven", "naam": "Leuvehaven, Rotterdam", "ll": [4.48322, 51.91600], "opmerking": "ligplaatsen achter de Nieuwe Leuvebrug" },
+    { "id": "coolhaven", "naam": "Coolhaven, Rotterdam (achter de Parksluizen)", "ll": [4.45600, 51.90810] },
+    { "id": "veerhaven", "naam": "Veerhaven, Rotterdam", "ll": [4.48111, 51.90572] },
+    { "id": "hvh", "naam": "Hoek van Holland (pieren)", "ll": [4.10000, 51.97900] },
+    { "id": "maassluis", "naam": "Maassluis", "ll": [4.25000, 51.91600] },
+    { "id": "gouda", "naam": "Gouda, jachthaven WV Gouda (via Julianasluis)", "ll": [4.690545, 52.012004] },
+    { "id": "schoonhoven", "naam": "Schoonhoven, buitenhaven", "ll": [4.850137, 51.942769] },
+    { "id": "vreeswijk", "naam": "Vreeswijk (Merwedekanaal, Koninginnensluis)", "ll": [5.09200, 52.00800] },
+    { "id": "maurik", "naam": "Eiland van Maurik (Nederrijn)", "ll": [5.40000, 51.96900], "opmerking": "ligging bij benadering (aanname): Nederrijn benedenstrooms van stuw en sluis Amerongen" },
+    { "id": "amerongen", "naam": "Amerongen (bovenstrooms van de stuw)", "ll": [5.42500, 51.97800] },
+    { "id": "gorinchem", "naam": "Gorinchem, 1e Voorhaven", "ll": [4.964915, 51.828873] },
+    { "id": "dordrecht", "naam": "Dordrecht, Wijnhaven", "ll": [4.670528, 51.818782] },
+    { "id": "biesbosch", "naam": "Sliedrechtse Biesbosch, passantenhaven Moldiep", "ll": [4.764644, 51.804964] },
+    { "id": "drimmelen", "naam": "Drimmelen, nieuwe jachthaven", "ll": [4.815631, 51.708395] },
+    { "id": "moerdijk", "naam": "Moerdijk (Hollandsch Diep)", "ll": [4.62000, 51.70800] },
+    { "id": "hellevoetsluis", "naam": "Hellevoetsluis", "ll": [4.134324, 51.823915] },
+    { "id": "spijkenisse", "naam": "Spijkenisse (Oude Maas)", "ll": [4.33500, 51.86200] }
+  ]
+}
