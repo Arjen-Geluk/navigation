@@ -1,13 +1,17 @@
 # Voortgang – Vertrektool Rijnmond
 
 ## Stand
-05-12-2026 (avond): fase 1 (bronnen) grotendeels en fase 2 (rekenmodel) gebouwd; de 8 testreizen slagen (`npm test`).
-Fase 3 (pagina) nog niet begonnen.
+05-12-2026 (nacht): fase 1 grotendeels en fase 2 gebouwd; de 8 testreizen slagen (`npm test`).
+Fase 3 begonnen: `bron/pagina.html` (skelet met tabbladen Reis, Vertrektijden, Reisplan, Kaart, Weken vooruit, Schip,
+Bronnen & uitleg) en `bron/stijl.css` (tokens + nieuwe datakleuren) staan er. `bron/ui/` is nog leeg.
 
 ## Volgende stap
-Fase 3: pagina bouwen (`bron/pagina.html`, `bron/stijl.css`, `bron/ui/*.js`, `beheer/bouw.mjs`) vanaf het skelet van
-`wedstrijden/bron/pagina.html` en het design system *Navigation*. Daarna service worker + manifest, privé-laag (NLTides),
-`docs/BRONNEN.md`, GitHub Action voor `data/rmm.json`, landingspagina-tegel, `RAPPORT.md`.
+Fase 3 verder: `bron/ui/*.js` schrijven (10_taal, 20_staat, 30_reis, 40_grafiek, 50_reisplan, 60_kaart, 70_plannen,
+80_schip, 85_bronnen, 90_start) tegen de element-id's in `bron/pagina.html`; daarna `beheer/bouw.mjs` (naar het
+voorbeeld van `wedstrijden/beheer/bouw.mjs`, met privacycontrole op namen uit `lokaal/rijnmond/`).
+Meting: één routeberekening kost 12–33 ms in Node, dus een vertrekgrafiek (96 vertrektijden) kan in de browser
+(in stukjes met een pauze per vertrektijd). Daarna: service worker + manifest, privé-laag (NLTides), `docs/BRONNEN.md`,
+GitHub Action voor `data/rmm.json`, landingspagina-tegel, visuele controle, `RAPPORT.md`, fase 4.
 
 ## Gedaan
 - 05-12-2026: ontwerp, CLAUDE.md, testschepen.
