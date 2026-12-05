@@ -1,0 +1,46 @@
+// Versheid van de gegevens en bronvermelding (harde eis, ONTWERP §9).
+function toonVersheid() {
+  const o = S.omg, b = G.netwerk.bron;
+  if (!o) { $('versheid').innerHTML = `<p class="sub">${tt('rekenen')}</p>`; return; }
+  const tot = r => r ? r.t0 + (r.a.length - 1) * r.dt : null;
+  const rijen = STATIONS.map(s => {
+    const st = o.stations[s.code] || {}, lg = laatsteGeldig(st.meting);
+    return `<tr><td>${esc(s.naam)}</td><td>${isFinite(lg) ? dk(lg) : '–'}</td><td>${st.verw ? dk(tot(st.verw)) : '–'}</td><td>${st.astro ? dk(tot(st.astro)) : '–'}</td></tr>`;
+  }).join('');
+  $('versheid').innerHTML = `
+    <dl class="gegevens">
+      <dt>${TAAL === 'nl' ? 'Opgehaald' : 'Fetched'}</dt><dd>${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
+      <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}, ${TAAL === 'nl' ? 'tot' : 'until'} ${isFinite(o.rmm.tot) ? dk(o.rmm.tot) : '–'}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
+      <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
+      ${S.prive ? `<dt>${TAAL === 'nl' ? 'Eigen stroomgegevens' : 'Own current data'}</dt><dd>${S.prive.punten.length} ${TAAL === 'nl' ? 'punten' : 'points'}${S.prive.van ? `, ${dk(S.prive.van)} – ${dk(S.prive.tot)}` : ''} · ${esc(S.prive.bron)}</dd>` : ''}
+      ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}
+    </dl>
+    ${o.fouten.length ? `<div class="melding let">${o.fouten.length} ${TAAL === 'nl' ? 'reeks(en) niet opgehaald' : 'series not fetched'}</div>` : ''}
+    <div class="tabelvak"><table class="tabel"><tr><th>${TAAL === 'nl' ? 'Station' : 'Station'}</th><th>${TAAL === 'nl' ? 'laatste meting' : 'last measured'}</th><th>${TAAL === 'nl' ? 'verwachting tot' : 'forecast until'}</th><th>${TAAL === 'nl' ? 'astronomisch tot' : 'astronomical until'}</th></tr>${rijen}</table></div>`;
+}
+
+const BRONNEN = [
+  { naam: 'Waterstanden (gemeten, verwachting, astronomisch)', eigenaar: 'Rijkswaterstaat', link: 'https://waterinfo.rws.nl', via: 'RWsOS-API rwsos.rws.nl/wb-api', licentie: 'open data (CC0)' },
+  { naam: 'Stroming en waterstand per rivierkilometer: model Rijn-Maasmonding (fews_rmm_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
+  { naam: 'Vaarwegen, bruggen (doorvaarthoogte), sluizen, bedientijden, marifoon, jachthavens, vaarwegdiepte', eigenaar: 'Rijkswaterstaat, vaarweginformatie.nl (FIS)', link: 'https://www.vaarweginformatie.nl', via: 'FIS-dataservice 1.3', licentie: 'open data (CC0)' },
+  { naam: 'Windverwachting', eigenaar: 'Open-Meteo', link: 'https://open-meteo.com', via: 'api.open-meteo.com', licentie: 'CC BY 4.0' },
+  { naam: 'Kaart', eigenaar: 'Esri (World Topo, World Imagery), OpenSeaMap', link: 'https://www.openseamap.org', via: 'kaarttegels', licentie: '© Esri; OpenSeaMap CC BY-SA 2.0' },
+  { naam: 'Kaartbibliotheek', eigenaar: 'Leaflet', link: 'https://leafletjs.com', via: 'inline in de pagina', licentie: 'BSD-2' }
+];
+function toonBronnen() {
+  const b = G.netwerk.bron;
+  const stempel = { 0: S.omg ? dk(Date.parse(S.omg.opgehaald)) : '–', 1: S.omg?.rmm.analyse ? 'run ' + dk(Date.parse(S.omg.rmm.analyse)) : (b.rmm?.run ? 'run ' + dk(Date.parse(b.rmm.run)) : '–'), 2: dk(Date.parse(b.vin.opgehaald)), 3: S.wind ? dk(S.wind.opgehaald) : '–' };
+  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.${stempel[i] ? ` ${TAAL === 'nl' ? 'Tijdstempel' : 'Timestamp'}: ${stempel[i]}.` : ''}</li>`).join('')}
+    ${S.prive ? `<li><b>${TAAL === 'nl' ? 'Eigen stroomgegevens (privé-laag)' : 'Own current data (private layer)'}</b>: ${esc(S.prive.bron)}. ${TAAL === 'nl' ? 'Alleen in deze browser, voor eigen gebruik.' : 'Only in this browser, for own use.'}</li>` : ''}</ul>`;
+  $('uitleg').innerHTML = TAAL === 'nl' ? `<h2>Uitleg</h2>
+    <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
+    <ul><li><b>Bruggen</b>: vrije hoogte = onderkant brug (m NAP) − waterstand ter plekke (m NAP). De brug past als de vrije hoogte minstens de doorvaarthoogte is. Er zit <b>geen marge</b> in: de getoonde ruimte in cm is wat overblijft, de schipper beslist. Past de brug niet, dan kiest de tool het snelste van: wachten op lager water of een opening binnen de bedientijd (met voormelding).</li>
+    <li><b>Waterstand</b>: gemeten tot nu, daarna de verwachting (model of RWS-eindverwachting), daarna astronomisch getij. Bij elke waarde staat de bron en het soort.</li>
+    <li><b>Stroming</b>: uit het RWS-model Rijn-Maasmonding (ongeveer 7 dagen vooruit). Daarna, of op de Lek boven Hagestein, is de stroming niet bekend en wordt met 0 gerekend; dat staat er dan bij. Met eigen stroomgegevens (privé-laag) rekent de tool daar met astronomische stroom.</li>
+    <li><b>Sluizen</b>: bedientijden uit vaarweginformatie.nl, met feestdagen; schutten rekent 30 minuten (aanname).</li>
+    <li><b>Diepgang</b> telt alleen in de Biesbosch: waterstand − bodem (m NAP) moet minstens de diepgang zijn.</li>
+    <li><b>Stremmingen</b>: lees de berichten aan de scheepvaart en voer een stremming zelf in onder Schip.</li>
+    <li><b>Kleuren</b>: groen = goed, oranje = haalbaar met opening, wachten of iets onbekends, rood = niet haalbaar. De status staat er altijd ook in woorden bij.</li></ul>
+    <p>Werkt zonder internet: de pagina en de laatst opgehaalde gegevens blijven bewaard (de datum staat bovenaan). Op de telefoon: "Toevoegen aan beginscherm".</p>`
+    : `<h2>Help</h2><p>The tool computes the fastest passage over the fairway network around Rotterdam, with the current along the fairway and waiting at bridges and locks. Bridge clearance = bridge underside (m NAP) − local water level (m NAP), with <b>no margin</b>: the clearance shown in cm is what remains, the skipper decides. Water level: measured until now, then forecast, then astronomical. Current: RWS Rhine-Meuse estuary model (about 7 days ahead); beyond that no current is used unless you load your own data. Official notices to skippers always prevail.</p>`;
+}

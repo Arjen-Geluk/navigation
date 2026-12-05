@@ -1,0 +1,15 @@
+{
+  "name": "Vertrektool Rijnmond",
+  "short_name": "Rijnmond",
+  "description": "Wanneer vertrek je het best en wanneer kom je aan, op de rivieren en kanalen rond Rotterdam.",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#12263F",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312263F'/%3E%3Cpath d='M16 2.5 L18.8 11.2 L27.5 14 L18.8 16.8 L16 25.5 L13.2 16.8 L4.5 14 L13.2 11.2 Z' fill='%23C9A24A'/%3E%3Crect x='8' y='27.5' width='16' height='2' rx='1' fill='%23F3EDE0'/%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,69 @@
+// Schip invoeren en bewaren (alleen in deze browser), deellink, stremmingen en de privé-laag (eigen stroomgegevens).
+function toonSchip() {
+  $('schipKeuze').innerHTML = SCHEPEN.lijst.map(s => `<option value="${s.id}">${esc(s.naam)}</option>`).join('');
+  $('schipKeuze').value = SCHEPEN.actief;
+  const s = actiefSchip();
+  $('sNaam').value = s.naam; $('sHoogte').value = s.hoogte; $('sGestreken').value = s.gestreken ?? ''; $('sDiepgang').value = s.diepgang;
+  $('sSnelheid').value = s.snelheid; $('sThuis').value = s.thuis || 'p:leuvehaven'; $('sMetGestreken').checked = !!s.metGestreken;
+  toonKop();
+}
+function leesSchipForm() {
+  const g = id => parseFloat(String($(id).value).replace(',', '.'));
+  const s = { id: SCHEPEN.actief, naam: $('sNaam').value.trim() || (TAAL === 'nl' ? 'Mijn schip' : 'My vessel'), hoogte: g('sHoogte'), gestreken: isFinite(g('sGestreken')) ? g('sGestreken') : null,
+    diepgang: g('sDiepgang'), snelheid: g('sSnelheid'), thuis: $('sThuis').value, metGestreken: $('sMetGestreken').checked };
+  const fout = [!(s.hoogte > 0.3 && s.hoogte < 40) && tt('hoogte'), !(s.diepgang > 0.1 && s.diepgang < 6) && tt('diepgang'), !(s.snelheid >= 1 && s.snelheid <= 20) && tt('snelheid')].filter(Boolean);
+  return fout.length ? { fout: (TAAL === 'nl' ? 'Controleer: ' : 'Check: ') + fout.join(', ') } : s;
+}
+function bewaarSchip() {
+  const s = leesSchipForm();
+  if (s.fout) { melding($('schipMelding'), esc(s.fout), 'fout'); return false; }
+  SCHEPEN.lijst = SCHEPEN.lijst.map(x => x.id === s.id ? s : x);
+  const ok = bewaarSchepen(); S.reeks = null;
+  melding($('schipMelding'), ok ? (TAAL === 'nl' ? 'Bewaard in deze browser.' : 'Saved in this browser.') : (TAAL === 'nl' ? 'Bewaren lukt niet (privé-venster?).' : 'Could not save.'), ok ? 'ok' : 'let');
+  toonSchip(); return true;
+}
+// deellink: de scheepsgegevens staan in het #-deel van de link (wordt niet naar de server gestuurd)
+const b64url = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const uitB64url = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+function schipLink() {
+  const s = actiefSchip(), u = new URL(location.href);
+  u.hash = 'schip=' + b64url(JSON.stringify({ n: s.naam, h: s.hoogte, g: s.gestreken, d: s.diepgang, v: s.snelheid, t: s.thuis }));
+  return u.toString();
+}
+function schipUitLink(h) {
+  try {
+    const o = JSON.parse(uitB64url(h)), s = { id: 's' + Date.now(), naam: String(o.n).slice(0, 40), hoogte: +o.h, gestreken: o.g == null ? null : +o.g, diepgang: +o.d, snelheid: +o.v, thuis: o.t || 'p:leuvehaven', metGestreken: false };
+    if (!(s.hoogte > 0 && s.diepgang > 0 && s.snelheid > 0)) return;
+    if (!confirm((TAAL === 'nl' ? 'Schip uit de link toevoegen: ' : 'Add vessel from link: ') + `${s.naam} (${komma(s.hoogte, 2)} m)?`)) return;
+    SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip();
+  } catch { /* ongeldige link */ }
+}
+
+// ---- stremmingen ----
+function vulStremKeuze() {
+  const kw = NET.kunstwerken.filter(k => k.naam).sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
+  $('stremKw').innerHTML = kw.map(k => `<option value="${k.id}">${esc(k.naam)}${k.plaats ? ' (' + esc(k.plaats) + ')' : ''}</option>`).join('');
+}
+function toonStremmingen() {
+  $('stremLijst').innerHTML = STREMMINGEN.map((s, i) => `<li>${esc(NET.kunstwerken.find(k => k.id === s.kunstwerk)?.naam || s.kunstwerk)}: ${dk(s.van)} – ${dk(s.tot)} <button type="button" class="knop stil klein" data-weg="${i}">${esc(tt('verwijder'))}</button></li>`).join('');
+  $('stremLijst').querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { STREMMINGEN.splice(+b.dataset.weg, 1); zetStremmingen(); toonStremmingen(); S.reeks = null; });
+}
+function voegStremmingToe() {
+  const van = uitInvoer($('stremVan').value) ?? Date.now(), tot = uitInvoer($('stremTot').value);
+  if (!tot || tot <= van) { alert(TAAL === 'nl' ? 'Vul een eindtijd na de begintijd in.' : 'Enter an end time after the start.'); return; }
+  STREMMINGEN.push({ kunstwerk: $('stremKw').value, van, tot, tekst: TAAL === 'nl' ? 'handmatig ingevoerd' : 'entered manually' });
+  zetStremmingen(); toonStremmingen(); S.reeks = null;
+}
+
+// ---- privé-laag: NLTides-export (XML) of het privé-bestand (JSON) inladen ----
+async function laadPriveBestanden(files) {
+  const invoer = [];
+  try {
+    for (const f of files) { const tekst = await f.text(); invoer.push(/^\s*[{[]/.test(tekst) ? JSON.parse(tekst) : tekst); }
+    const p = maakPrive(invoer);
+    zetPrive(p); S.reeks = null;
+    const bewaard = opslag.zet('prive', priveNaarJson(p));
+    melding($('priveMelding'), `${p.punten.length} ${TAAL === 'nl' ? 'punt(en) geladen' : 'point(s) loaded'}${p.van ? `, ${dk(p.van)} – ${dk(p.tot)}` : ''}. ${esc(p.bron)}. ${bewaard ? (TAAL === 'nl' ? 'Bewaard in deze browser.' : 'Saved in this browser.') : (TAAL === 'nl' ? 'Te groot om te bewaren: na herladen opnieuw kiezen.' : 'Too large to save.')}`, 'ok');
+  } catch (e) { melding($('priveMelding'), esc(e.message), 'fout'); }
+}
+function vergeetPrive() { opslag.weg('prive'); zetPrive(null); if (S.omg) S.omg.prive = null; S.reeks = null; melding($('priveMelding'), TAAL === 'nl' ? 'Eigen stroomgegevens verwijderd.' : 'Own current data removed.', 'ok'); }

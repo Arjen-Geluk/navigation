@@ -1,0 +1,2896 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- VERZONNEN voorbeeld in het formaat van de NLTides-export; geen echte stroomgegevens. -->
+<Stream>
+  <Info>
+    <ID>VOORBEELD01</ID>
+    <Name>51.964,5.23</Name>
+    <Lat>51.964</Lat>
+    <Lon>5.23</Lon>
+    <StartDate>5-12-2026</StartDate>
+    <Duration units="days">4</Duration>
+    <SampleRate units="minutes">10</SampleRate>
+    <TimeZone>MET</TimeZone>
+  </Info>
+  <Rates>
+    <Rate>
+      <Time>5-12-2026 00:00</Time>
+      <Speed>0.4500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 00:10</Time>
+      <Speed>0.4584</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 00:20</Time>
+      <Speed>0.4668</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 00:30</Time>
+      <Speed>0.4750</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 00:40</Time>
+      <Speed>0.4831</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 00:50</Time>
+      <Speed>0.4909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 01:00</Time>
+      <Speed>0.4985</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 01:10</Time>
+      <Speed>0.5057</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 01:20</Time>
+      <Speed>0.5125</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 01:30</Time>
+      <Speed>0.5188</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 01:40</Time>
+      <Speed>0.5247</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 01:50</Time>
+      <Speed>0.5300</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 02:00</Time>
+      <Speed>0.5348</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 02:10</Time>
+      <Speed>0.5390</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 02:20</Time>
+      <Speed>0.5425</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 02:30</Time>
+      <Speed>0.5454</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 02:40</Time>
+      <Speed>0.5476</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 02:50</Time>
+      <Speed>0.5491</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 03:00</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 03:10</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 03:20</Time>
+      <Speed>0.5493</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 03:30</Time>
+      <Speed>0.5480</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 03:40</Time>
+      <Speed>0.5460</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 03:50</Time>
+      <Speed>0.5433</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 04:00</Time>
+      <Speed>0.5399</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 04:10</Time>
+      <Speed>0.5359</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 04:20</Time>
+      <Speed>0.5313</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 04:30</Time>
+      <Speed>0.5261</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 04:40</Time>
+      <Speed>0.5203</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 04:50</Time>
+      <Speed>0.5141</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 05:00</Time>
+      <Speed>0.5074</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 05:10</Time>
+      <Speed>0.5003</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 05:20</Time>
+      <Speed>0.4928</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 05:30</Time>
+      <Speed>0.4851</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 05:40</Time>
+      <Speed>0.4771</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 05:50</Time>
+      <Speed>0.4689</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 06:00</Time>
+      <Speed>0.4605</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 06:10</Time>
+      <Speed>0.4521</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 06:20</Time>
+      <Speed>0.4437</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 06:30</Time>
+      <Speed>0.4353</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 06:40</Time>
+      <Speed>0.4270</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 06:50</Time>
+      <Speed>0.4189</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 07:00</Time>
+      <Speed>0.4110</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 07:10</Time>
+      <Speed>0.4034</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 07:20</Time>
+      <Speed>0.3961</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 07:30</Time>
+      <Speed>0.3892</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 07:40</Time>
+      <Speed>0.3827</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 07:50</Time>
+      <Speed>0.3767</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 08:00</Time>
+      <Speed>0.3713</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 08:10</Time>
+      <Speed>0.3663</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 08:20</Time>
+      <Speed>0.3620</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 08:30</Time>
+      <Speed>0.3583</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 08:40</Time>
+      <Speed>0.3553</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 08:50</Time>
+      <Speed>0.3529</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 09:00</Time>
+      <Speed>0.3512</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 09:10</Time>
+      <Speed>0.3503</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 09:20</Time>
+      <Speed>0.3500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 09:30</Time>
+      <Speed>0.3504</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 09:40</Time>
+      <Speed>0.3516</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 09:50</Time>
+      <Speed>0.3535</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 10:00</Time>
+      <Speed>0.3560</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 10:10</Time>
+      <Speed>0.3592</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 10:20</Time>
+      <Speed>0.3630</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 10:30</Time>
+      <Speed>0.3675</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 10:40</Time>
+      <Speed>0.3726</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 10:50</Time>
+      <Speed>0.3782</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 11:00</Time>
+      <Speed>0.3843</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 11:10</Time>
+      <Speed>0.3909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 11:20</Time>
+      <Speed>0.3979</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 11:30</Time>
+      <Speed>0.4053</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 11:40</Time>
+      <Speed>0.4130</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 11:50</Time>
+      <Speed>0.4209</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 12:00</Time>
+      <Speed>0.4291</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 12:10</Time>
+      <Speed>0.4374</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 12:20</Time>
+      <Speed>0.4458</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 12:30</Time>
+      <Speed>0.4542</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 12:40</Time>
+      <Speed>0.4626</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 12:50</Time>
+      <Speed>0.4709</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 13:00</Time>
+      <Speed>0.4791</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 13:10</Time>
+      <Speed>0.4870</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 13:20</Time>
+      <Speed>0.4947</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 13:30</Time>
+      <Speed>0.5021</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 13:40</Time>
+      <Speed>0.5091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 13:50</Time>
+      <Speed>0.5157</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 14:00</Time>
+      <Speed>0.5218</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 14:10</Time>
+      <Speed>0.5274</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 14:20</Time>
+      <Speed>0.5325</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 14:30</Time>
+      <Speed>0.5370</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 14:40</Time>
+      <Speed>0.5408</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 14:50</Time>
+      <Speed>0.5440</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 15:00</Time>
+      <Speed>0.5465</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 15:10</Time>
+      <Speed>0.5484</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 15:20</Time>
+      <Speed>0.5496</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 15:30</Time>
+      <Speed>0.5500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 15:40</Time>
+      <Speed>0.5497</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 15:50</Time>
+      <Speed>0.5488</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 16:00</Time>
+      <Speed>0.5471</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 16:10</Time>
+      <Speed>0.5447</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 16:20</Time>
+      <Speed>0.5417</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 16:30</Time>
+      <Speed>0.5380</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 16:40</Time>
+      <Speed>0.5337</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 16:50</Time>
+      <Speed>0.5287</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 17:00</Time>
+      <Speed>0.5233</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 17:10</Time>
+      <Speed>0.5173</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 17:20</Time>
+      <Speed>0.5108</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 17:30</Time>
+      <Speed>0.5039</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 17:40</Time>
+      <Speed>0.4966</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 17:50</Time>
+      <Speed>0.4890</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 18:00</Time>
+      <Speed>0.4811</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 18:10</Time>
+      <Speed>0.4730</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 18:20</Time>
+      <Speed>0.4647</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 18:30</Time>
+      <Speed>0.4563</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 18:40</Time>
+      <Speed>0.4479</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 18:50</Time>
+      <Speed>0.4395</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 19:00</Time>
+      <Speed>0.4311</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 19:10</Time>
+      <Speed>0.4229</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 19:20</Time>
+      <Speed>0.4149</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 19:30</Time>
+      <Speed>0.4072</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 19:40</Time>
+      <Speed>0.3997</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 19:50</Time>
+      <Speed>0.3926</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 20:00</Time>
+      <Speed>0.3859</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 20:10</Time>
+      <Speed>0.3797</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 20:20</Time>
+      <Speed>0.3739</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 20:30</Time>
+      <Speed>0.3687</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 20:40</Time>
+      <Speed>0.3641</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 20:50</Time>
+      <Speed>0.3601</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 21:00</Time>
+      <Speed>0.3567</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 21:10</Time>
+      <Speed>0.3540</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 21:20</Time>
+      <Speed>0.3520</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 21:30</Time>
+      <Speed>0.3507</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 21:40</Time>
+      <Speed>0.3501</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 21:50</Time>
+      <Speed>0.3501</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 22:00</Time>
+      <Speed>0.3509</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 22:10</Time>
+      <Speed>0.3524</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 22:20</Time>
+      <Speed>0.3546</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 22:30</Time>
+      <Speed>0.3575</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 22:40</Time>
+      <Speed>0.3610</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 22:50</Time>
+      <Speed>0.3652</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 23:00</Time>
+      <Speed>0.3700</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 23:10</Time>
+      <Speed>0.3753</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 23:20</Time>
+      <Speed>0.3812</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 23:30</Time>
+      <Speed>0.3875</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 23:40</Time>
+      <Speed>0.3943</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>5-12-2026 23:50</Time>
+      <Speed>0.4015</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 00:00</Time>
+      <Speed>0.4091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 00:10</Time>
+      <Speed>0.4169</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 00:20</Time>
+      <Speed>0.4250</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 00:30</Time>
+      <Speed>0.4332</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 00:40</Time>
+      <Speed>0.4416</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 00:50</Time>
+      <Speed>0.4500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 01:00</Time>
+      <Speed>0.4584</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 01:10</Time>
+      <Speed>0.4668</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 01:20</Time>
+      <Speed>0.4750</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 01:30</Time>
+      <Speed>0.4831</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 01:40</Time>
+      <Speed>0.4909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 01:50</Time>
+      <Speed>0.4985</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 02:00</Time>
+      <Speed>0.5057</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 02:10</Time>
+      <Speed>0.5125</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 02:20</Time>
+      <Speed>0.5188</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 02:30</Time>
+      <Speed>0.5247</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 02:40</Time>
+      <Speed>0.5300</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 02:50</Time>
+      <Speed>0.5348</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 03:00</Time>
+      <Speed>0.5390</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 03:10</Time>
+      <Speed>0.5425</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 03:20</Time>
+      <Speed>0.5454</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 03:30</Time>
+      <Speed>0.5476</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 03:40</Time>
+      <Speed>0.5491</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 03:50</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 04:00</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 04:10</Time>
+      <Speed>0.5493</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 04:20</Time>
+      <Speed>0.5480</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 04:30</Time>
+      <Speed>0.5460</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 04:40</Time>
+      <Speed>0.5433</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 04:50</Time>
+      <Speed>0.5399</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 05:00</Time>
+      <Speed>0.5359</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 05:10</Time>
+      <Speed>0.5313</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 05:20</Time>
+      <Speed>0.5261</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 05:30</Time>
+      <Speed>0.5203</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 05:40</Time>
+      <Speed>0.5141</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 05:50</Time>
+      <Speed>0.5074</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 06:00</Time>
+      <Speed>0.5003</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 06:10</Time>
+      <Speed>0.4928</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 06:20</Time>
+      <Speed>0.4851</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 06:30</Time>
+      <Speed>0.4771</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 06:40</Time>
+      <Speed>0.4689</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 06:50</Time>
+      <Speed>0.4605</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 07:00</Time>
+      <Speed>0.4521</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 07:10</Time>
+      <Speed>0.4437</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 07:20</Time>
+      <Speed>0.4353</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 07:30</Time>
+      <Speed>0.4270</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 07:40</Time>
+      <Speed>0.4189</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 07:50</Time>
+      <Speed>0.4110</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 08:00</Time>
+      <Speed>0.4034</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 08:10</Time>
+      <Speed>0.3961</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 08:20</Time>
+      <Speed>0.3892</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 08:30</Time>
+      <Speed>0.3827</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 08:40</Time>
+      <Speed>0.3767</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 08:50</Time>
+      <Speed>0.3713</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 09:00</Time>
+      <Speed>0.3663</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 09:10</Time>
+      <Speed>0.3620</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 09:20</Time>
+      <Speed>0.3583</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 09:30</Time>
+      <Speed>0.3553</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 09:40</Time>
+      <Speed>0.3529</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 09:50</Time>
+      <Speed>0.3512</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 10:00</Time>
+      <Speed>0.3503</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 10:10</Time>
+      <Speed>0.3500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 10:20</Time>
+      <Speed>0.3504</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 10:30</Time>
+      <Speed>0.3516</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 10:40</Time>
+      <Speed>0.3535</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 10:50</Time>
+      <Speed>0.3560</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 11:00</Time>
+      <Speed>0.3592</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 11:10</Time>
+      <Speed>0.3630</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 11:20</Time>
+      <Speed>0.3675</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 11:30</Time>
+      <Speed>0.3726</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 11:40</Time>
+      <Speed>0.3782</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 11:50</Time>
+      <Speed>0.3843</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 12:00</Time>
+      <Speed>0.3909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 12:10</Time>
+      <Speed>0.3979</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 12:20</Time>
+      <Speed>0.4053</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 12:30</Time>
+      <Speed>0.4130</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 12:40</Time>
+      <Speed>0.4209</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 12:50</Time>
+      <Speed>0.4291</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 13:00</Time>
+      <Speed>0.4374</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 13:10</Time>
+      <Speed>0.4458</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 13:20</Time>
+      <Speed>0.4542</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 13:30</Time>
+      <Speed>0.4626</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 13:40</Time>
+      <Speed>0.4709</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 13:50</Time>
+      <Speed>0.4791</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 14:00</Time>
+      <Speed>0.4870</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 14:10</Time>
+      <Speed>0.4947</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 14:20</Time>
+      <Speed>0.5021</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 14:30</Time>
+      <Speed>0.5091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 14:40</Time>
+      <Speed>0.5157</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 14:50</Time>
+      <Speed>0.5218</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 15:00</Time>
+      <Speed>0.5274</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 15:10</Time>
+      <Speed>0.5325</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 15:20</Time>
+      <Speed>0.5370</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 15:30</Time>
+      <Speed>0.5408</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 15:40</Time>
+      <Speed>0.5440</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 15:50</Time>
+      <Speed>0.5465</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 16:00</Time>
+      <Speed>0.5484</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 16:10</Time>
+      <Speed>0.5496</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 16:20</Time>
+      <Speed>0.5500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 16:30</Time>
+      <Speed>0.5497</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 16:40</Time>
+      <Speed>0.5488</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 16:50</Time>
+      <Speed>0.5471</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 17:00</Time>
+      <Speed>0.5447</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 17:10</Time>
+      <Speed>0.5417</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 17:20</Time>
+      <Speed>0.5380</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 17:30</Time>
+      <Speed>0.5337</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 17:40</Time>
+      <Speed>0.5287</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 17:50</Time>
+      <Speed>0.5233</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 18:00</Time>
+      <Speed>0.5173</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 18:10</Time>
+      <Speed>0.5108</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 18:20</Time>
+      <Speed>0.5039</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 18:30</Time>
+      <Speed>0.4966</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 18:40</Time>
+      <Speed>0.4890</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 18:50</Time>
+      <Speed>0.4811</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 19:00</Time>
+      <Speed>0.4730</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 19:10</Time>
+      <Speed>0.4647</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 19:20</Time>
+      <Speed>0.4563</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 19:30</Time>
+      <Speed>0.4479</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 19:40</Time>
+      <Speed>0.4395</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 19:50</Time>
+      <Speed>0.4311</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 20:00</Time>
+      <Speed>0.4229</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 20:10</Time>
+      <Speed>0.4149</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 20:20</Time>
+      <Speed>0.4072</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 20:30</Time>
+      <Speed>0.3997</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 20:40</Time>
+      <Speed>0.3926</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 20:50</Time>
+      <Speed>0.3859</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 21:00</Time>
+      <Speed>0.3797</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 21:10</Time>
+      <Speed>0.3739</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 21:20</Time>
+      <Speed>0.3687</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 21:30</Time>
+      <Speed>0.3641</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 21:40</Time>
+      <Speed>0.3601</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 21:50</Time>
+      <Speed>0.3567</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 22:00</Time>
+      <Speed>0.3540</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 22:10</Time>
+      <Speed>0.3520</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 22:20</Time>
+      <Speed>0.3507</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 22:30</Time>
+      <Speed>0.3501</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 22:40</Time>
+      <Speed>0.3501</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 22:50</Time>
+      <Speed>0.3509</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 23:00</Time>
+      <Speed>0.3524</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 23:10</Time>
+      <Speed>0.3546</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 23:20</Time>
+      <Speed>0.3575</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 23:30</Time>
+      <Speed>0.3610</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 23:40</Time>
+      <Speed>0.3652</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>6-12-2026 23:50</Time>
+      <Speed>0.3700</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 00:00</Time>
+      <Speed>0.3753</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 00:10</Time>
+      <Speed>0.3812</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 00:20</Time>
+      <Speed>0.3875</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 00:30</Time>
+      <Speed>0.3943</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 00:40</Time>
+      <Speed>0.4015</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 00:50</Time>
+      <Speed>0.4091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 01:00</Time>
+      <Speed>0.4169</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 01:10</Time>
+      <Speed>0.4250</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 01:20</Time>
+      <Speed>0.4332</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 01:30</Time>
+      <Speed>0.4416</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 01:40</Time>
+      <Speed>0.4500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 01:50</Time>
+      <Speed>0.4584</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 02:00</Time>
+      <Speed>0.4668</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 02:10</Time>
+      <Speed>0.4750</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 02:20</Time>
+      <Speed>0.4831</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 02:30</Time>
+      <Speed>0.4909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 02:40</Time>
+      <Speed>0.4985</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 02:50</Time>
+      <Speed>0.5057</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 03:00</Time>
+      <Speed>0.5125</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 03:10</Time>
+      <Speed>0.5188</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 03:20</Time>
+      <Speed>0.5247</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 03:30</Time>
+      <Speed>0.5300</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 03:40</Time>
+      <Speed>0.5348</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 03:50</Time>
+      <Speed>0.5390</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 04:00</Time>
+      <Speed>0.5425</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 04:10</Time>
+      <Speed>0.5454</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 04:20</Time>
+      <Speed>0.5476</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 04:30</Time>
+      <Speed>0.5491</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 04:40</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 04:50</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 05:00</Time>
+      <Speed>0.5493</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 05:10</Time>
+      <Speed>0.5480</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 05:20</Time>
+      <Speed>0.5460</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 05:30</Time>
+      <Speed>0.5433</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 05:40</Time>
+      <Speed>0.5399</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 05:50</Time>
+      <Speed>0.5359</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 06:00</Time>
+      <Speed>0.5313</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 06:10</Time>
+      <Speed>0.5261</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 06:20</Time>
+      <Speed>0.5203</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 06:30</Time>
+      <Speed>0.5141</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 06:40</Time>
+      <Speed>0.5074</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 06:50</Time>
+      <Speed>0.5003</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 07:00</Time>
+      <Speed>0.4928</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 07:10</Time>
+      <Speed>0.4851</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 07:20</Time>
+      <Speed>0.4771</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 07:30</Time>
+      <Speed>0.4689</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 07:40</Time>
+      <Speed>0.4605</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 07:50</Time>
+      <Speed>0.4521</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 08:00</Time>
+      <Speed>0.4437</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 08:10</Time>
+      <Speed>0.4353</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 08:20</Time>
+      <Speed>0.4270</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 08:30</Time>
+      <Speed>0.4189</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 08:40</Time>
+      <Speed>0.4110</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 08:50</Time>
+      <Speed>0.4034</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 09:00</Time>
+      <Speed>0.3961</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 09:10</Time>
+      <Speed>0.3892</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 09:20</Time>
+      <Speed>0.3827</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 09:30</Time>
+      <Speed>0.3767</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 09:40</Time>
+      <Speed>0.3713</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 09:50</Time>
+      <Speed>0.3663</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 10:00</Time>
+      <Speed>0.3620</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 10:10</Time>
+      <Speed>0.3583</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 10:20</Time>
+      <Speed>0.3553</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 10:30</Time>
+      <Speed>0.3529</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 10:40</Time>
+      <Speed>0.3512</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 10:50</Time>
+      <Speed>0.3503</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 11:00</Time>
+      <Speed>0.3500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 11:10</Time>
+      <Speed>0.3504</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 11:20</Time>
+      <Speed>0.3516</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 11:30</Time>
+      <Speed>0.3535</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 11:40</Time>
+      <Speed>0.3560</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 11:50</Time>
+      <Speed>0.3592</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 12:00</Time>
+      <Speed>0.3630</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 12:10</Time>
+      <Speed>0.3675</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 12:20</Time>
+      <Speed>0.3726</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 12:30</Time>
+      <Speed>0.3782</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 12:40</Time>
+      <Speed>0.3843</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 12:50</Time>
+      <Speed>0.3909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 13:00</Time>
+      <Speed>0.3979</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 13:10</Time>
+      <Speed>0.4053</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 13:20</Time>
+      <Speed>0.4130</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 13:30</Time>
+      <Speed>0.4209</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 13:40</Time>
+      <Speed>0.4291</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 13:50</Time>
+      <Speed>0.4374</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 14:00</Time>
+      <Speed>0.4458</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 14:10</Time>
+      <Speed>0.4542</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 14:20</Time>
+      <Speed>0.4626</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 14:30</Time>
+      <Speed>0.4709</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 14:40</Time>
+      <Speed>0.4791</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 14:50</Time>
+      <Speed>0.4870</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 15:00</Time>
+      <Speed>0.4947</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 15:10</Time>
+      <Speed>0.5021</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 15:20</Time>
+      <Speed>0.5091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 15:30</Time>
+      <Speed>0.5157</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 15:40</Time>
+      <Speed>0.5218</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 15:50</Time>
+      <Speed>0.5274</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 16:00</Time>
+      <Speed>0.5325</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 16:10</Time>
+      <Speed>0.5370</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 16:20</Time>
+      <Speed>0.5408</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 16:30</Time>
+      <Speed>0.5440</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 16:40</Time>
+      <Speed>0.5465</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 16:50</Time>
+      <Speed>0.5484</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 17:00</Time>
+      <Speed>0.5496</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 17:10</Time>
+      <Speed>0.5500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 17:20</Time>
+      <Speed>0.5497</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 17:30</Time>
+      <Speed>0.5488</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 17:40</Time>
+      <Speed>0.5471</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 17:50</Time>
+      <Speed>0.5447</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 18:00</Time>
+      <Speed>0.5417</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 18:10</Time>
+      <Speed>0.5380</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 18:20</Time>
+      <Speed>0.5337</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 18:30</Time>
+      <Speed>0.5287</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 18:40</Time>
+      <Speed>0.5233</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 18:50</Time>
+      <Speed>0.5173</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 19:00</Time>
+      <Speed>0.5108</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 19:10</Time>
+      <Speed>0.5039</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 19:20</Time>
+      <Speed>0.4966</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 19:30</Time>
+      <Speed>0.4890</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 19:40</Time>
+      <Speed>0.4811</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 19:50</Time>
+      <Speed>0.4730</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 20:00</Time>
+      <Speed>0.4647</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 20:10</Time>
+      <Speed>0.4563</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 20:20</Time>
+      <Speed>0.4479</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 20:30</Time>
+      <Speed>0.4395</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 20:40</Time>
+      <Speed>0.4311</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 20:50</Time>
+      <Speed>0.4229</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 21:00</Time>
+      <Speed>0.4149</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 21:10</Time>
+      <Speed>0.4072</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 21:20</Time>
+      <Speed>0.3997</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 21:30</Time>
+      <Speed>0.3926</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 21:40</Time>
+      <Speed>0.3859</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 21:50</Time>
+      <Speed>0.3797</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 22:00</Time>
+      <Speed>0.3739</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 22:10</Time>
+      <Speed>0.3687</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 22:20</Time>
+      <Speed>0.3641</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 22:30</Time>
+      <Speed>0.3601</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 22:40</Time>
+      <Speed>0.3567</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 22:50</Time>
+      <Speed>0.3540</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 23:00</Time>
+      <Speed>0.3520</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 23:10</Time>
+      <Speed>0.3507</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 23:20</Time>
+      <Speed>0.3501</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 23:30</Time>
+      <Speed>0.3501</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 23:40</Time>
+      <Speed>0.3509</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>7-12-2026 23:50</Time>
+      <Speed>0.3524</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 00:00</Time>
+      <Speed>0.3546</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 00:10</Time>
+      <Speed>0.3575</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 00:20</Time>
+      <Speed>0.3610</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 00:30</Time>
+      <Speed>0.3652</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 00:40</Time>
+      <Speed>0.3700</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 00:50</Time>
+      <Speed>0.3753</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 01:00</Time>
+      <Speed>0.3812</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 01:10</Time>
+      <Speed>0.3875</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 01:20</Time>
+      <Speed>0.3943</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 01:30</Time>
+      <Speed>0.4015</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 01:40</Time>
+      <Speed>0.4091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 01:50</Time>
+      <Speed>0.4169</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 02:00</Time>
+      <Speed>0.4250</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 02:10</Time>
+      <Speed>0.4332</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 02:20</Time>
+      <Speed>0.4416</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 02:30</Time>
+      <Speed>0.4500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 02:40</Time>
+      <Speed>0.4584</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 02:50</Time>
+      <Speed>0.4668</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 03:00</Time>
+      <Speed>0.4750</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 03:10</Time>
+      <Speed>0.4831</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 03:20</Time>
+      <Speed>0.4909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 03:30</Time>
+      <Speed>0.4985</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 03:40</Time>
+      <Speed>0.5057</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 03:50</Time>
+      <Speed>0.5125</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 04:00</Time>
+      <Speed>0.5188</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 04:10</Time>
+      <Speed>0.5247</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 04:20</Time>
+      <Speed>0.5300</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 04:30</Time>
+      <Speed>0.5348</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 04:40</Time>
+      <Speed>0.5390</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 04:50</Time>
+      <Speed>0.5425</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 05:00</Time>
+      <Speed>0.5454</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 05:10</Time>
+      <Speed>0.5476</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 05:20</Time>
+      <Speed>0.5491</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 05:30</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 05:40</Time>
+      <Speed>0.5499</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 05:50</Time>
+      <Speed>0.5493</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 06:00</Time>
+      <Speed>0.5480</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 06:10</Time>
+      <Speed>0.5460</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 06:20</Time>
+      <Speed>0.5433</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 06:30</Time>
+      <Speed>0.5399</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 06:40</Time>
+      <Speed>0.5359</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 06:50</Time>
+      <Speed>0.5313</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 07:00</Time>
+      <Speed>0.5261</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 07:10</Time>
+      <Speed>0.5203</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 07:20</Time>
+      <Speed>0.5141</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 07:30</Time>
+      <Speed>0.5074</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 07:40</Time>
+      <Speed>0.5003</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 07:50</Time>
+      <Speed>0.4928</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 08:00</Time>
+      <Speed>0.4851</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 08:10</Time>
+      <Speed>0.4771</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 08:20</Time>
+      <Speed>0.4689</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 08:30</Time>
+      <Speed>0.4605</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 08:40</Time>
+      <Speed>0.4521</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 08:50</Time>
+      <Speed>0.4437</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 09:00</Time>
+      <Speed>0.4353</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 09:10</Time>
+      <Speed>0.4270</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 09:20</Time>
+      <Speed>0.4189</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 09:30</Time>
+      <Speed>0.4110</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 09:40</Time>
+      <Speed>0.4034</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 09:50</Time>
+      <Speed>0.3961</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 10:00</Time>
+      <Speed>0.3892</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 10:10</Time>
+      <Speed>0.3827</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 10:20</Time>
+      <Speed>0.3767</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 10:30</Time>
+      <Speed>0.3713</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 10:40</Time>
+      <Speed>0.3663</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 10:50</Time>
+      <Speed>0.3620</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 11:00</Time>
+      <Speed>0.3583</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 11:10</Time>
+      <Speed>0.3553</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 11:20</Time>
+      <Speed>0.3529</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 11:30</Time>
+      <Speed>0.3512</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 11:40</Time>
+      <Speed>0.3503</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 11:50</Time>
+      <Speed>0.3500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 12:00</Time>
+      <Speed>0.3504</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 12:10</Time>
+      <Speed>0.3516</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 12:20</Time>
+      <Speed>0.3535</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 12:30</Time>
+      <Speed>0.3560</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 12:40</Time>
+      <Speed>0.3592</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 12:50</Time>
+      <Speed>0.3630</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 13:00</Time>
+      <Speed>0.3675</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 13:10</Time>
+      <Speed>0.3726</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 13:20</Time>
+      <Speed>0.3782</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 13:30</Time>
+      <Speed>0.3843</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 13:40</Time>
+      <Speed>0.3909</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 13:50</Time>
+      <Speed>0.3979</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 14:00</Time>
+      <Speed>0.4053</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 14:10</Time>
+      <Speed>0.4130</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 14:20</Time>
+      <Speed>0.4209</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 14:30</Time>
+      <Speed>0.4291</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 14:40</Time>
+      <Speed>0.4374</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 14:50</Time>
+      <Speed>0.4458</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 15:00</Time>
+      <Speed>0.4542</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 15:10</Time>
+      <Speed>0.4626</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 15:20</Time>
+      <Speed>0.4709</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 15:30</Time>
+      <Speed>0.4791</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 15:40</Time>
+      <Speed>0.4870</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 15:50</Time>
+      <Speed>0.4947</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 16:00</Time>
+      <Speed>0.5021</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 16:10</Time>
+      <Speed>0.5091</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 16:20</Time>
+      <Speed>0.5157</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 16:30</Time>
+      <Speed>0.5218</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 16:40</Time>
+      <Speed>0.5274</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 16:50</Time>
+      <Speed>0.5325</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 17:00</Time>
+      <Speed>0.5370</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 17:10</Time>
+      <Speed>0.5408</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 17:20</Time>
+      <Speed>0.5440</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 17:30</Time>
+      <Speed>0.5465</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 17:40</Time>
+      <Speed>0.5484</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 17:50</Time>
+      <Speed>0.5496</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 18:00</Time>
+      <Speed>0.5500</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 18:10</Time>
+      <Speed>0.5497</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 18:20</Time>
+      <Speed>0.5488</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 18:30</Time>
+      <Speed>0.5471</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 18:40</Time>
+      <Speed>0.5447</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 18:50</Time>
+      <Speed>0.5417</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 19:00</Time>
+      <Speed>0.5380</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 19:10</Time>
+      <Speed>0.5337</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 19:20</Time>
+      <Speed>0.5287</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 19:30</Time>
+      <Speed>0.5233</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 19:40</Time>
+      <Speed>0.5173</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 19:50</Time>
+      <Speed>0.5108</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 20:00</Time>
+      <Speed>0.5039</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 20:10</Time>
+      <Speed>0.4966</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 20:20</Time>
+      <Speed>0.4890</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 20:30</Time>
+      <Speed>0.4811</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 20:40</Time>
+      <Speed>0.4730</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 20:50</Time>
+      <Speed>0.4647</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 21:00</Time>
+      <Speed>0.4563</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 21:10</Time>
+      <Speed>0.4479</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 21:20</Time>
+      <Speed>0.4395</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 21:30</Time>
+      <Speed>0.4311</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 21:40</Time>
+      <Speed>0.4229</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 21:50</Time>
+      <Speed>0.4149</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 22:00</Time>
+      <Speed>0.4072</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 22:10</Time>
+      <Speed>0.3997</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 22:20</Time>
+      <Speed>0.3926</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 22:30</Time>
+      <Speed>0.3859</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 22:40</Time>
+      <Speed>0.3797</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 22:50</Time>
+      <Speed>0.3739</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 23:00</Time>
+      <Speed>0.3687</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 23:10</Time>
+      <Speed>0.3641</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 23:20</Time>
+      <Speed>0.3601</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 23:30</Time>
+      <Speed>0.3567</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 23:40</Time>
+      <Speed>0.3540</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+    <Rate>
+      <Time>8-12-2026 23:50</Time>
+      <Speed>0.3520</Speed>
+      <Bearing>262</Bearing>
+    </Rate>
+  </Rates>
+</Stream>

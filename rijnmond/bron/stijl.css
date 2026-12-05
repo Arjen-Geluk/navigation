@@ -64,7 +64,8 @@ section.tab[hidden]{display:none}
 .velden label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
 label.vink{display:flex;align-items:center;gap:6px;font-size:14px;margin:3px 0;color:var(--ink)}
 select,input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=text]{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
-select.breed{min-width:min(100%,360px)}
+select.breed{width:min(100%,420px);min-width:0}
+.velden label:has(select.breed){flex:1 1 280px;max-width:100%}
 input.kort{width:90px}
 .tabelvak{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tabel{border-collapse:collapse;font-size:14px;min-width:100%;font-variant-numeric:tabular-nums}
@@ -133,7 +134,9 @@ details{margin:6px 0}summary{cursor:pointer;font-weight:600}
 footer{padding-bottom:24px}
 @media (max-width:560px){
   h1{font-size:17px;letter-spacing:1px}
-  .velden label{flex:1 1 140px}
+  .velden label{flex:1 1 140px;min-width:0}
+  select.breed{width:100%}
+  .uitkomst{grid-template-columns:1fr 1fr}.uitkomst b{font-size:19px}
   .paneel{padding:12px}
   dl.gegevens{grid-template-columns:1fr}
   .kalender{gap:3px}.kalender .dag{min-height:64px;padding:4px;font-size:11px}

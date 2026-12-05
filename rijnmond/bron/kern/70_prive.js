@@ -56,11 +56,14 @@ function hwHoek(omg) {
       if (a[i] >= a[i - 1] && a[i] > a[i + 1] && a[i] >= a[i - 2] && a[i] >= a[i + 2]) ext.push({ t: r.t0 + i * r.dt, h: a[i], hw: true });
       else if (a[i] <= a[i - 1] && a[i] < a[i + 1] && a[i] <= a[i - 2] && a[i] <= a[i + 2]) ext.push({ t: r.t0 + i * r.dt, h: a[i], hw: false });
     }
-    // dubbele laagwaters (agger) bij Hoek van Holland: per getij alleen het laagste LW
+    // dubbele laagwaters (agger) bij Hoek van Holland: de kleine bult tussen de twee LW's is geen HW (minder dan 0,3 m boven
+    // het hoogste van de twee LW's ernaast); daarna per getij alleen het laagste LW
+    for (let i = 1; i < ext.length - 1; i++) if (ext[i].hw && !ext[i - 1].hw && !ext[i + 1].hw && ext[i].h - Math.max(ext[i - 1].h, ext[i + 1].h) < 0.3) { ext.splice(i, 1); i--; }
     const schoon = []; for (const e of ext) { const v = schoon[schoon.length - 1]; if (v && v.hw === e.hw) { if (e.hw ? e.h > v.h : e.h < v.h) schoon[schoon.length - 1] = e; } else schoon.push(e); }
     for (let i = 0; i < schoon.length; i++) if (schoon[i].hw) {
       const lw = [schoon[i - 1], schoon[i + 1]].filter(e => e && !e.hw).map(e => e.h);
-      if (lw.length) hw.push({ t: schoon[i].t, verschil: schoon[i].h - lw.reduce((s, x) => s + x) / lw.length });
+      const verschil = lw.length ? schoon[i].h - lw.reduce((s, x) => s + x) / lw.length : 0;
+      if (verschil >= 0.5) hw.push({ t: schoon[i].t, verschil });   // randgeval (bult aan het begin of eind van de reeks) overslaan
     }
   }
   omg._hw = hw; return hw;

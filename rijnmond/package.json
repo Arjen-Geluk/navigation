@@ -9,7 +9,10 @@
     "rmm": "node beheer/haal_rmm.mjs",
     "momentopname": "node beheer/haal_rmm.mjs && node beheer/momentopname.mjs",
     "bouw": "node beheer/bouw.mjs",
-    "test": "node --test tests/"
+    "test": "node --test tests/",
+    "nltides": "node beheer/nltides.mjs",
+    "controle": "node beheer/bouw.mjs --controle",
+    "toon": "node ../wedstrijden/beheer/toon.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4"
