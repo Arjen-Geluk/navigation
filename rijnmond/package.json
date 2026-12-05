@@ -1,0 +1,20 @@
+{
+  "name": "vertrektool-rijnmond",
+  "private": true,
+  "description": "Vertrektool Rijnmond: ophaal-, bouw- en testscripts (de pagina zelf is één zelfstandige index.html)",
+  "license": "CC-BY-NC-ND-4.0",
+  "type": "module",
+  "scripts": {
+    "vin": "node beheer/haal_vin.mjs && node beheer/maak_netwerk.mjs",
+    "rmm": "node beheer/haal_rmm.mjs",
+    "momentopname": "node beheer/haal_rmm.mjs && node beheer/momentopname.mjs",
+    "bouw": "node beheer/bouw.mjs",
+    "test": "node --test tests/",
+    "nltides": "node beheer/nltides.mjs",
+    "controle": "node beheer/bouw.mjs --controle",
+    "toon": "node ../wedstrijden/beheer/toon.mjs"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  }
+}

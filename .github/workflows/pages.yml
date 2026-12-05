@@ -1,0 +1,46 @@
+# Publiceert de site (alle tools) op GitHub Pages, en haalt daarbij de nieuwste modelrun op voor de Vertrektool Rijnmond.
+# De modelrun (RWS-model Rijn-Maasmonding via Matroos; geen CORS, dus niet vanuit de browser) komt alleen in de
+# gepubliceerde site, niet in git: de repo groeit er niet van. Lukt het ophalen niet, dan blijft de versie uit git staan.
+# Instelling op GitHub: Settings → Pages → Source: GitHub Actions.
+name: Pages publiceren
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 */3 * * *'   # elke 3 uur; het model draait elke 6 uur
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publiceren:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.uitrol.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rijnmond – nieuwste modelrun ophalen
+        working-directory: rijnmond
+        continue-on-error: true
+        run: node beheer/haal_rmm.mjs
+      - name: Ruwe gegevens niet publiceren
+        run: rm -rf rijnmond/data/ruw
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: uitrol
+        uses: actions/deploy-pages@v4

@@ -12,6 +12,7 @@ een eigen zelfstandige `index.html` (geen externe assets, alles inline):
 - `polartool/` — Polartool: polar voor een platbodem uit handmatige waarden en VDR-logs
 - `wedstrijden/` — Wedstrijden IJsselmeergebied (snelste route per wedstrijd en baan)
 - `getijkaart/` — Getijkaart Waddenzee (bodemhoogte, waterstand, tijdschuif)
+- `rijnmond/` — Vertrektool Rijnmond (vertrektijd rond Rotterdam: getij, stroming, bruggen, sluizen); eigen `rijnmond/CLAUDE.md`
 
 De landingspagina toont ze in deze volgorde. De oude `3-stedenrace/` is verwijderd (staat nog in de
 git-geschiedenis); de 3-stedenrace wordt gerekend in `wedstrijden/`.
@@ -61,7 +62,8 @@ in plaats van `/favicon.svg`, zodat een pagina ook los geopend een icoon heeft.
 ## Live
 
 - https://arjen-geluk.github.io/navigation/
-- GitHub Pages: Deploy from a branch, main, / (root)
+- GitHub Pages: Source **GitHub Actions** (`.github/workflows/pages.yml`): publiceert `main` bij elke push en elke 3 uur
+  (dan ook met de nieuwste modelrun voor `rijnmond/`, die niet in git komt)
 
 ## Licentie
 

@@ -1,0 +1,9 @@
+{
+  "naam": "Testschip hoog",
+  "doorvaarthoogte_m": 4.60,
+  "doorvaarthoogte_gestreken_m": null,
+  "diepgang_m": 1.20,
+  "snelheid_kn": 6.0,
+  "thuishaven": "Leuvehaven, Rotterdam",
+  "opmerking": "Testschip zonder naam. Snelheid en diepgang zijn aannames om te testen."
+}

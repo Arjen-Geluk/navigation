@@ -1,0 +1,97 @@
+// Toestand van de pagina: netwerk, plaatsen, schepen, omgeving (waterstand en stroming), privé-laag en stremmingen.
+// Alles wat bewaard wordt, staat alleen in deze browser (localStorage); er wordt niets verstuurd.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const G = JSON.parse($('gegevens').textContent);
+const NET = maakNet(G.netwerk);
+const S = { omg: null, prive: null, route: null, alternatieven: [], reeks: null, hier: null, online: true, bezig: false };
+
+const opslag = {
+  lees(k, std) { try { const v = localStorage.getItem('rijnmond.' + k); return v ? JSON.parse(v) : std; } catch { return std; } },
+  zet(k, v) { try { localStorage.setItem('rijnmond.' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  weg(k) { localStorage.removeItem('rijnmond.' + k); }
+};
+
+// ---- plaatsen: vaste plaatsen, jachthavens uit VIN en de eigen locatie ----
+const PLAATSEN = [
+  ...G.plaatsen.map(p => ({ id: 'p:' + p.id, naam: p.naam, ll: p.ll, groep: 'plaats' })),
+  ...NET.havens.filter(h => h.naam).sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(h => ({ id: 'h:' + h.id, naam: h.naam, ll: h.ll, tak: h.tak, s: h.s, groep: 'haven' }))
+];
+const plaatsBijId = id => id === 'hier' ? S.hier : PLAATSEN.find(p => p.id === id);
+function plekVan(id) {
+  const p = plaatsBijId(id); if (!p) return null;
+  if (p.tak != null) return { tak: p.tak, s: Math.min(Math.max(p.s, 1), NET.takken[p.tak].L - 1) };
+  p.plek ||= plekOpNet(NET, p.ll); return p.plek;
+}
+
+// ---- schepen ----
+function standaardSchip() {
+  const v = G.voorbeeldschepen[0];
+  return { id: 's' + Date.now(), naam: v.naam, hoogte: v.doorvaarthoogte_m, gestreken: v.doorvaarthoogte_gestreken_m, diepgang: v.diepgang_m, snelheid: v.snelheid_kn, thuis: 'p:leuvehaven', metGestreken: false };
+}
+let SCHEPEN = opslag.lees('schepen', null);
+if (!SCHEPEN?.lijst?.length) SCHEPEN = { actief: null, lijst: [standaardSchip()] };
+if (!SCHEPEN.lijst.some(s => s.id === SCHEPEN.actief)) SCHEPEN.actief = SCHEPEN.lijst[0].id;
+const actiefSchip = () => SCHEPEN.lijst.find(s => s.id === SCHEPEN.actief);
+const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
+function rekenSchip() {   // wat de rekenkern nodig heeft
+  const s = actiefSchip();
+  return { hoogte: s.metGestreken && s.gestreken ? s.gestreken : s.hoogte, diepgang: s.diepgang, snelheid: s.snelheid };
+}
+
+// ---- stremmingen (handmatig ingevoerd) ----
+let STREMMINGEN = opslag.lees('stremmingen', []).filter(s => s.tot > Date.now());
+function zetStremmingen() { if (S.omg) S.omg.stremmingen = STREMMINGEN; opslag.zet('stremmingen', STREMMINGEN); }
+
+// ---- omgeving: ophalen, of de laatst bewaarde gebruiken zonder internet ----
+async function laadOmgeving({ voortgang } = {}) {
+  let omg = null, fout = null;
+  try {
+    omg = await haalOmgeving(NET, { voortgang });
+    const gelukt = Object.values(omg.stations).some(s => s.meting || s.astro);
+    if (!gelukt) throw new Error('geen enkele waterstand opgehaald');
+    S.online = true;
+    opslag.zet('omgeving', omgevingNaarJson(omg)) || console.warn('omgeving niet bewaard (opslag vol)');
+  } catch (e) {
+    fout = e.message; S.online = false;
+    const oud = opslag.lees('omgeving', null);
+    if (oud) { omg = jsonNaarOmgeving(oud); omg.nu = Date.now(); omg.uitCache = true; }
+  }
+  if (!omg) return { fout: fout || 'geen gegevens' };
+  S.omg = omg; omg.stremmingen = STREMMINGEN;
+  if (S.prive) { omg.prive = S.prive; S.prive.omg = omg; }
+  return { omg, fout };
+}
+
+// ---- privé-laag (eigen stroomgegevens met licentie): alleen in deze browser ----
+function laadPriveUitOpslag() {
+  const j = opslag.lees('prive', null); if (!j) return;
+  try { zetPrive(maakPrive([j])); } catch (e) { console.warn('privé-laag niet te lezen', e); }
+}
+function zetPrive(p) {
+  S.prive = p;
+  if (S.omg) { S.omg.prive = p; if (p) p.omg = S.omg; }
+  toonKop();
+}
+
+// ---- tijd in invoervelden (lokale tijd Europe/Amsterdam) ----
+const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
+const uitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], +m[4] * 60 + +m[5]) : null; };
+const datumUitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], 0) : null; };
+const dk = t => dagKlok(t, TAAL);
+const cm = m => Math.round(m * 100);
+const pauze = () => new Promise(r => setTimeout(r, 0));
+
+// ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
+function toonKop() {
+  const s = actiefSchip(), r = rekenSchip();
+  $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${komma(s.snelheid, 1)} kn`;
+  const k = $('kopData');
+  if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; }
+  else {
+    const oud = Date.now() - Date.parse(S.omg.opgehaald), rmmOud = S.omg.rmm.analyse ? Date.now() - Date.parse(S.omg.rmm.analyse) : Infinity;
+    const tekst = S.omg.uitCache ? `${tt('offline')} · ${tt('gegevensOud')} ${dk(Date.parse(S.omg.opgehaald))}` : `${tt('gegevensVers')} ${klok(Date.parse(S.omg.opgehaald))} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
+    k.textContent = tekst; k.className = 'chip' + (S.omg.uitCache || oud > 6 * UUR || rmmOud > 18 * UUR ? ' let' : '');
+  }
+  const p = $('kopPrive'); p.hidden = !S.prive; if (S.prive) p.textContent = `${tt('priveAan')} (${S.prive.punten.length})`;
+}
