@@ -14,7 +14,7 @@ Daarna: pull request `rijnmond` → `main` (na akkoord van Arjen).
 - 06-12-2026: pagina (fase 3): `bron/pagina.html`, `bron/stijl.css`, `bron/ui/*.js`, `beheer/bouw.mjs` (privacycontrole op
   namen en NLTides-ID's uit `lokaal/rijnmond/`); service worker `sw.js` + `manifest.webmanifest`; privé-laag
   (`beheer/nltides.mjs`, verzonnen voorbeeld `tests/voorbeeld_nltides/`, `tests/prive.test.mjs`); `docs/BRONNEN.md`;
-  GitHub Action `.github/workflows/rijnmond-data.yml`; tegel op de landingspagina en regel in de root-`CLAUDE.md`;
+  workflow `.github/workflows/pages.yml` (Pages via Actions, met de nieuwste modelrun); tegel op de landingspagina en regel in de root-`CLAUDE.md`;
   nieuwe datakleuren (band-*, stroom-*) in het design system *Navigation* (tokens.json).
 - 06-12-2026: hwHoek: de bult tussen de twee laagwaters (agger) bij Hoek van Holland werd als hoogwater gezien; opgelost.
 - 06-12-2026: planningsstand kiest bij daglicht vóór kortste reistijd; dagen zonder stroomgegevens zijn oranje.
@@ -38,6 +38,8 @@ Daarna: pull request `rijnmond` → `main` (na akkoord van Arjen).
 - Testreizen `tests/testreizen.test.mjs` (8 stuks) met `tests/momentopname.json` (run 05-12-2026 18 UTC): alle 8 slagen.
 
 ## Aannames
+- Pages via Actions (keuze Arjen, 06-12-2026): de modelrun wordt bij elke publicatie (push op `main` en elke 3 uur) opgehaald en
+  alleen gepubliceerd; `data/rmm.json` in git blijft als terugvaloptie als Matroos niet bereikbaar is.
 - Vertrekgrafiek: groen = binnen 15% van de snelste reistijd en zonder opening of > 15 min wachten; planningsstand: venster =
   vertrektijden binnen 10% van de beste, tussen 06:00 en 20:00, daglicht gaat voor.
 - Wind (Open-Meteo) alleen als waarschuwing op open water, vanaf 17 kn (5 Bft); niet in de vaartijd verwerkt.
@@ -62,9 +64,6 @@ Daarna: pull request `rijnmond` → `main` (na akkoord van Arjen).
   51,968 N 5,35 E · 51,969 N 5,40 E (Maurik) · 51,985 N 5,46 E (Amerongen); plus voor de toets van fase 4 een paar punten in
   het RMM-gebied (Nieuwe Maas Leuvehaven, Hollandsche IJssel Krimpen, Noord, Oude Maas Spijkenisse, Dordtsche Kil). Zet
   de XML's in `lokaal/rijnmond/nltides/` en draai `npm run nltides`.
-- **Repo-groei door de GitHub Action:** elke nieuwe modelrun is een commit van ~0,9 MB (4× per dag ≈ 1,3 GB per jaar in de
-  git-geschiedenis). Voorstel: GitHub Pages laten bouwen via een Action (artefact, geen commit) of de data op een aparte
-  branch met geforceerde push. Keuze van Arjen; tot dan staat de workflow er wel, maar draait pas na samenvoegen in `main`.
 - Design system: de nieuwe componenten (brugkaartje, tijdlijn, kalender, vertrekgrafiek) staan nog niet als component in
   het design system, alleen de nieuwe kleuren.
 - Meldingen uit de rekenkern (redenen, waarschuwingen) zijn alleen Nederlands; de pagina zelf is NL/EN.

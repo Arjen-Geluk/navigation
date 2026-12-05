@@ -62,7 +62,8 @@ in plaats van `/favicon.svg`, zodat een pagina ook los geopend een icoon heeft.
 ## Live
 
 - https://arjen-geluk.github.io/navigation/
-- GitHub Pages: Deploy from a branch, main, / (root)
+- GitHub Pages: Source **GitHub Actions** (`.github/workflows/pages.yml`): publiceert `main` bij elke push en elke 3 uur
+  (dan ook met de nieuwste modelrun voor `rijnmond/`, die niet in git komt)
 
 ## Licentie
 

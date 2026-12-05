@@ -28,7 +28,7 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 | Formaat | zip met NetCDF (CDF-1): 617 rekenpunten (`node_id`, `nodenames`, `lat`, `lon`), `waterlevel` (m NAP), `velocity` (m/s, positief richting oplopende km), `discharge`; stap 10 min |
 | Dekking | Nieuwe Waterweg, Nieuwe Maas, Hollandsche IJssel, Lek tot Hagestein, Noord, Oude Maas, Dordtsche Kil, Merwedes, Biesbosch, Amer, Hollandsch Diep, Haringvliet, Spui; ~7 dagen vooruit. **Niet:** Lek boven Hagestein, kanalen |
 | Verversing | nieuwe run elke 6 uur |
-| Toegang | geen CORS → `beheer/haal_rmm.mjs` maakt `data/rmm.json` (alleen de 498 stroom- en 96 waterstandspunten die het netwerk gebruikt, Int16 in base64, ~0,9 MB); de GitHub Action `.github/workflows/rijnmond-data.yml` ververst dat elke 3 uur |
+| Toegang | geen CORS → `beheer/haal_rmm.mjs` maakt `data/rmm.json` (alleen de 498 stroom- en 96 waterstandspunten die het netwerk gebruikt, Int16 in base64, ~0,9 MB); de workflow `.github/workflows/pages.yml` haalt elke 3 uur de nieuwste run op en publiceert die met de site (niet in git; de versie in git is de terugvaloptie) |
 | Licentie | open data van Rijkswaterstaat (CC0) |
 | Betrouwbaarheid | modelverwachting: goed voor getij en afvoer zoals verwacht; afwijkingen bij storm en sterke afvoerveranderingen. Hetzelfde model via RWsOS (`sourceName=fews_rmm_km`) kost ~30 s per punt en is daarom niet bruikbaar in de browser. |
 | Voorbeeld | run `analysis_time` 2026-12-05T18:00:00Z, opgehaald 2026-12-05T21:21:20Z, eerste tijdstip 2026-12-05T18:00Z, tot 2026-12-12T18:00Z |

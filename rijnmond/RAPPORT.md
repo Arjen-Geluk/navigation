@@ -30,8 +30,9 @@ Dijkstra met bruggen, sluizen, diepgang (Biesbosch) en stremmingen, alternatieve
 planningsdag, privé-laag (reeks en stroomatlas-fasetabel t.o.v. HW Hoek van Holland). Eén route kost 10–35 ms.
 
 **Beheer**: `npm run vin` (VIN ophalen), `node beheer/maak_netwerk.mjs`, `npm run rmm` (modelrun), `npm run nltides`
-(privé-bestand), `npm run bouw` / `npm run controle`, `npm test`, `npm run toon`. GitHub Action
-`.github/workflows/rijnmond-data.yml` ververst `data/rmm.json` elke 3 uur (draait pas na samenvoegen in `main`).
+(privé-bestand), `npm run bouw` / `npm run controle`, `npm test`, `npm run toon`. De workflow
+`.github/workflows/pages.yml` publiceert de hele site via GitHub Pages (Source: GitHub Actions) en haalt daarbij elke 3 uur de
+nieuwste modelrun op; die komt alleen in de gepubliceerde site, niet in git.
 
 ## 2. Bronnen en betrouwbaarheid (details in `docs/BRONNEN.md`)
 
@@ -57,7 +58,7 @@ planningsdag, privé-laag (reeks en stroomatlas-fasetabel t.o.v. HW Hoek van Hol
 
 1. **NLTides-export van Arjen nodig** voor de Lek Hagestein–Amerongen (coördinaten in `VOORTGANG.md`) en voor de toets van fase 4.
 2. **Stremmingen**: de NtS-API van vaarweginformatie.nl werkt nog niet (datumformaat); nu handmatig.
-3. **Repo-groei** door de Action (~1,3 GB/jaar aan commits van `data/rmm.json`): kies Pages via Actions of een databranch.
+3. ~~Repo-groei door de Action~~: opgelost (6-12-2026, keuze van Arjen): GitHub Pages publiceert via een Action, de modelrun komt niet in git.
 4. Bedientijden Nieuwe Leuvebrug en Kleine Parksluis naast het Rotterdamse besluit van 2024 leggen.
 5. Grens op de Amer (Keizersveer) en de ligging van Eiland van Maurik (bij benadering).
 6. Snelheid en diepgang van de eigen schepen in `lokaal/rijnmond/` nalopen.
@@ -87,7 +88,6 @@ bronnen. Service worker en bewaarde omgeving (~1 MB) werken; de privé-laag laad
 
 - **Fase 4 (eigen open stroomatlas)** starten zodra de NLTides-punten er zijn: fasetabellen uit `fews_rmm_km` (zoals nu
   voor NLTides), toetsen per punt en per getijfase; daarmee ook stroom ná de 7 dagen van het model in de openbare versie.
-- **Data via GitHub Pages-artefact** in plaats van commits (open punt 3).
 - **NtS-stremmingen automatisch** zodra de API werkt; tot dan een link per kunstwerk naar de berichten.
 - **Afvoerscenario's** (laag/normaal/hoog) in de planningsstand: nu rekent die met de huidige afvoer.
 - **Lek boven Hagestein**: RWS `fews_riv_rijn_km` (locatiecodes zoeken) als open alternatief voor NLTides daar.
