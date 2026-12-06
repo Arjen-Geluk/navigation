@@ -6,9 +6,10 @@
 `RAPPORT.md` is geschreven. Branch `rijnmond` is na Arjens akkoord ("akkoord", 05-12-2026) naar GitHub gepusht.
 
 ## Volgende stap
-Fase 4 (lijn 2): eigen open stroomatlas uit `fews_rmm_km` + astronomisch getij Hoek van Holland, toetsen tegen NLTides
-(ONTWERP §6d). Daarvoor is een NLTides-export nodig van de punten in *Open punten* (handeling van Arjen).
-Daarna: pull request `rijnmond` → `main` (na akkoord van Arjen).
+**Versie 1.1** (besluiten 06-12-2026, zie `CLAUDE.md` → *Huidige opdracht* en ONTWERP §6 *Werkwijze*): dag ± 1 dag met lijst
+van gunstige vertrekvensters van 30 min, elk met eigen route; schuif per 15 min; brugregel < 50 cm speling; lengte en
+breedte (havens, sluiskolken); aanwijzen op de kaart. Branch `rijnmond-1.1` vanaf `main`; pushen en samenvoegen mag zonder te stoppen (tests en privacycontrole groen).
+Lijn 2 (fase 4, eigen open stroomatlas) loopt in een aparte sessie/worktree (`navigation-atlas`, branch `rijnmond-atlas`).
 
 ## Gedaan
 - 06-12-2026: pagina (fase 3): `bron/pagina.html`, `bron/stijl.css`, `bron/ui/*.js`, `beheer/bouw.mjs` (privacycontrole op
