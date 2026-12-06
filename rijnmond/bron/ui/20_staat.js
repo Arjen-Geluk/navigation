@@ -4,7 +4,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const G = JSON.parse($('gegevens').textContent);
 const NET = maakNet(G.netwerk);
-const S = { omg: null, prive: null, route: null, alternatieven: [], reeks: null, hier: null, online: true, bezig: false };
+const S = { omg: null, prive: null, route: null, alternatieven: [], hier: null, online: true, bezig: false,
+  vensters: null, gekozen: null, schuif: 0, snelDelta: 0, wijs: null };   // vensters: { sleutel, tijdvak, reeks, vensters }; gekozen: { basis, venster }
 
 const opslag = {
   lees(k, std) { try { const v = localStorage.getItem('rijnmond.' + k); return v ? JSON.parse(v) : std; } catch { return std; } },
@@ -12,12 +13,23 @@ const opslag = {
   weg(k) { localStorage.removeItem('rijnmond.' + k); }
 };
 
-// ---- plaatsen: vaste plaatsen, jachthavens uit VIN en de eigen locatie ----
+// ---- plaatsen: vaste plaatsen, havens (VIN en OpenStreetMap), de eigen locatie en punten op de kaart ----
+// Havens: soort jachthaven / haven / ligplaats, met maxL (maximale lengte) als die bekend is (ONTWERP §4).
 const PLAATSEN = [
   ...G.plaatsen.map(p => ({ id: 'p:' + p.id, naam: p.naam, ll: p.ll, groep: 'plaats' })),
-  ...NET.havens.filter(h => h.naam).sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(h => ({ id: 'h:' + h.id, naam: h.naam, ll: h.ll, tak: h.tak, s: h.s, groep: 'haven' }))
+  ...NET.havens.filter(h => h.naam).sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(h => ({ id: 'h:' + h.id, naam: h.naam, ll: h.ll, tak: h.tak, s: h.s, groep: h.soort, soort: h.soort, maxL: h.maxL }))
 ];
-const plaatsBijId = id => id === 'hier' ? S.hier : PLAATSEN.find(p => p.id === id);
+// punt op de kaart: id 'k:lon,lat' (5 decimalen); de plek op de vaarweg wordt bij gebruik bepaald
+const kaartId = ll => `k:${ll[0].toFixed(5)},${ll[1].toFixed(5)}`;
+const PUNTEN = new Map();
+function kaartPunt(id) {
+  if (PUNTEN.has(id)) return PUNTEN.get(id);
+  const m = id.match(/^k:(-?[\d.]+),(-?[\d.]+)$/); if (!m) return null;
+  const ll = [+m[1], +m[2]], plek = plekOpNet(NET, ll);
+  const p = { id, ll, plek, groep: 'kaart', naam: `${TAAL === 'nl' ? 'Punt op de kaart' : 'Point on map'} (${komma(ll[1], 4)} N ${komma(ll[0], 4)} O)` };
+  PUNTEN.set(id, p); return p;
+}
+const plaatsBijId = id => id === 'hier' ? S.hier : id?.startsWith('k:') ? kaartPunt(id) : PLAATSEN.find(p => p.id === id);
 function plekVan(id) {
   const p = plaatsBijId(id); if (!p) return null;
   if (p.tak != null) return { tak: p.tak, s: Math.min(Math.max(p.s, 1), NET.takken[p.tak].L - 1) };
@@ -27,7 +39,8 @@ function plekVan(id) {
 // ---- schepen ----
 function standaardSchip() {
   const v = G.voorbeeldschepen[0];
-  return { id: 's' + Date.now(), naam: v.naam, hoogte: v.doorvaarthoogte_m, gestreken: v.doorvaarthoogte_gestreken_m, diepgang: v.diepgang_m, snelheid: v.snelheid_kn, thuis: 'p:leuvehaven', metGestreken: false };
+  return { id: 's' + Date.now(), naam: v.naam, hoogte: v.doorvaarthoogte_m, gestreken: v.doorvaarthoogte_gestreken_m, diepgang: v.diepgang_m, snelheid: v.snelheid_kn, eenheid: 'kn',
+    lengte: v.lengte_m ?? null, breedte: v.breedte_m ?? null, thuis: 'p:leuvehaven', metGestreken: false };
 }
 let SCHEPEN = opslag.lees('schepen', null);
 if (!SCHEPEN?.lijst?.length) SCHEPEN = { actief: null, lijst: [standaardSchip()] };
@@ -36,8 +49,12 @@ const actiefSchip = () => SCHEPEN.lijst.find(s => s.id === SCHEPEN.actief);
 const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
 function rekenSchip() {   // wat de rekenkern nodig heeft
   const s = actiefSchip();
-  return { hoogte: s.metGestreken && s.gestreken ? s.gestreken : s.hoogte, diepgang: s.diepgang, snelheid: s.snelheid };
+  return { hoogte: s.metGestreken && s.gestreken ? s.gestreken : s.hoogte, diepgang: s.diepgang, snelheid: Math.max(1, s.snelheid + (S.snelDelta || 0)),
+    lengte: s.lengte || null, breedte: s.breedte || null };
 }
+// snelheid in kn of km/h (het model rekent in knopen)
+const KMH_PER_KN = 1.852;
+const snelheidTekst = (kn, eenheid = actiefSchip().eenheid) => eenheid === 'kmh' ? `${komma(kn * KMH_PER_KN, 1)} km/h` : `${komma(kn, 1)} kn`;
 
 // ---- stremmingen (handmatig ingevoerd) ----
 let STREMMINGEN = opslag.lees('stremmingen', []).filter(s => s.tot > Date.now());
@@ -85,7 +102,7 @@ const pauze = () => new Promise(r => setTimeout(r, 0));
 // ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
 function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
-  $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${komma(s.snelheid, 1)} kn`;
+  $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
   const k = $('kopData');
   if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; }
   else {

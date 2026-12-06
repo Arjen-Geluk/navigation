@@ -18,6 +18,8 @@ function passeerBrug(net, omg, k, t, ctx) {
   const H = ctx.schip.hoogte, basis = { soort: 'brug', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, ref: k.ref, beheerder: k.beheerder };
   const st = gestremd(omg, k, t);
   if (st) { if (st.tot - t > MAX_WACHT) return { fout: `${k.naam}: gestremd (${st.tekst || 'stremming'})` }; t = st.tot; basis.stremming = st; }
+  if (ctx.schip.breedte && k.openingen?.length && k.openingen.every(o => o.b != null) && Math.max(...k.openingen.map(o => o.b)) < ctx.schip.breedte)
+    return { fout: `${k.naam}: doorvaartopening te smal (${komma(Math.max(...k.openingen.map(o => o.b)), 1)} m, schip ${komma(ctx.schip.breedte, 2)} m)` };
   const hRef = k.hDicht ?? k.hVast;
   if (hRef == null || H == null) return { t, item: { ...basis, tAf: t, status: 'onbekend', reden: 'geen hoogte bekend' } };
   if (k.ref !== 'NAP' && k.ref !== 'KP') return { t, item: { ...basis, tAf: t, status: 'onbekend', reden: 'referentievlak van de hoogte onbekend', hRef } };
@@ -55,6 +57,15 @@ function passeerSluis(net, omg, k, t, ctx) {
   const basis = { soort: 'sluis', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, beheerder: k.beheerder, kolken: k.kolken };
   const st = gestremd(omg, k, t);
   if (st) { if (st.tot - t > MAX_WACHT) return { fout: `${k.naam}: gestremd (${st.tekst || 'stremming'})` }; t = st.tot; basis.stremming = st; }
+  // kolkmaat (06-12-2026): een kolk past als lengte en breedte van het schip erin passen; onbekende maat = zelf controleren
+  const L = ctx.schip.lengte, B = ctx.schip.breedte;
+  if ((L || B) && k.kolken?.length) {
+    const past = q => (!L || q.l == null || q.l >= L) && (!B || q.b == null || q.b >= B);
+    const passend = k.kolken.filter(past);
+    if (!passend.length) return { fout: `${k.naam}: schip past niet in de kolk (${k.kolken.map(q => `${q.l ?? '?'} × ${q.b ?? '?'} m`).join(', ')})` };
+    basis.kolk = passend.find(q => q.l != null && q.b != null) || passend[0];
+    if (basis.kolk.l == null || basis.kolk.b == null) basis.kolkOnbekend = true;
+  }
   const nu = bediend(net, k.bt, t);
   if (nu === null) return { t: t + SCHUTTIJD, item: { ...basis, tAf: t + SCHUTTIJD, status: 'onbekend', reden: 'bedientijden onbekend' } };
   const b = nu ? t : volgendeBediening(net, k.bt, t, MAX_WACHT_SLUIS);
@@ -171,6 +182,7 @@ function maakReisplan(net, omg, schip, vertrek, aankomst, delen, extra = {}) {
   for (const g of gebeurtenissen) {
     if (g.status === 'onbekend') waarschuwingen.push(`${g.naam}: onbekend, zelf controleren (${g.reden || 'gegevens ontbreken'})`);
     if (g.btOnbekend) waarschuwingen.push(`${g.naam}: bedientijden onbekend, zelf controleren`);
+    if (g.kolkOnbekend) waarschuwingen.push(`${g.naam}: kolkmaat onbekend, zelf controleren`);
     if (g.stremming) waarschuwingen.push(`${g.naam}: stremming ${g.stremming.tekst || ''}`.trim());
   }
   if (trajecten.some(t => t.donker)) waarschuwingen.push('Een deel van de reis valt in het donker.');

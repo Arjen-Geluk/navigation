@@ -23,12 +23,22 @@ async function ververs() {
 
 function koppel() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => toonTab(b.dataset.tab));
-  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); vulPlaatsKeuzes(); toonKop(); if (S.route) { toonUitkomst(S.route, S.laatste); toonReisplan(); } };
+  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); if (S.gekozen) rekenGekozen(); };
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
   $('bereken').onclick = () => bereken();
-  $('tijdNu').onclick = () => { $('tijdstip').value = naarInvoer(Date.now()); };
+  $('modus').onchange = toonModus;
+  $('tijdNu').onclick = () => { $('dag').value = naarInvoer(Date.now()).slice(0, 10); $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); };
   $('omdraaien').onclick = () => { const v = $('van').value; $('van').value = $('naar').value; $('naar').value = v; };
+  document.querySelectorAll('[data-wijs]').forEach(b => b.onclick = () => startWijs(b.dataset.wijs));
+  document.querySelectorAll('[data-schuif]').forEach(b => b.onclick = () => schuifVertrek(S.schuif + +b.dataset.schuif));
+  $('vertrekSchuif').oninput = () => schuifVertrek(+$('vertrekSchuif').value);
+  $('schuifTerug').onclick = () => schuifVertrek(0);
+  document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
+    S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
+    if (actiefSchip().snelheid + S.snelDelta < 1) S.snelDelta = 1 - Math.floor(actiefSchip().snelheid);
+    rekenGekozen(); toonKop();
+  });
   $('ikBenHier').onclick = async () => {
     try { await vraagLocatie(); $('van').value = 'hier'; melding($('reisMelding'), esc(S.hier.naam), 'ok'); }
     catch (e) { melding($('reisMelding'), (TAAL === 'nl' ? 'Locatie niet beschikbaar: ' : 'Location not available: ') + esc(e.message), 'let'); }
@@ -37,14 +47,12 @@ function koppel() {
     const thuis = actiefSchip().thuis || 'p:leuvehaven';
     try { await vraagLocatie(); $('van').value = 'hier'; } catch { /* zonder locatie: vanaf de gekozen plaats */ }
     if ($('van').value === thuis) $('van').value = $('naar').value;
-    $('naar').value = thuis; $('modus').value = 'vertrek'; $('tijdstip').value = naarInvoer(Date.now()); bereken();
+    $('naar').value = thuis; $('modus').value = 'vensters'; toonModus(); $('dag').value = naarInvoer(Date.now()).slice(0, 10); bereken();
   };
-  $('grafiekUren').onchange = () => { S.reeks = null; rekenGrafiek(); };
   $('agenda').onclick = maakIcs;
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'));
   $('schuif').oninput = schuif;
-  $('planBereken').onclick = rekenPlanning;
-  $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.reeks = null; };
+  $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
   $('schipWeg').onclick = () => {
     if (SCHEPEN.lijst.length < 2) return;
@@ -53,11 +61,12 @@ function koppel() {
   };
   $('schipBewaar').onclick = bewaarSchip;
   $('sMetGestreken').onchange = bewaarSchip;
+  $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
   $('priveBestand').onchange = e => laadPriveBestanden([...e.target.files]);
   $('priveWeg').onclick = vergeetPrive;
-  $('ververs').onclick = async () => { await ververs(); if (S.route) bereken(); };
+  $('ververs').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
   addEventListener('online', () => ververs());
 }
 
@@ -67,18 +76,33 @@ async function start() {
   $('toolversie').textContent = `v${TOOL.versie} · ${TOOL.datum}`;
   vulPlaatsKeuzes(); vulStremKeuze(); toonStremmingen(); koppel();
   const vorige = opslag.lees('reis', null);
+  for (const id of [vorige?.van, vorige?.naar]) if (id?.startsWith('k:')) kaartPunt(id);
+  vulPlaatsKeuzes();
   $('van').value = vorige?.van || 'p:leuvehaven'; $('naar').value = vorige?.naar || 'p:gouda';
-  $('modus').value = vorige?.modus || 'vertrek';
-  $('tijdstip').value = naarInvoer(Date.now()); $('planVan').value = naarInvoer(Date.now()).slice(0, 10);
+  $('modus').value = vorige?.modus === 'aankomst' ? 'aankomst' : 'vensters';
+  $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); $('dag').value = naarInvoer(Date.now()).slice(0, 10);
   // link met een reis of een schip
   const h = location.hash.slice(1);
   if (h.startsWith('schip=')) schipUitLink(h.slice(6));
-  else if (h.includes('van=')) { const p = new URLSearchParams(h); for (const k of ['van', 'naar', 'modus']) if (p.get(k)) $(k).value = p.get(k); if (p.get('t')) $('tijdstip').value = p.get('t'); }
-  const tab = ['reis', 'vertrek', 'plan', 'kaart', 'planning', 'schip', 'bronnen'].includes(h) ? h : 'reis';
+  let linkVertrek = null;
+  if (h.includes('van=')) {
+    const p = new URLSearchParams(h);
+    for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); $(k).value = p.get(k); }
+    $('modus').value = p.get('modus') === 'aankomst' ? 'aankomst' : 'vensters';
+    if (p.get('t')) $('tijdstip').value = p.get('t');
+    if (p.get('dag')) $('dag').value = p.get('dag');
+    linkVertrek = uitInvoer(p.get('vertrek'));
+  }
+  toonModus();
+  const tab = ['reis', 'vertrek', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';
   toonSchip(); toonTab(tab);
   laadPriveUitOpslag();
   await ververs();
-  if (S.omg) await bereken();
+  if (S.omg) {
+    await bereken();
+    // gedeelde reis met een gekozen vertrektijd: dat venster (of die tijd) kiezen
+    if (linkVertrek && S.vensters) { const i = S.vensters.vensters.findIndex(v => v.van === linkVertrek); i >= 0 ? kiesVenster(i) : kiesVertrek(linkVertrek); }
+  }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 start();

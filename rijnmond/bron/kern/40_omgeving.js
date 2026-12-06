@@ -80,7 +80,7 @@ async function haalOmgeving(net, { nu = Date.now(), rmmJson = null, rmmUrl = 'da
 async function haalAstroVooruit(omg, codes, dagen, fetchFn = fetch) {
   const n0 = Math.floor(omg.nu / STAP) * STAP;
   await parallel(codes.map(c => async () => { (omg.stations[c] ||= {}).astro = await haalReeks(c, 'S_4', 'WT', n0 - DAG, n0 + dagen * DAG, fetchFn); }), 4);
-  delete omg._hw;
+  delete omg._hw; delete omg._hwBrug;
 }
 
 // ---- opslaan en terughalen (localStorage / bestand): reeksen als Int16 (cm of cm/s) in base64 ----

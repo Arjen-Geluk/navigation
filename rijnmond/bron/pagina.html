@@ -35,7 +35,6 @@
       <button data-tab="vertrek" role="tab" data-t="tabVertrek">Vertrektijden</button>
       <button data-tab="plan" role="tab" data-t="tabPlan">Reisplan</button>
       <button data-tab="kaart" role="tab" data-t="tabKaart">Kaart</button>
-      <button data-tab="planning" role="tab" data-t="tabPlanning">Weken vooruit</button>
       <button data-tab="schip" role="tab" data-t="tabSchip">Schip</button>
       <button data-tab="bronnen" role="tab" data-t="tabBronnen">Bronnen &amp; uitleg</button>
     </nav>
@@ -51,18 +50,38 @@
         <button type="button" class="knop groot stil" id="ikBenHier" data-t="ikBenHier">Ik ben hier</button>
       </div>
       <div class="velden">
-        <label><span data-t="van">Van</span> <select id="van" class="breed"></select></label>
-        <label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
+        <div class="plaatsveld"><label><span data-t="van">Van</span> <select id="van" class="breed"></select></label>
+          <button type="button" class="knop stil klein" data-wijs="van" data-t="opKaart">📍 op de kaart</button></div>
+        <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
+          <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
         <button type="button" class="knop stil klein" id="omdraaien" data-t="omdraaien">⇄ Omdraaien</button>
       </div>
       <div class="velden" style="margin-top:10px">
-        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vertrek" data-t="modusVertrek">Vertrek om</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
-        <label><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
-        <button type="button" class="knop stil klein" id="tijdNu" data-t="nu">Nu</button>
+        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
+        <label id="dagVeld"><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
+        <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
+        <button type="button" class="knop stil klein" id="tijdNu" data-t="vandaag">Vandaag</button>
         <button type="button" class="knop" id="bereken" data-t="bereken">Bereken</button>
       </div>
+      <p class="sub" id="havenFilter"></p>
+      <p class="sub" id="tijdvakUitleg"></p>
+      <div class="voortgang" id="vensterVoortgang" hidden><i></i></div>
       <div class="melding" id="reisMelding" hidden></div>
+      <div id="vensters"></div>
+    </div>
+    <div class="paneel" id="gekozenPaneel" hidden>
+      <h2 data-t="gekozenVertrek">Gekozen vertrek</h2>
+      <div class="schuifknoppen">
+        <button type="button" class="knop stil" data-schuif="-1">−15 min</button>
+        <input type="range" id="vertrekSchuif" min="-12" max="12" step="1" value="0" aria-label="vertrek eerder of later per 15 minuten">
+        <button type="button" class="knop stil" data-schuif="1">+15 min</button>
+      </div>
+      <div class="rij sub"><span id="schuifTekst"></span>
+        <button type="button" class="knop stil klein" id="schuifTerug" data-t="terugNaarVenster">terug naar het venster</button>
+        <span><span data-t="watAls">Wat als, snelheid:</span> <button type="button" class="knop stil klein" data-snel="-1">−1 kn</button> <span id="snelTekst" class="num"></span> <button type="button" class="knop stil klein" data-snel="1">+1 kn</button></span></div>
       <div id="uitkomst"></div>
+      <h3 data-t="bruggenSluizen">Bruggen en sluizen</h3>
+      <div id="kortBruggen"></div>
     </div>
     <div class="paneel" id="waarschuwingPaneel" hidden>
       <h2 data-t="waarschuwingen">Waarschuwingen</h2>
@@ -73,10 +92,8 @@
   <!-- ======== vertrekgrafiek ======== -->
   <section class="tab" id="tab-vertrek" hidden>
     <div class="paneel">
-      <div class="rij"><h2 data-t="vertrekgrafiek">Reistijd en aankomst per vertrektijd</h2>
-        <label class="sub"><span data-t="periode">Periode</span> <select id="grafiekUren"><option value="24">24 uur</option><option value="48">48 uur</option></select></label></div>
-      <p class="sub" data-t="grafiekUitleg">Elke balk is een vertrektijd (per kwartier): de hoogte is de reistijd. Groen: snel en zonder opening of lang wachten. Oranje: haalbaar, maar langzamer, met een brugopening, wachttijd of iets onbekends. Rood: niet haalbaar. Klik op een balk om die vertrektijd te kiezen.</p>
-      <div class="voortgang" id="grafiekVoortgang" hidden><i></i></div>
+      <h2 data-t="vertrekgrafiek">Reistijd en aankomst per vertrektijd</h2>
+      <p class="sub" data-t="grafiekUitleg">Het tijdvak van de reis (gekozen dag ± 1 dag). Elke balk is een vertrektijd (per half uur): de hoogte is de reistijd. Groen: snel en zonder opening of lang wachten. Oranje: haalbaar, maar langzamer, met een brugopening, wachttijd of iets onbekends. Rood: niet haalbaar. De gunstige vertrekvensters zijn gemarkeerd. Klik op een balk om die vertrektijd te kiezen.</p>
       <div id="grafiek"></div>
       <div class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></div>
       <div id="grafiekInfo" class="sub"></div>
@@ -98,28 +115,12 @@
   <!-- ======== kaart ======== -->
   <section class="tab" id="tab-kaart" hidden>
     <div class="paneel">
+      <div class="melding let" id="wijsMelding" hidden></div>
       <div id="kaart"></div>
       <div class="tijdschuif"><input type="range" id="schuif" min="0" max="1000" value="0" aria-label="tijd"><span id="schuiftijd" class="num"></span></div>
       <div class="legenda"><span><i style="background:var(--stroom-mee)"></i> <span data-t="stroomMee">stroom mee</span></span><span><i style="background:var(--stroom-tegen)"></i> <span data-t="stroomTegen">stroom tegen</span></span><span><i style="background:var(--stroom-geen)"></i> <span data-t="stroomGeen">geen of onbekende stroom</span></span>
         <span><span class="st groen"></span><span data-t="kwGroen">brug/sluis: vrij</span></span><span><span class="st oranje"></span><span data-t="kwOranje">opening of wachten</span></span><span><span class="st rood"></span><span data-t="kwRood">onbekend of niet te passeren</span></span></div>
       <p class="sub" id="kaartInfo"></p>
-    </div>
-  </section>
-
-  <!-- ======== planningsstand ======== -->
-  <section class="tab" id="tab-planning" hidden>
-    <div class="paneel">
-      <h2 data-t="planning">Weken vooruit</h2>
-      <p class="sub" data-t="planningUitleg">Per dag de beste vertrektijd (tussen 06:00 en 20:00) voor de reis van het startscherm. Vooruit bekend: astronomisch getij (RWS), bedientijden met seizoenen, daglicht. Niet bekend: rivierafvoer, wind en opzet. Gerekend met de huidige afvoer (aanname). Stroming: de eerste ~7 dagen uit het RWS-model; daarna alleen als je eigen stroomgegevens hebt ingeladen, anders "niet beschikbaar" en gerekend zonder stroom.</p>
-      <div class="velden">
-        <label><span data-t="vanaf">Vanaf</span> <input type="date" id="planVan"></label>
-        <label><span data-t="dagen">Dagen</span> <select id="planDagen"><option>7</option><option selected>14</option><option>28</option></select></label>
-        <button type="button" class="knop" id="planBereken" data-t="bereken">Bereken</button>
-      </div>
-      <div class="voortgang" id="planVoortgang" hidden><i></i></div>
-      <div class="melding let" id="planMelding" hidden></div>
-      <div id="kalender"></div>
-      <p class="sub" id="planInfo"></p>
     </div>
   </section>
 
@@ -135,13 +136,16 @@
         <label><span data-t="hoogte">Doorvaarthoogte (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
         <label><span data-t="hoogteGestreken">Gestreken mast (m, leeg = n.v.t.)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
         <label><span data-t="diepgang">Diepgang (m)</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6" class="kort"></label>
-        <label><span data-t="snelheid">Snelheid door het water (kn)</span> <input type="number" id="sSnelheid" step="0.1" min="1" max="20" class="kort"></label>
-        <label><span data-t="thuishaven">Thuishaven</span> <select id="sThuis" class="breed"></select></label>
+        <label><span data-t="lengte">Lengte (m)</span> <input type="number" id="sLengte" step="0.1" min="2" max="200" class="kort"></label>
+        <label><span data-t="breedte">Breedte (m)</span> <input type="number" id="sBreedte" step="0.05" min="1" max="30" class="kort"></label>
+        <label><span data-t="snelheid">Snelheid door het water</span> <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort"><select id="sEenheid" aria-label="eenheid"><option value="kn">kn</option><option value="kmh">km/h</option></select></span></label>
+        <div class="plaatsveld"><label><span data-t="thuishaven">Thuishaven</span> <select id="sThuis" class="breed"></select></label>
+          <button type="button" class="knop stil klein" data-wijs="thuis" data-t="opKaart">📍 op de kaart</button></div>
         <button type="button" class="knop" id="schipBewaar" data-t="bewaar">Bewaren</button>
       </div>
       <label class="vink"><input type="checkbox" id="sMetGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
       <div class="melding" id="schipMelding" hidden></div>
-      <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd. Diepgang telt alleen in de Biesbosch.</p>
+      <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd. Diepgang telt alleen in de Biesbosch. Lengte en breedte tellen bij sluizen (kolkmaat) en brugopeningen, en de lengte filtert de havenlijst.</p>
       <div class="rij"><button type="button" class="knop stil klein" id="schipDeel" data-t="deelSchip">Deellink maken</button><span class="sub" id="deelUitleg"></span></div>
     </div>
     <div class="paneel">
@@ -181,7 +185,7 @@
   </section>
 </main>
 <footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Marge onder bruggen is 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>
-  <p class="sub">© Arjen Geluk · Licentie CC BY-NC-ND 4.0 · <span data-t="bronvermelding">Gegevens: Rijkswaterstaat (Waterinfo, Matroos, vaarweginformatie.nl), Open-Meteo, kaart © Esri / OpenStreetMap-bijdragers</span></p></footer>
+  <p class="sub">© Arjen Geluk · Licentie CC BY-NC-ND 4.0 · <span data-t="bronvermelding">Gegevens: Rijkswaterstaat (Waterinfo, Matroos, vaarweginformatie.nl), Open-Meteo, havens: vaarweginformatie.nl en © OpenStreetMap-bijdragers (ODbL), kaart © Esri / OpenSeaMap</span></p></footer>
 <script type="application/json" id="gegevens">/*@@GEGEVENS@@*/</script>
 <script>
 /*@@LEAFLET_JS@@*/

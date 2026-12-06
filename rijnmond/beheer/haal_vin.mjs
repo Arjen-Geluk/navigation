@@ -7,7 +7,7 @@ import { haalJson, parallel } from './lib/net.mjs';
 
 const BASIS = 'https://www.vaarweginformatie.nl/wfswms/dataservice/1.3';
 export const KADER = { lonMin: 3.95, lonMax: 5.50, latMin: 51.60, latMax: 52.12 };   // versie 1: Hoek van Holland – Amerongen, Gouda – Moerdijk
-const SOORTEN = ['fairway', 'bridge', 'opening', 'lock', 'chamber', 'operatingtimes', 'radiocallinpoint', 'touristharbour', 'vinharbour',
+const SOORTEN = ['fairway', 'bridge', 'opening', 'lock', 'chamber', 'operatingtimes', 'radiocallinpoint', 'touristharbour', 'vinharbour', 'berth',
   'maximumdimensions', 'fairwaydepth', 'kilometermark', 'administration', 'section', 'vtssector'];
 const RUW = new URL('../data/ruw/', import.meta.url); mkdirSync(RUW, { recursive: true });
 
