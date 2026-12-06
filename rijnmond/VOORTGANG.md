@@ -10,7 +10,7 @@ lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, a
 `RAPPORT.md` is geschreven. Branch `rijnmond` is na Arjens akkoord ("akkoord", 05-12-2026) naar GitHub gepusht.
 
 ## Volgende stap
-Wachten op Arjens oordeel over 1.1 (zie `RAPPORT.md` §7). Lijn 2 (fase 4, eigen open stroomatlas) loopt in een aparte sessie/worktree (`navigation-atlas`, branch `rijnmond-atlas`).
+**Gestopt vóór de pull request (06-12-2026):** commit d1e2a95 (opdracht 1.1) zette de namen en maten van de eigen schepen in `rijnmond/CLAUDE.md`; die commit is met de branch gepusht. De namen zijn eruit gehaald (822db4d), maar staan nog in de geschiedenis van de branch. Keuze voor Arjen: de branch herschrijven (force-push) of samenvoegen met squash. Daarna PR, samenvoegen, publicatie controleren. Daarna: Arjens oordeel over 1.1 (zie `RAPPORT.md` §7). Lijn 2 (fase 4, eigen open stroomatlas) loopt in een aparte sessie/worktree (`navigation-atlas`, branch `rijnmond-atlas`).
 
 ## Gedaan
 - 06-12-2026: **versie 1.1**: kern `bron/kern/65_vensters.js` (tijdvak, vensterreeks per 30 min, gunstige vensters, schuif,
