@@ -17,7 +17,7 @@ Versie 1 is af en gepubliceerd. Werk nu **zelfstandig** door aan versie 1.1, zon
 
 **B. Lijn 2 (eigen open stroomatlas) loopt in een aparte sessie** in een eigen git-worktree (`C:\Users\arjen\code\navigation-atlas`, branch `rijnmond-atlas`), met de opdracht in `lokaal/rijnmond/atlas/OPDRACHT_ATLAS.md`. Werk daar in deze sessie niet aan en raak `lokaal/rijnmond/atlas/` niet aan. Later wordt de atlas als rekenregels in de rekenkern opgenomen (privé-laag-plek: stroom na de RWS-verwachting).
 
-Eigen schepen (`lokaal/rijnmond/`): Poolster 31,50 × 5,40 m, Balu 12,50 × 3,50 m, beide 10 km/h; diepgang en thuishaven Balu nog onbekend.
+Eigen schepen: twee; naam, maten en snelheid staan alleen in `lokaal/rijnmond/` (nooit in openbare bestanden).
 
 ## Oorspronkelijke opdracht versie 1 (afgerond)
 
