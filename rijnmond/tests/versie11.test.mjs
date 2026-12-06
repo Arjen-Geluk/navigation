@@ -83,12 +83,12 @@ test('14. Havenlijst op lengte: bekende maximale lengte, onbekend = jachthaven t
   const havens = net.havens;
   assert.ok(havens.some(h => h.soort === 'jachthaven') && havens.some(h => h.soort === 'ligplaats'));
   assert.ok(havens.filter(h => h.maxL).length >= 10, 'maximale lengte uit VIN en OpenStreetMap');
-  const groot = 31.5, klein = 12.5;
+  const groot = 30, klein = 12;
   const voorGroot = havens.filter(h => K.havenPast(h, groot)), voorKlein = havens.filter(h => K.havenPast(h, klein));
   assert.ok(voorGroot.length < voorKlein.length);
-  assert.ok(voorGroot.every(h => h.soort !== 'jachthaven' || h.maxL >= groot), 'geen jachthavens zonder bekende lengte voor 31,5 m');
+  assert.ok(voorGroot.every(h => h.soort !== 'jachthaven' || h.maxL >= groot), 'geen jachthavens zonder bekende lengte voor 30 m');
   assert.ok(havens.filter(h => h.maxL && h.maxL < klein).every(h => !K.havenPast(h, klein)));
-  console.log(`    ${havens.length} havens; voor 12,5 m: ${voorKlein.length}, voor 31,5 m: ${voorGroot.length}`);
+  console.log(`    ${havens.length} havens; voor 12 m: ${voorKlein.length}, voor 30 m: ${voorGroot.length}`);
 });
 
 test('15. Kolkmaat: een schip dat niet in de kolk past, kan niet door de sluis', () => {

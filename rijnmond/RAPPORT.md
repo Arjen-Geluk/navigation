@@ -120,7 +120,7 @@ Tests: 19 slagen (`npm test`), waarvan 7 nieuw in `tests/versie11.test.mjs`:
 | 11 | Route per venster, Leuvehaven → Dordrecht (testschip_laag) | 6 vensters met 3 verschillende routes |
 | 12 | Schuif per 15 min | 16:00 → 18:00: aankomst 18:50 … 20:19; reistijd verandert direct |
 | 13 | Brugregel Leuvehaven → Gouda | getoond: Nieuwe Leuvebrug (−123 cm bij HW di 8-12 15:20), Julianasluis; 5 bruggen verborgen (o.a. Van Brienenoordbrug, Algerabrug); opening altijd getoond |
-| 14 | Havens op lengte | 418 havens; voor 12,5 m 413, voor 31,5 m 202; geen jachthaven zonder bekende lengte voor 31,5 m |
+| 14 | Havens op lengte | 418 havens; voor 12 m 413, voor 30 m 202; geen jachthaven zonder bekende lengte voor 30 m |
 | 15 | Kolkmaat | 130 m lang: "Buitensluis Schiedam: schip past niet in de kolk (80 × 9 m)"; 15 m breed: "Regentessebrug: doorvaartopening te smal (13,5 m)" |
 
 Visueel gecontroleerd op 375 × 812 en desktop: vensterlijst, schuif, vertrekgrafiek met vensters, kaart, aanwijzen, schip.
