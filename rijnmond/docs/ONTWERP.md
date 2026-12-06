@@ -59,7 +59,7 @@ Het ontwerp is meteen bedoeld voor alle drie de versies; latere versies voegen a
 ## 4. Netwerk
 - **Bron:** het vaarwegennetwerk van vaarweginformatie.nl (VIN-database van RWS): vaarweglijnen, bruggen (met hoogte t.o.v. NAP en doorvaartopeningen), sluizen, bedientijden en beheerders. Het netwerk wordt dus niet met de hand getekend.
 - **Knooppunten:** bruggen, sluizen, poorten, havens, splitsingen.
-- **Havens:** een lijst per vaarweg met jachthavens en gemeentehavens, elk met een korte aanloop naar de vaarweg. **Ligt een haven achter een sluis of brug, dan hoort die bij de aanloop** en wordt die bij elke reis gecontroleerd. Voorbeeld: de Kleine Parksluis met de vaste overspanning (relevant voor een schip met 2,60 m doorvaarthoogte).
+- **Havens:** een lijst per vaarweg met jachthavens en gemeentehavens, elk met een korte aanloop naar de vaarweg en, waar bekend, de **maximale scheepslengte** (en diepte). De lijst toont alleen havens die passen bij de lengte van het gekozen schip; schepen boven ~20 m zien vooral gemeentelijke havens en ligplaatsen voor grotere schepen (06-12). Bron uitzoeken (VIN, gemeenten, OpenStreetMap); geen wateralmanak (licentie). **Ligt een haven achter een sluis of brug, dan hoort die bij de aanloop** en wordt die bij elke reis gecontroleerd. Voorbeeld: de Kleine Parksluis met de vaste overspanning (relevant voor een schip met 2,60 m doorvaarthoogte).
 - **Grootste werk:** de bedientijden van elke beheerder (RWS, provincies, gemeenten, havenbedrijf) omzetten naar rekenregels.
 
 ## 5. Bronnen (te toetsen in fase 1)
@@ -83,9 +83,17 @@ Het ontwerp is meteen bedoeld voor alle drie de versies; latere versies voegen a
 Volgorde voor elke waarde: **gemeten tot nu → verwachting → astronomisch**.
 
 ## 6. Rekenregels
+
+### Werkwijze van de tool (besluit Arjen, 06-12-2026; versie 1.1)
+1. **Invoer:** de schipper kiest **de dag**, het **vertrekpunt** en de **bestemming** (uit de lijst of aangewezen op de kaart, §7), met het gekozen schip.
+2. **Berekening:** de tool berekent de **gunstigste vertrekmomenten** op basis van stroom, doorvaarthoogte onder bruggen en bedientijden (en sluizen, stremmingen).
+3. **Tijdvak:** vast **de gekozen dag ± 1 dag** (van 00:00 de dag ervoor tot 24:00 de dag erna). De gekozen dag kan ook weken vooruit liggen (§6a).
+4. **Gunstige vertrekvensters:** in dat tijdvak zijn er meestal meerdere gunstige vertrekvensters (ongeveer één per getij). **Elk venster is 30 minuten breed** (bijv. 14:00–14:30) en heeft **zijn eigen route** (kan per venster verschillen, bijv. via de Noord of via de Oude Maas). De tool toont ze als lijst, met per venster de route, vertrek, aankomst, reistijd en de bruggen en sluizen die ertoe doen (§8); de kaart toont de route van het gekozen venster. **De schipper kiest er een.**
+5. **Schuif op het gekozen vertrekmoment:** eerder of later vertrekken **in stappen van 15 minuten**, met direct het effect op aankomst, reistijd, stroom en bruggen en sluizen (past/opening nodig, speling).
+
 - **Vaartijd per stuk vaarweg** = afstand / (snelheid door het water ± stroomcomponent langs de vaarweg). De pagina rekent in kleine tijdstappen langs de route.
 - **Brug:** vrije hoogte = onderkant brug (NAP) − waterstand ter plekke (NAP). Het schip past als de vrije hoogte ≥ doorvaarthoogte. **Er zit geen marge in de berekening (marge = 0).** De pagina toont altijd hoeveel ruimte er over is; de schipper bepaalt zelf hoe hij daarmee omgaat. Past het niet, dan: wachten tot het past, of een opening binnen de bedientijd (rekening houdend met de voormelding). Het model kiest het snelste.
-- **Sluis:** bedientijden + een gemiddelde schut- en wachttijd per sluis.
+- **Sluis:** bedientijden + een gemiddelde schut- en wachttijd per sluis; **kolklengte en -breedte tegen lengte en breedte van het schip** (06-12).
 - **Regimes met getij:** bedientijden of schutvensters die gelden ten opzichte van hoogwater bij een station kunnen als regel worden opgegeven.
 - **Blokbediening** (staande-mastroute) en **nachtkonvooi** (Amsterdam): bruggen die samen opengaan, als één geheel met vaste tijden.
 - **Seizoen:** zomer- en winterbedientijden.
@@ -97,7 +105,7 @@ Volgorde voor elke waarde: **gemeten tot nu → verwachting → astronomisch**.
 
 ### 6a. Planningsstand (weken vooruit)
 - Voor de voorbereiding: weken vooruit zien welke dagen en vertrektijden handig of haalbaar zijn.
-- **Kalender:** reis en periode kiezen; per dag het beste vertrekvenster, de reistijd, of een brugopening nodig is en of de reis haalbaar is, in groen, oranje of rood.
+- **Dag kiezen (versie 1.1):** elke dag vooruit kan; berekend wordt die dag ± 1 dag, met de gunstige vertrekvensters daarin (zie Werkwijze, §6). De aparte kalender over weken vervalt.
 - **Vooruit bekend:** astronomisch getij (RWS), bedientijden met seizoenen, geplande stremmingen, daglicht.
 - **Vooruit onbekend:** rivierafvoer (scenario: standaard de huidige afvoer, of zelf laag, normaal of hoog kiezen), wind en opzet.
 - **Stroming vooruit:** de eerste ~7 dagen uit de RWS-run per rivierkilometer (open). Daarna: in de thuisversie uit NLTides (§6b); in de openbare versie uit de eigen open stroomatlas zodra die is goedgekeurd (§6d), tot dan "niet beschikbaar".
@@ -122,6 +130,7 @@ Gezien in een proefexport (punt NLTR78, Nieuwe Maas bij Krimpen, 51,89494 N 4,59
   - RWsOS-API (`https://rwsos.rws.nl/wb-api/dd/2.0/timeseries`, CORS open), bron `fews_rmm_km` (RWS-model Rijn-Maasmonding, 1D), per rivierkilometer (locatie-ID's als `matroos.NM_1000.00`): `waterlevel` (cm), `velocity` (m/s, teken = richting), `discharge`. Een run loopt ongeveer **7 dagen** vooruit (run van 05-12-2026 18 UTC tot 12-12-2026 18 UTC);
   - astronomisch getij Hoek van Holland (RWS, `S_4`), voor HW-tijden en getijverschil.
 - **Methode (stroomatlas-methode, §6c):** per rivierkilometer uit de 7-daagse run de overdrachtstabel afleiden: per uur t.o.v. HW Hoek van Holland de stroom, met de schaling naar het getijverschil (doodtij–springtij). Weken vooruit rekenen met het astronomische HW en getijverschil van Hoek van Holland. Geen harmonische analyse per kilometer (7 dagen is daarvoor te kort) en geen archief van oude runs.
+- **Harmonische afleiding (besluit Arjen, 06-12-2026):** doel is de harmonische (astronomische) stroom per rivierkilometer uit openbare data te herleiden tot rekenregels. Door elke RWS-run te bewaren ontstaat een doorlopende reeks; vanaf ~30 dagen is per kilometer een harmonische analyse mogelijk (componenten M2, S2, N2, K1, O1, M4, … plus de invloed van de rivierafvoer). Tot dan de overdrachtstabel t.o.v. HW Hoek van Holland. Beide worden getoetst tegen NLTides. Werk in een aparte sessie (`lokaal/rijnmond/atlas/OPDRACHT_ATLAS.md`).
 - **Wat erin zit:** de rivierafvoer van die week (aanname: blijft gelijk; wordt vermeld) en het weer van die week (bij storm minder zuiver; wordt vermeld).
 - **Toets tegen NLTides** (alleen intern, NLTides-waarden blijven in `lokaal/`): op de NLTides-stroompunten de eigen atlas vergelijken met de NLTides-export over dezelfde periode, en met de Diamond-tabellen.
 - **Goedkeuring** (voorstel, gelijk aan de onzekerheid bij de Wadden): vectorverschil mediaan ≤ 0,3 kn en kentering binnen ±30 min op de punten langs de hoofdroutes. Pas na goedkeuring door Arjen gaat de eigen atlas in de openbare versie, met vermelding "eigen afleiding uit RWS-gegevens".
@@ -135,7 +144,8 @@ Gezien in een proefexport (punt NLTR78, Nieuwe Maas bij Krimpen, 51,89494 N 4,59
 - **Andere gegevens met licentie** (QuickTide) volgen dezelfde regel.
 
 ## 7. Schepen en gebruikers
-- **Eerste bezoek:** schip invoeren met naam, doorvaarthoogte (eventueel met gestreken mast), diepgang, snelheid door het water (kn) en **thuishaven** (uit de lijst of op de kaart).
+- **Aanwijzen op de kaart (06-12):** vertrekpunt, bestemming en thuishaven ook op de kaart aanwijzen; het punt springt naar de dichtstbijzijnde vaarweg of haven.
+- **Eerste bezoek:** schip invoeren met naam, **lengte en breedte** (06-12), doorvaarthoogte (eventueel met gestreken mast), diepgang, snelheid door het water (kn) en **thuishaven** (uit de lijst of op de kaart).
 - **Volgende bezoeken:** alleen de naam in de keuzelijst, met een knop "schip bewerken". Meerdere schepen per gebruiker kan.
 - **Opslag:** alleen op het eigen toestel (browser). De gegevens gaan nergens anders heen.
 - **Deellink of QR-code:** om een schip naar een ander toestel over te zetten.
@@ -147,13 +157,16 @@ Gezien in een proefexport (punt NLTR78, Nieuwe Maas bij Krimpen, 51,89494 N 4,59
 ## 8. Uitvoer en presentatie
 (⭐ = versie 1)
 - ⭐ **Startscherm:** *Waarheen?* – *Naar huis* – *Ik ben hier*; schip al gekozen.
-- ⭐ **Vertrekgrafiek:** reistijd en aankomst tegen vertrektijd over 24–48 uur, met groene, oranje en rode banden.
-- ⭐ **Planningsstand:** kalender weken vooruit (§6a).
-- ⭐ **Brugkaartje per brug op de route:** "past om 14:20, 18 cm ruimte" of "opening nodig: aanvragen vóór 13:50, telefoon of marifoonkanaal ...".
+- ⭐ **Lijst gunstige vertrekvensters (versie 1.1):** vensters van 30 minuten in het tijdvak dag ± 1 dag, elk met de bijbehorende route; de schipper kiest er een en ziet die route op de kaart (§6, werkwijze punt 4).
+- ⭐ **Schuif vertrektijd (versie 1.1):** eerder of later dan het gekozen vertrekmoment, per 15 minuten, met direct het effect.
+- ⭐ **Vertrekgrafiek:** reistijd en aankomst tegen vertrektijd over het tijdvak dag ± 1 dag, met groene, oranje en rode banden en de gunstige vensters gemarkeerd.
+- ⭐ **Dag kiezen:** elke dag, ook weken vooruit; berekend wordt die dag ± 1 dag (§6, §6a).
+- ⭐ **Brugkaartje per brug op de route:** "past om 14:20, 18 cm ruimte" of "opening nodig: aanvragen vóór 13:50, telefoon of marifoonkanaal ...". **Brugregel (besluit Arjen, 06-12):** een brug wordt vermeld als er een opening nodig is, of als de **speling bij het hoogste water in het tijdvak minder dan 50 cm** is; dan staat de speling bij dat hoogwater erbij. Bruggen met 50 cm of meer speling bij dat hoogwater worden niet vermeld. Speling = onderkant brug − waterstand ter plekke − doorvaarthoogte.
 - ⭐ **Reisplan als tijdlijn:** per traject km, tijden, stroom mee/tegen, bruggen en sluizen, uit te luisteren marifoonkanalen.
 - ⭐ **Kaart:** route in kleur (groen stroom mee, rood tegen), bruggen en sluizen als groene, oranje of rode iconen, tijdschuif zoals de getijkaart.
 - **Daglicht:** melding bij varen in het donker.
-- **Wat als:** schuif voor snelheid (±1 kn) en vertrektijd.
+- **Wat als:** schuif voor snelheid (±1 kn).
+- **Snelheid invoeren** in kn of km/h; het model rekent in knopen (06-12).
 - **Waarschuwingen:** hoge afvoer, harde wind op open water, stremming op de route.
 - **Herinnering in de agenda (.ics):** vertrek en "opening aanvragen om ...".
 - **Reis delen** via een link.
