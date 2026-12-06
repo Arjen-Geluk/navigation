@@ -14,7 +14,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const lees = s => JSON.parse(readFileSync(new URL(`../data/ruw/vin_${s}.json`, import.meta.url), 'utf8'));
-const ruw = Object.fromEntries(['fairway', 'bridge', 'opening', 'lock', 'chamber', 'operatingtimes', 'radiocallinpoint', 'touristharbour',
+const ruw = Object.fromEntries(['fairway', 'bridge', 'opening', 'lock', 'chamber', 'operatingtimes', 'radiocallinpoint', 'touristharbour', 'vinharbour', 'berth',
   'fairwaydepth', 'administration', 'vtssector'].map(s => { try { return [s, lees(s)]; } catch { return [s, { objecten: [] }]; } }));
 const rmm = JSON.parse(readFileSync(new URL('../gegevens/rmm_punten.json', import.meta.url), 'utf8'));
 
@@ -211,17 +211,52 @@ const stuwen = [];
 knopen.forEach((k, i) => { const namen = takken.filter(t => t.a === i || t.b === i).map(t => vakVan.get(t.vak)?.naam || '');
   if (namen.some(n => /^Bovenstrooms Stuwkanaal/i.test(n)) && namen.some(n => /^Benedenstrooms Stuwkanaal/i.test(n))) stuwen.push(i); });
 
-// ---- jachthavens (als bestemming) ----
-const havens = ruw.touristharbour.objecten.map(h => {
-  const p = xy(coords(h.Geometry)[0]); const plek = plaatsOpVak(p, vakVan.has(h.FairwayId) ? h.FairwayId : null) || plaatsOpVak(p, null);
-  return plek && plek.d < 600 ? { id: `h${h.Id}`, naam: h.Name.replace(/^Jachthaven\s+/, ''), ll: ll(p), tak: plek.tak, s: Math.round(plek.s) } : null;
-}).filter(Boolean);
+// ---- havens en ligplaatsen (als bestemming), met de maximale scheepslengte waar bekend (ONTWERP §4, 06-12-2026) ----
+// - jachthavens (VIN touristharbour);
+// - overige havens (VIN vinharbour) die voor de pleziervaart bedoeld lijken (naam of toelichting), voor grotere schepen;
+// - ligplaatsen (VIN berth) voor recreatievaart, passanten of overnachten.
+// Maximale lengte: VIN (MaximalShipLength, of "maximale lengte" in de toelichting) of OpenStreetMap (maxlength, binnen 300 m).
+let osm = [];
+try { osm = JSON.parse(readFileSync(new URL('../data/ruw/osm_havens.json', import.meta.url), 'utf8')).elements
+  .filter(e => e.tags?.maxlength && parseFloat(e.tags.maxlength) > 0)
+  .map(e => ({ p: xy([e.lon ?? e.center.lon, e.lat ?? e.center.lat]), maxL: parseFloat(String(e.tags.maxlength).replace(',', '.')), naam: e.tags.name || null })); } catch { /* geen OSM-bestand */ }
+const reLengte = /(?:maxim(?:ale|um)(?: toegestane)? (?:scheeps)?lengte|max.? lengte)[^0-9]{0,15}(d+(?:[,.]d+)?)s*m/i;
+const lengteUitTekst = t => { const m = (t || '').match(reLengte); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+const vinHaven = new Map(ruw.vinharbour.objecten.map(v => [v.Id, v]));
+const plezier = /jacht|passant|W.?S.?V|WV|watersport|recreat|sport|stads|gemeente|binnenhaven|oude haven|buitenhaven|vluchthaven|pleziervaart/i;
+const havens = [];
+const voegToe = (id, naam, soort, p, fairway, maxL, bronL, extra = {}) => {
+  const plek = plaatsOpVak(p, vakVan.has(fairway) ? fairway : null) || plaatsOpVak(p, null);
+  if (!plek || plek.d >= 600) return;
+  if (maxL == null) { const o = osm.find(o => afst(o.p, p) < 300); if (o) { maxL = o.maxL; bronL = 'OSM'; } }
+  havens.push({ id, naam, soort, ll: ll(p), tak: plek.tak, s: Math.round(plek.s), ...(maxL ? { maxL, bronL } : {}), ...extra });
+};
+for (const h of ruw.touristharbour.objecten) {
+  const v = vinHaven.get(h.VinHarbourId), maxL = lengteUitTekst(v?.Note);
+  voegToe(`h${h.Id}`, h.Name.replace(/^Jachthavens+/, ''), 'jachthaven', xy(coords(h.Geometry)[0]), h.FairwayId, maxL, maxL ? 'VIN' : null);
+}
+const metJachthaven = new Set(ruw.touristharbour.objecten.map(h => h.VinHarbourId));
+for (const v of ruw.vinharbour.objecten) {
+  if (metJachthaven.has(v.Id) || !plezier.test(`${v.Name} ${v.Note || ''}`)) continue;
+  const maxL = lengteUitTekst(v.Note);
+  voegToe(`v${v.Id}`, v.Name.replace(/^Havens+/, '') + (v.City && !v.Name.includes(v.City) ? ` ${v.City}` : ''), 'haven', xy(coords(v.Geometry)[0]), v.FairwayId, maxL, maxL ? 'VIN' : null, v.Note ? { note: v.Note.slice(0, 160) } : {});
+}
+for (const b of ruw.berth.objecten) {
+  const cat = (b.Category || []).map(String);
+  if (!plezier.test(`${b.Name} ${b.Note || ''}`) && !cat.includes('OVERNIGHT_ACCOMODATION')) continue;
+  const pts = coords(b.Geometry), p = xy([pts.reduce((s, q) => s + q[0], 0) / pts.length, pts.reduce((s, q) => s + q[1], 0) / pts.length]);
+  const maxL = b.MaximalShipLength || lengteUitTekst(b.Note) || null;
+  voegToe(`l${b.Id}`, b.Name.replace(/^Ligplaatss+/, 'ligplaats ') + (b.City && !b.Name.includes(b.City) ? ` ${b.City}` : ''), 'ligplaats', p, b.FairwayId, maxL, maxL ? 'VIN' : null,
+    { ...(b.Length ? { kade: b.Length } : {}), ...(b.Note ? { note: b.Note.slice(0, 160) } : {}) });
+}
+console.log(`havens: ${havens.filter(h => h.soort === 'jachthaven').length} jachthavens, ${havens.filter(h => h.soort === 'haven').length} havens, ${havens.filter(h => h.soort === 'ligplaats').length} ligplaatsen; met max. lengte: ${havens.filter(h => h.maxL).length} (OSM ${havens.filter(h => h.bronL === 'OSM').length})`);
 
 // ---- uitvoer ----
 const uit = {
   formaat: 'rijnmond-netwerk/1',
   gemaakt: new Date().toISOString(),
   bron: { vin: { geogeneratie: ruw.fairway.geogeneratie, publicatie: ruw.fairway.publicatie, opgehaald: ruw.fairway.opgehaald },
+    osm: osm.length ? { opgehaald: (() => { try { return JSON.parse(readFileSync(new URL('../data/ruw/osm_havens.json', import.meta.url), 'utf8')).opgehaald; } catch { return null; } })(), metLengte: osm.length } : null,
     rmm: { run: rmm.run, opgehaald: rmm.opgehaald, aantal: rmm.aantal } },
   knopen: knopen.map(k => ll(k.p)),
   takken: takken.map(t => ({ a: t.a, b: t.b, L: Math.round(t.L), vak: t.vak, naam: vakVan.get(t.vak)?.naam || 'verbinding',

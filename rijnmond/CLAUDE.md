@@ -2,7 +2,24 @@
 
 Deze map (`navigation/rijnmond`) bevat de vertrektool voor de rivieren en kanalen rond Rotterdam. Het volledige ontwerp staat in `docs/ONTWERP.md`. Lees dat altijd eerst, samen met `VOORTGANG.md` en de `CLAUDE.md` in de root van de repo (conventies, huisstijl, favicon, licentie). Die root-conventies gelden ook hier; waar dit bestand een uitzondering maakt, staat dat erbij.
 
-## Opdracht: doorwerken tot het eindresultaat
+## Huidige opdracht: versie 1.1 (06-12-2026)
+
+Versie 1 is af en gepubliceerd. Werk nu **zelfstandig** door aan versie 1.1, zonder na elke stap te vragen. Begin met `VOORTGANG.md`.
+
+**A. Versie 1.1** – de besluiten van 06-12-2026 in `docs/ONTWERP.md` (§6 *Werkwijze van de tool*, §4 Havens, §6 Sluis, §7, §8):
+1. Invoer dag + vertrekpunt + bestemming; tijdvak vast **dag ± 1 dag**; **lijst van gunstige vertrekvensters van 30 minuten**, elk met **eigen route** (route kan per venster verschillen); de schipper kiest een venster; de kaart toont de route van dat venster. De tab *Weken vooruit* (kalender) vervalt; weken vooruit gaat via de gekozen dag.
+2. **Schuif** vanaf het gekozen venster, eerder/later **per 15 minuten**, met direct het effect op aankomst, reistijd, stroom, bruggen en sluizen.
+3. **Brugregel:** brug alleen tonen als er een opening nodig is of als de speling bij het hoogste water in het tijdvak **< 50 cm** is; dan die speling bij dat hoogwater tonen.
+4. Scheepsbestand: **lengte en breedte**; havenlijst filtert op maximale lengte per haven (bron uitzoeken, geen wateralmanak); sluizen: kolklengte/-breedte tegen het schip. Snelheid invoerbaar in kn of km/h.
+5. Vertrekpunt, bestemming en thuishaven **aanwijzen op de kaart** (springt naar vaarweg of haven).
+6. Testreizen bijwerken en uitbreiden (vensters, schuif, brugregel, lengtefilter, kolkmaat); alles groen.
+7. Werk op een nieuwe branch `rijnmond-1.1` vanaf `main`. **Pushen mag zonder te stoppen** (besluit Arjen, 06-12-2026), net als een pull request naar `main` maken en samenvoegen zodra alle tests slagen en `npm run controle` (privacy) slaagt. Meld in `VOORTGANG.md` wat er is gepubliceerd.
+
+**B. Lijn 2 (eigen open stroomatlas) loopt in een aparte sessie** in een eigen git-worktree (`C:\Users\arjen\code\navigation-atlas`, branch `rijnmond-atlas`), met de opdracht in `lokaal/rijnmond/atlas/OPDRACHT_ATLAS.md`. Werk daar in deze sessie niet aan en raak `lokaal/rijnmond/atlas/` niet aan. Later wordt de atlas als rekenregels in de rekenkern opgenomen (privé-laag-plek: stroom na de RWS-verwachting).
+
+Eigen schepen: twee; naam, maten en snelheid staan alleen in `lokaal/rijnmond/` (nooit in openbare bestanden).
+
+## Oorspronkelijke opdracht versie 1 (afgerond)
 
 Werk zelfstandig door tot het **eindresultaat van versie 1** af is. Stop niet na een stap om te vragen of je verder mag. Begin bij elke start, ook na een onderbreking, met `VOORTGANG.md`: daar staat waar je gebleven bent en wat de volgende stap is.
 
@@ -20,7 +37,7 @@ Werk zelfstandig door tot het **eindresultaat van versie 1** af is. Stop niet na
 
 ## Wanneer je wél stopt en het aan Arjen vraagt
 Alleen in deze gevallen:
-- **Vóór de eerste push naar GitHub.** De repo is openbaar. Push pas na zijn akkoord; lokaal committen mag altijd.
+- ~~Vóór de eerste push~~: vervallen (06-12-2026). Pushen en samenvoegen mag, mits alle tests en de privacycontrole slagen; nooit eigen schepen of NLTides-gegevens in de repo.
 - Als je wilt afwijken van een vast uitgangspunt, een besluit in het ontwerp of een conventie uit de root-`CLAUDE.md` (behalve de uitzonderingen hieronder).
 - Als iets een account, API-sleutel of betaling nodig heeft.
 - Als je bestanden buiten `rijnmond/` wilt wijzigen of verwijderen. Uitzonderingen, die mogen wel: de tegel in de root-`index.html` (landingspagina), de lijst *Inhoud* in de root-`CLAUDE.md`, `lokaal/rijnmond/` en een workflow in `.github/workflows/`.

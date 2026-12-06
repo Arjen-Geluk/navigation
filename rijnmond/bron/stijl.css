@@ -1,5 +1,6 @@
 /* Vertrektool Rijnmond: huisstijl Navigation (tokens en componenten uit het design system, inline overgenomen).
-   Nieuwe datakleuren voor deze tool: band-groen/-oranje/-rood (vertrekgrafiek, kalender, kaarticonen) en stroom-mee/-tegen (kaart). */
+   Nieuwe datakleuren voor deze tool: band-groen/-oranje/-rood (vertrekgrafiek, vensterlijst, kaarticonen) en stroom-mee/-tegen (kaart).
+   Nieuw component (1.1): Vensterlijst (kaartjes per vertrekvenster, gekozen venster met accentrand) met de vertrekschuif. */
 :root{
   --bg:#f3f6f9; --panel:#ffffff; --ink:#0f2235; --muted:#5b6b7b; --line:#dde4eb; --navy:#0b2545; --navy-ink:#ffffff; --navy-muted:#a9bed3;
   --accent:#0b4f8a; --accent-ink:#ffffff; --chip:#eaf0f6;
@@ -19,6 +20,7 @@
   --band-groen:#3cbf82; --band-oranje:#f2b45a; --band-rood:#f07a6a; --stroom-mee:#3cbf82; --stroom-tegen:#f07a6a; --stroom-geen:#8aa1b8;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 /* groot en contrastrijk: basis 16px (één stap groter dan de andere tools, voor gebruik aan boord in de zon) */
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
 .binnen,main,footer{max-width:1280px;margin:0 auto;padding:0 16px}
@@ -109,13 +111,24 @@ input.kort{width:90px}
 .grafiek .gekozen{stroke:var(--accent);stroke-width:2}
 .grafiek rect.vak{cursor:pointer}
 
-/* ---- kalender ---- */
-.kalender{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.kalender .dag{border:1px solid var(--line);border-radius:8px;padding:6px;min-height:84px;font-size:12px;background:var(--panel);cursor:pointer;text-align:left;color:var(--ink);font-family:inherit}
-.kalender .dag b{font-size:14px}
-.kalender .dag > span{display:block}
-.kalender .dag.groen{box-shadow:inset 0 5px 0 var(--band-groen)}.kalender .dag.oranje{box-shadow:inset 0 5px 0 var(--band-oranje)}.kalender .dag.rood{box-shadow:inset 0 5px 0 var(--band-rood)}
-.kalender .kop{font-size:12px;color:var(--muted);text-align:center}
+/* ---- vensterlijst (1.1): gunstige vertrekvensters van 30 min, elk een knop; gekozen = accentrand ---- */
+.vensterlijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:6px 0}
+.venster{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--stroom-geen);border-radius:8px;padding:10px 12px;cursor:pointer}
+.venster.groen{border-left-color:var(--band-groen)}.venster.oranje{border-left-color:var(--band-oranje)}.venster.rood{border-left-color:var(--band-rood)}
+.venster .tijd{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.venster.gekozen{outline:3px solid var(--accent);outline-offset:-1px;background:var(--chip)}
+.venster:hover{border-color:var(--accent)}
+.venster.voorbij{opacity:.6}
+.schuifknoppen{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.schuifknoppen .knop{white-space:nowrap;padding:7px 10px}
+.schuifknoppen input{flex:1 1 auto;min-width:0;accent-color:var(--accent)}
+.kortlijst{list-style:none;margin:4px 0;padding:0;font-size:14px}
+.kortlijst li{padding:4px 0;border-bottom:1px solid var(--line)}
+.plaatsveld{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;flex:1 1 300px;max-width:100%}
+.plaatsveld label{flex:1 1 240px}
+.samen{display:flex;gap:4px}
+.grafiek .vensterband{fill:var(--accent);fill-opacity:.12}
+.grafiek .vensterband.gekozen{fill-opacity:.28}
 
 /* ---- kaart ---- */
 #kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
@@ -140,8 +153,8 @@ footer{padding-bottom:24px}
   .uitkomst{grid-template-columns:1fr 1fr}.uitkomst b{font-size:19px}
   .paneel{padding:12px}
   dl.gegevens{grid-template-columns:1fr}
-  .kalender{grid-template-columns:1fr;gap:6px}.kalender .kop,.kalender > div:empty{display:none}
-  .kalender .dag{min-height:0;padding:8px 10px;font-size:14px}.kalender .dag > span{display:inline-block;margin-right:10px}
+  .vensterlijst{grid-template-columns:1fr}
+  .knop.klein{padding:6px 10px}
   .kopknoppen{float:none;margin-bottom:6px}
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}

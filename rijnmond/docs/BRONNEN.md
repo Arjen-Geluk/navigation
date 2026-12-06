@@ -1,6 +1,7 @@
 # Bronnen – Vertrektool Rijnmond
 
-Alle bronnen voor versie 1, opgehaald en getoetst op 5 december 2026. Per bron: URL, formaat, dekking, verversing,
+Alle bronnen voor versie 1, opgehaald en getoetst op 5 december 2026; versie 1.1 (6 december 2026) voegt de havens met
+maximale lengte toe (VIN `vinharbour` en `berth`, en OpenStreetMap, §7). Per bron: URL, formaat, dekking, verversing,
 licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermelding staat op de pagina
 (tabblad *Bronnen & uitleg*), met de tijdstempel van de gegevens waarmee gerekend is.
 
@@ -39,10 +40,10 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 |---|---|
 | Eigenaar | Rijkswaterstaat, Vaarweg Informatie Nederland (FIS) |
 | URL | `https://www.vaarweginformatie.nl/wfswms/dataservice/1.3/{geogeneratie}/{type}?offset=&count=` (geogeneratie 5012) |
-| Formaat | JSON per objecttype: `fairway`, `bridge`, `opening`, `lock`, `chamber`, `operatingtimes`, `radiocallinpoint`, `touristharbour`, `vinharbour`, `maximumdimensions`, `fairwaydepth`, `kilometermark`, `administration`, `section`, `vtssector` |
+| Formaat | JSON per objecttype: `fairway`, `bridge`, `opening`, `lock`, `chamber`, `operatingtimes`, `radiocallinpoint`, `touristharbour`, `vinharbour`, `berth`, `maximumdimensions`, `fairwaydepth`, `kilometermark`, `administration`, `section`, `vtssector` |
 | Dekking | heel Nederland; gebruikt binnen lon 3,95–5,50 / lat 51,60–52,12 |
 | Verversing | nieuwe geogeneratie ongeveer per week; ophalen met `npm run vin`, daarna `node beheer/maak_netwerk.mjs` |
-| Toegang | geen CORS → statisch in `gegevens/netwerk.json` (984 knopen, 1074 takken, 548 bruggen, 75 sluizen, 187 bedientijden, 214 havens) |
+| Toegang | geen CORS → statisch in `gegevens/netwerk.json` (984 knopen, 1074 takken, 548 bruggen, 75 sluizen, 187 bedientijden, 418 havens: 214 jachthavens, 7 havens, 197 ligplaatsen) |
 | Licentie | open data van Rijkswaterstaat (CC0) |
 | Betrouwbaarheid | doorvaarthoogtes zijn de officiële gegevens (onderkant brug t.o.v. NAP of kanaalpeil); sommige bruggen hebben geen hoogte of geen referentievlak → de tool meldt "onbekend, zelf controleren". Voormelding staat alleen in vrije tekst (`Note`) en wordt daaruit gelezen. Stremmingen (berichten aan de scheepvaart) zijn niet gekoppeld: de NtS-API (`/frp/api/messages/nts/summaries`) vraagt een datumformaat dat niet gevonden is (open punt); stremmingen voer je zelf in. |
 | Voorbeeld | publicatie 2026-12-03T12:32Z, opgehaald 2026-12-05T20:55Z. Algerabrug over de sluis (VIN 4913): beweegbaar (BC), onderkant dicht 7,11 m NAP, breedte 23,5 m, tel. 088-7974990, bedientijden 43066 |
@@ -79,3 +80,16 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 | Gebruik | alleen in `lokaal/rijnmond/` (niet in git). `npm run nltides` maakt er een privé-bestand van met een fasetabel t.o.v. HW Hoek van Holland (stroomatlas-methode); de pagina laadt het via *Schip → Eigen stroomgegevens laden* en bewaart het alleen in die browser |
 | Test | met een verzonnen bestand in hetzelfde formaat: `tests/voorbeeld_nltides/VOORBEELD01.xml` (`beheer/maak_voorbeeld_nltides.mjs`) |
 | Betrouwbaarheid | astronomische stroom (zonder afvoer en wind); in de tool alleen gebruikt waar de RWS-verwachting niets geeft |
+
+## 7. Havens en ligplaatsen met maximale lengte: VIN en OpenStreetMap (versie 1.1)
+
+| | |
+|---|---|
+| Doel | havenlijst filteren op de lengte van het schip (ONTWERP §4, besluit 06-12-2026; geen wateralmanak) |
+| VIN | `touristharbour` (jachthavens), `vinharbour` (havens; maximale lengte soms in de toelichting `Note`, "Maximale lengte … m"), `berth` (ligplaatsen: `MaximalShipLength`, `Length`, `Category` zoals `OVERNIGHT_ACCOMODATION`). Havens en ligplaatsen alleen als ze voor de pleziervaart zijn (naam of toelichting: jacht, passanten, WSV, watersport, recreatie, stads-/gemeentehaven, binnen-/buitenhaven, vluchthaven) of een overnachtingsplaats |
+| OpenStreetMap | Overpass API (`overpass-api.de`, terugval `overpass.kumi.systems`, `overpass.private.coffee`): `leisure=marina`, `harbour=*`, `seamark:type=harbour`, `mooring=*` in het kader; tag `maxlength` (m) gekoppeld aan een haven binnen 300 m |
+| Ophalen | `npm run vin` (`beheer/haal_vin.mjs`, `beheer/haal_osm_havens.mjs`, dan `beheer/maak_netwerk.mjs`); statisch in `gegevens/netwerk.json` |
+| Licentie | VIN: open data (CC0). OpenStreetMap: © OpenStreetMap-bijdragers, **ODbL 1.0** (bronvermelding op de pagina en hier) |
+| Dekking | 418 havens, waarvan 19 met bekende maximale lengte (11 uit VIN, 8 uit OSM). Overpass gaf 1621 objecten, 6 met `maxlength` |
+| Betrouwbaarheid | dun: de meeste havens hebben geen bekende maximale lengte. Aanname (VOORTGANG): onbekend = jachthaven tot 20 m; overige havens en ligplaatsen altijd tonen ("zelf controleren") |
+| Voorbeeld | Overpass opgehaald 2026-12-06T10:34:56Z; netwerk gemaakt 2026-12-06T10:35:18Z |
