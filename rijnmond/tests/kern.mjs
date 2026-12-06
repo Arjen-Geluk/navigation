@@ -18,4 +18,4 @@ export function laadMomentopname(K, bestand = 'tests/momentopname.json') {
   if (!existsSync(new URL(bestand, MAP))) throw new Error(`${bestand} ontbreekt: draai node beheer/momentopname.mjs`);
   return K.jsonNaarOmgeving(JSON.parse(lees(bestand)));
 }
-export const schip = naam => { const j = JSON.parse(lees(`schepen/${naam}.json`)); return { hoogte: j.doorvaarthoogte_m, diepgang: j.diepgang_m, snelheid: j.snelheid_kn }; };
+export const schip = naam => { const j = JSON.parse(lees(`schepen/${naam}.json`)); return { hoogte: j.doorvaarthoogte_m, diepgang: j.diepgang_m, snelheid: j.snelheid_kn, lengte: j.lengte_m, breedte: j.breedte_m }; };
