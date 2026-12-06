@@ -5,7 +5,7 @@
   "license": "CC-BY-NC-ND-4.0",
   "type": "module",
   "scripts": {
-    "vin": "node beheer/haal_vin.mjs && node beheer/maak_netwerk.mjs",
+    "vin": "node beheer/haal_vin.mjs && node beheer/haal_osm_havens.mjs && node beheer/maak_netwerk.mjs",
     "rmm": "node beheer/haal_rmm.mjs",
     "momentopname": "node beheer/haal_rmm.mjs && node beheer/momentopname.mjs",
     "bouw": "node beheer/bouw.mjs",

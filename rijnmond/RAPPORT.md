@@ -92,3 +92,39 @@ bronnen. Service worker en bewaarde omgeving (~1 MB) werken; de privé-laag laad
 - **Afvoerscenario's** (laag/normaal/hoog) in de planningsstand: nu rekent die met de huidige afvoer.
 - **Lek boven Hagestein**: RWS `fews_riv_rijn_km` (locatiecodes zoeken) als open alternatief voor NLTides daar.
 - **Ontwerp §8**: overweeg "Naar huis" standaard met de eigen locatie én de laatste vertrektijd vóór donker.
+
+## 7. Versie 1.1 (6-12-2026)
+
+Gebouwd volgens de besluiten van 06-12-2026 (ONTWERP §6 *Werkwijze*, §4, §7, §8):
+
+- **Vertrekvensters:** dag kiezen → tijdvak dag ± 1 dag (00:00 de dag ervoor tot 24:00 de dag erna) → lijst van gunstige
+  vensters van 30 min (één per getij, kortste reistijd binnen ±3 uur), elk met eigen route, status in woorden en alleen de
+  bruggen en sluizen die ertoe doen. Kiezen → kaart, reisplan en vertrekgrafiek tonen de route van dat venster. De kalender
+  *Weken vooruit* is weg; verder vooruit = een latere dag kiezen. *Aankomen vóór* blijft.
+- **Schuif:** −15 / +15 min en een schuifbalk (±3 uur) met direct aankomst, reistijd, stroom, bruggen en sluizen; *wat als*
+  snelheid ±1 kn.
+- **Brugregel:** een brug alleen bij een opening (of wachten, of onbekend) of bij < 50 cm speling bij het hoogste water in
+  het tijdvak; dan staat die speling bij dat hoogwater erbij. "N bruggen met 50 cm of meer speling niet vermeld."
+- **Schip:** lengte en breedte; kolkmaat tegen het schip (past niet → andere route of geen route), breedte tegen de
+  doorvaartopening; snelheid in kn of km/h (model rekent in kn).
+- **Havens:** 418 (214 jachthavens, 7 havens, 197 ligplaatsen) uit VIN en OpenStreetMap; lijst per soort en gefilterd op
+  lengte. Maximale lengte is maar bij 19 havens bekend (zie open punten).
+- **Aanwijzen op de kaart:** vertrekpunt, bestemming en thuishaven; springt naar een haven binnen 500 m of naar de vaarweg.
+
+Tests: 19 slagen (`npm test`), waarvan 7 nieuw in `tests/versie11.test.mjs`:
+
+| # | Wat | Uitkomst |
+|---|---|---|
+| 9 | Tijdvak | ma 7-12 → zo 6-12 00:00 – wo 9-12 00:00 |
+| 10 | Vensters Leuvehaven → Hoek van Holland | 6 vensters, één per getij, beste zo 6-12 17:00 (2 u 17); elk 30 min met eigen route |
+| 11 | Route per venster, Leuvehaven → Dordrecht (testschip_laag) | 6 vensters met 3 verschillende routes |
+| 12 | Schuif per 15 min | 16:00 → 18:00: aankomst 18:50 … 20:19; reistijd verandert direct |
+| 13 | Brugregel Leuvehaven → Gouda | getoond: Nieuwe Leuvebrug (−123 cm bij HW di 8-12 15:20), Julianasluis; 5 bruggen verborgen (o.a. Van Brienenoordbrug, Algerabrug); opening altijd getoond |
+| 14 | Havens op lengte | 418 havens; voor 12,5 m 413, voor 31,5 m 202; geen jachthaven zonder bekende lengte voor 31,5 m |
+| 15 | Kolkmaat | 130 m lang: "Buitensluis Schiedam: schip past niet in de kolk (80 × 9 m)"; 15 m breed: "Regentessebrug: doorvaartopening te smal (13,5 m)" |
+
+Visueel gecontroleerd op 375 × 812 en desktop: vensterlijst, schuif, vertrekgrafiek met vensters, kaart, aanwijzen, schip.
+Design system: nieuw component *Vensterlijst*.
+
+Voorstellen: maximale lengte uit de havenverordeningen van de grotere gemeenten halen (nu dun); de vensters per voorkeur
+voor daglicht ordenen (nu op tijd, met "donker" erbij); de wat-als snelheid ook in de vertrekgrafiek.
