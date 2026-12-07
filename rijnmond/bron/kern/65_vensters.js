@@ -109,3 +109,60 @@ function havenPast(h, lengte) {
   if (h.maxL) return lengte <= h.maxL;
   return h.soort === 'jachthaven' ? lengte <= JACHTHAVEN_TOT : true;
 }
+
+// ---- vensterlijst per dag en dagdeel (verzoek Arjen 08-12-2026, schets akkoord) ----
+// Dagdelen: nacht 00–04 (hoort bij de dag ervoor: "donderdagnacht"), vroeg 04–07, ochtend 07–12, middag 12–18, avond 18–24.
+const DAGDELEN = [[0, 'nacht'], [4, 'vroeg'], [7, 'ochtend'], [12, 'middag'], [18, 'avond']];
+function dagdeel(t) {
+  const u = lokaal(t).u, deel = DAGDELEN.filter(([v]) => u >= v).pop()[1];
+  const dag = deel === 'nacht' ? middernacht(middernacht(t) - 12 * UUR) : middernacht(t);
+  return { dag, deel, sleutel: `${dag}|${deel}` };
+}
+
+// Licht en donker met de burgerlijke schemering (zon 6° onder de horizon), rond Rotterdam.
+const SCHEMER = -6;
+const schemerDonker = t => zonHoogte(t, LAT0, 4.5) < SCHEMER;
+// eerstvolgende (richting 1) of vorige (richting −1) overgang tussen licht en donker vanaf t, op de minuut; null als er binnen 36 uur geen is
+function schemerGrens(t, richting = 1) {
+  const s0 = schemerDonker(t);
+  for (let a = t, i = 0; i < 36 * 6; i++) {
+    const b = a + richting * 10 * MIN;
+    if (schemerDonker(b) !== s0) {
+      let lo = a, hi = b;
+      while (Math.abs(hi - lo) > MIN) { const m = (lo + hi) / 2; if (schemerDonker(m) === s0) lo = m; else hi = m; }
+      return Math.round(hi / MIN) * MIN;
+    }
+    a = b;
+  }
+  return null;
+}
+// Vertrek in het donker: "donker tot" (het licht wordt na het vertrek). Aankomst in het donker: "licht tot" (het werd donker vóór de
+// aankomst). Valt de hele tocht in één donker: alleen één van de twee — vertrek ’s middags of ’s avonds: licht tot; anders donker tot.
+function lichtRegel(vertrek, aankomst) {
+  const vd = schemerDonker(vertrek), ad = schemerDonker(aankomst);
+  if (!vd && !ad) return [];
+  const licht = vd ? schemerGrens(vertrek, 1) : null;
+  if (vd && ad && (licht == null || licht > aankomst))
+    return lokaal(vertrek).u >= 12 ? [{ soort: 'lichtTot', t: schemerGrens(vertrek, -1) }] : [{ soort: 'donkerTot', t: licht }];
+  return [vd && { soort: 'donkerTot', t: licht }, ad && { soort: 'lichtTot', t: schemerGrens(aankomst, -1) }].filter(x => x && x.t != null);
+}
+
+// Vensters gegroepeerd per dagdeel, van het dagdeel van het eerste tot dat van het laatste venster. Een dagdeel daartussen zonder
+// venster komt erin als het vertrek daar duidelijk slechter is (meer dan 15 % langer dan het snelste) of niet kan, met wat het op
+// zijn best kost; ligt het vlak naast een venster en is het bijna even goed, dan valt het weg (het venster ernaast dekt het).
+function vensterGroepen(vensters, reeks, nu = 0) {
+  if (!vensters.length) return [];
+  const snelst = Math.min(...vensters.map(v => v.reistijd)), groepen = new Map();
+  const groep = t => { const d = dagdeel(t); if (!groepen.has(d.sleutel)) groepen.set(d.sleutel, { ...d, t0: t, vensters: [], reeks: [] }); return groepen.get(d.sleutel); };
+  const eerste = vensters[0].van, laatste = vensters[vensters.length - 1].van;
+  for (const x of reeks) if (x.vertrek >= Math.max(nu, eerste) && x.vertrek <= laatste) groep(x.vertrek).reeks.push(x);
+  vensters.forEach((v, i) => groep(v.van).vensters.push(i));
+  const uit = [...groepen.values()].sort((a, b) => a.t0 - b.t0);
+  for (const g of uit) {
+    if (g.vensters.length) continue;
+    const ok = g.reeks.filter(x => x.route), best = ok.sort((a, b) => a.reistijd - b.reistijd)[0];
+    g.leeg = best ? (best.reistijd > snelst * 1.15 ? { vertrek: best.vertrek, reistijd: best.reistijd, extra: best.reistijd - snelst } : null)
+      : { fout: g.reeks.find(x => x.fout)?.fout || null };
+  }
+  return uit.filter(g => g.vensters.length || g.leeg);
+}

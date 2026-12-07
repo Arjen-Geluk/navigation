@@ -1,6 +1,9 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+08-12-2026: **versie 1.4**: vensterlijst per dag en dagdeel, kaart met reis en stroomatlas samen (tabblad Stroomatlas
+opgegaan in Kaart), Ivy in de schepenlijst (zie *Gedaan*); 40 tests slagen, `npm run controle` slaagt.
+
 07-12-2026: **versie 1.3**: naam Rijnmond Passage en de wijzigingen op verzoek van Arjen van 07-12-2026 (zie *Gedaan*);
 32 tests slagen, `npm run controle` slaagt.
 
@@ -20,6 +23,23 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: schip **Ivy** in de schepenlijst (`gegevens/schepen.json`; gegevens leeg, de schipper vult ze zelf in).
+- 08-12-2026: **kaart, reis en stroomatlas samen** (verzoek Arjen, 1.4): het tabblad Stroomatlas is opgegaan in Kaart.
+  Met een geplande reis is de reis de standaard: route (dunne rode lijn), bruggen en sluizen, bootje met de stroom ter
+  plekke en de stroompijlen; −30/+30 min verplaatsen het bootje per half uur over de route (vertrek … aankomst; geen
+  schuif), kaart niet begrensd; erboven "HW HvH 14h25 (+1h35)" en "vertrektijd 15h00 (+1h00) = 16h00". Knop *Stroomatlas* /
+  *+ Reis* op de kaart (links van de lagenknop; de tekst zegt waar hij heen gaat): alleen de stroompijlen, kaart begrensd tot het atlasgebied, per half
+  uur (−/+30 min lopen door naar het vorige of volgende HW), knop Nu, erboven "HW HvH 02h05 (−2h05) = 00h00". Zonder reis
+  altijd alleen de stroomatlas. Aanwijzen op de kaart laat de kaart tijdelijk vrij. Uitleg bijgewerkt.
+- 08-12-2026: **versie 1.4, vensterlijst per dag en dagdeel** (verzoek Arjen, eerst als schets, daarna akkoord): voor de
+  snelle check "donderdagavond of vrijdagochtend?". Per dag en dagdeel (nacht 00–04 hoort bij de dag ervoor, vroeg,
+  ochtend, middag, avond) één regel per venster: één vertrektijd (± 15 min), aankomst en reisduur, "HW HvH 17h45 (vertrek
+  +2h30)", licht/donker met de burgerlijke schemering ("donker tot 08h05" bij vertrek in het donker, "licht tot 17h10" bij
+  aankomst in het donker; valt de hele tocht in één donker, dan één van de twee), de zwaarste brug of sluis kort, en rechts
+  het verschil met het snelste venster (tekst + balkje). Een dagdeel zonder goed venster staat erbij als het vertrek daar
+  meer dan 15 % langer duurt of niet kan, met wat het op zijn best kost. Tik = kiezen; het gekozen venster klapt open met
+  de route, alle bruggen en sluizen en knoppen naar Reisplan en Kaart (eerder ging tikken direct naar het Reisplan).
+  Uitleg (NL en EN) bijgewerkt; 4 tests in `tests/versie14.test.mjs`.
 - 08-12-2026: tabblad **Stroomatlas** (verzoek Arjen; eerst als opzet, daarna bijgesteld): pijlen langs de vaarweg uit de
   open stroomatlas (met de correctie per groep), schuif HW−6…HW+6 met de tijd van HW HvH; −1/+1 u lopen door naar het
   vorige of volgende HW; Nu; kaart begrensd tot het atlasgebied; pijlen uitgedund naar zoom, getallen bij inzoomen;

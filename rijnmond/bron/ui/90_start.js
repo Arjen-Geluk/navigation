@@ -3,7 +3,6 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0);
-  if (naam === 'atlas') setTimeout(maakAtlasKaart, 0);
   if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
@@ -37,12 +36,10 @@ function koppel() {
   $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
   // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
   const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
-  // stroomatlas: schuif per uur t.o.v. HW HvH; −1/+1 u lopen door naar het vorige of volgende HW
-  $('atlasUur').oninput = e => atlasSchuif(+e.target.value);
-  $('atlasMin').onclick = () => atlasStap(-1);
-  $('atlasPlus').onclick = () => atlasStap(1);
-  $('atlasNu').onclick = () => { atlasNu(); tekenAtlas(); };
-  $('atlasVertrek').onclick = atlasVertrek;
+  // kaart met reis en stroomatlas: −30/+30 min; Alleen stroomatlas aan/uit (de reis is de standaard)
+  $('kaartMin').onclick = () => kaartStap(-1);
+  $('kaartPlus').onclick = () => kaartStap(1);
+  $('kaartNu').onclick = kaartNu;
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
@@ -65,7 +62,6 @@ function koppel() {
   };
   $('agenda').onclick = maakIcs;
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
-  $('schuif').oninput = schuif;
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
   $('schipWeg').onclick = () => {
