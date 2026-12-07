@@ -4,21 +4,21 @@
   "schepen": [
     {
       "naam": "Poolster",
-      "doorvaarthoogte_m": null,
+      "doorvaarthoogte_m": 4.6,
       "doorvaarthoogte_gestreken_m": null,
       "diepgang_m": null,
-      "lengte_m": null,
-      "breedte_m": null,
-      "snelheid_kn": null
+      "lengte_m": 31.5,
+      "breedte_m": 5.4,
+      "snelheid_kn": 5.4
     },
     {
       "naam": "Balu",
-      "doorvaarthoogte_m": null,
+      "doorvaarthoogte_m": 2.6,
       "doorvaarthoogte_gestreken_m": null,
       "diepgang_m": null,
-      "lengte_m": null,
-      "breedte_m": null,
-      "snelheid_kn": null
+      "lengte_m": 12.5,
+      "breedte_m": 3.5,
+      "snelheid_kn": 5.4
     },
     {
       "naam": "D.G. Harmsen",

@@ -20,6 +20,8 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: maten van Poolster en Balu (doorvaarthoogte, lengte, breedte, snelheid) in `gegevens/schepen.json` (akkoord Arjen
+  07-12-2026); geen thuishaven of opmerkingen. Diepgang nog onbekend: in de pagina nog "gegevens invullen".
 - 07-12-2026: **schepen in de lijst en Vertrektijden naar het Reisplan** (verzoek Arjen 07-12-2026), branch `rijnmond-schepen`:
   - `gegevens/schepen.json` (formaat `rijnmond-schepen/1`): 13 bekende schepen, alleen namen; velden voor doorvaarthoogte,
     gestreken mast, diepgang, lengte, breedte en snelheid (leeg tot bekend). Geen eigenaren. De privacycontrole in
