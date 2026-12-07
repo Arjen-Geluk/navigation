@@ -49,7 +49,7 @@ async function bereken() {
   try { await rekenVensters(r); } finally { S.bezig = false; }
   toonVensters();
   const V = S.vensters.vensters;
-  if (!V.length) { S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = true; toonReisplan(); kaartRoute(); return; }
+  if (!V.length) { S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = true; $('planSchuifPaneel').hidden = true; toonReisplan(); kaartRoute(); return; }
   // standaard: het beste venster op de gekozen dag (vandaag: het beste dat nog niet voorbij is); anders het eerste dat nog komt
   const d0 = S.vensters.tijdvak.dag, op = V.filter(v => v.van >= d0 && v.van < d0 + DAG && v.tot > Date.now());
   const kies = (op.length ? op : V.filter(v => v.tot > Date.now())).sort((a, b) => a.reistijd - b.reistijd)[0] || V[V.length - 1];
@@ -158,6 +158,9 @@ function rekenGekozen() {
   const v = G0.venster != null ? S.vensters?.vensters[G0.venster] : null;
   $('schuifTekst').textContent = `${tt('vertrek')} ${dk(t)}` + (S.schuif ? ` (${S.schuif > 0 ? '+' : '−'}${Math.abs(S.schuif) * 15} min ${v ? (TAAL === 'nl' ? 't.o.v. het venster' : 'from the window') : ''})` : v ? ` (${TAAL === 'nl' ? 'venster' : 'window'})` : '') + (hwHvH(t) ? ' · ' + hwHvH(t) : '');
   $('schuifTerug').hidden = !S.schuif;
+  // dezelfde schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
+  $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
+  $('planSchuifTekst').textContent = $('schuifTekst').textContent; $('planSchuifTerug').hidden = !S.schuif;
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
   toonReisplan(); kaartRoute(); tekenGrafiek();
@@ -174,7 +177,7 @@ async function berekenAankomst(r) {
   melding($('reisMelding'), '');
   S.vensters = null; $('vensters').innerHTML = ''; $('tijdvakUitleg').textContent = '';
   if (laatste.fout) {
-    S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = false;
+    S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = false; $('planSchuifPaneel').hidden = true;
     toonUitkomst({ fout: laatste.fout, redenen: [] }); toonReisplan(); kaartRoute(); return;
   }
   S.gekozen = { venster: null, basis: laatste.vertrek, tijdvak: tijdvak(laatste.vertrek), van: r.van, naar: r.naar, laatste };

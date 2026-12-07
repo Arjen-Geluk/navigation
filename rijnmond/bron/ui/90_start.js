@@ -33,7 +33,8 @@ function koppel() {
   document.querySelectorAll('[data-wijs]').forEach(b => b.onclick = () => startWijs(b.dataset.wijs));
   document.querySelectorAll('[data-schuif]').forEach(b => b.onclick = () => schuifVertrek(S.schuif + +b.dataset.schuif));
   $('vertrekSchuif').oninput = () => schuifVertrek(+$('vertrekSchuif').value);
-  $('schuifTerug').onclick = () => schuifVertrek(0);
+  $('schuifTerug').onclick = $('planSchuifTerug').onclick = () => schuifVertrek(0);
+  $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
     S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
     if (actiefSchip().snelheid + S.snelDelta < 1) S.snelDelta = 1 - Math.floor(actiefSchip().snelheid);

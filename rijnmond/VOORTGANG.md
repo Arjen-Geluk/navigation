@@ -33,6 +33,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed 
   - Tekst aangepast (verzoek Arjen 07-12-2026): bij een vertrekvenster, in de uitkomst en in de gedeelde reis staat nu
     "advies vertrek = 1:05 uur voor HW HvH (HW op 13:45; RWS-verwachting 13:32)"; bij een verschoven of zelf gekozen vertrek
     zonder "advies vertrek =". In de link `hw=-1:05` (`hwKort`). Engels: "advised departure = 1:05 h before HW Hook of Holland".
+  - Tijdschuif op het tabblad Reisplan (verzoek Arjen 07-12-2026): onder het blok Bruggen en sluizen dezelfde schuif als bij
+    Gekozen vertrek (−15/+15 min, schuif, terug naar het venster), gekoppeld aan `S.schuif`. Schuiven rekent de route opnieuw;
+    de brugkaartjes tonen dan de vrije hoogte en ruimte op het nieuwe passeertijdstip (getest: Nieuwe Leuvebrug 4,62 m →
+    4,27 m bij +30 min).
   - Tests `tests/atlas.test.mjs` (9): weging, interpolatie, dichtstbijzijnde HW, afkappen, correctie, buiten het gebied,
     HW uit een reeks, HW HvH-tekst, route na de verwachting. Alle 28 tests slagen.
 - 06-12-2026: **versie 1.1 gepubliceerd** via een pull request naar `main` (samengevoegd na 19/19 tests en `npm run controle`); live op https://arjen-geluk.github.io/navigation/rijnmond/. Vooraf is de branch herschreven (besluit Arjen): de eerste versie had in `rijnmond/CLAUDE.md` de namen en maten van de eigen schepen en in een test hun lengtes; die staan niet in de geschiedenis van `main`.
