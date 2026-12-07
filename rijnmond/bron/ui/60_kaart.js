@@ -8,6 +8,13 @@ function maakKaart() {
   const lucht = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' });
   const zee = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenSeaMap' }).addTo(K.kaart);
   L.control.layers({ Kaart: topo, Luchtfoto: lucht }, { OpenSeaMap: zee }).addTo(K.kaart);
+  // knop Alleen stroomatlas op de kaart (verzoek Arjen 08-12-2026); alleen zichtbaar met een geplande reis
+  const AtlasKnop = L.Control.extend({ onAdd() {
+    const b = L.DomUtil.create('button', 'kaartknop'); b.type = 'button'; b.id = 'atlasKnop'; b.hidden = true;
+    L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', () => zetReis(!A.reis));
+    return b;
+  } });
+  new AtlasKnop({ position: 'topright' }).addTo(K.kaart);
   A.laag = L.layerGroup().addTo(K.kaart);   // stroompijlen onder de route
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
   K.kaart.on('zoomend', tekenAtlas);

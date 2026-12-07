@@ -36,13 +36,10 @@ function koppel() {
   $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
   // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
   const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
-  // kaart met reis en stroomatlas: per half uur; Reis weergeven aan/uit
-  $('schuif').oninput = e => kaartSchuif(+e.target.value);
+  // kaart met reis en stroomatlas: −30/+30 min; Alleen stroomatlas aan/uit (de reis is de standaard)
   $('kaartMin').onclick = () => kaartStap(-1);
   $('kaartPlus').onclick = () => kaartStap(1);
   $('kaartNu').onclick = kaartNu;
-  $('reisKnop').onclick = () => { if (!A.reis) zetReis(true); };
-  $('atlasKnop').onclick = () => { if (A.reis) zetReis(false); };
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;

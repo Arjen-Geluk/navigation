@@ -55,14 +55,6 @@ function kaartGrens() {
 // ---- tijd: A.t, met het dichtstbijzijnde HW Hoek van Holland (astronomisch) in A.hw ----
 function kaartTijd(t) {
   A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null;
-  const h = S.route, s = $('schuif');
-  if (reisAan()) {   // per half uur vanaf het vertrek; de laatste stap is de aankomst
-    s.min = 0; s.max = Math.ceil(h.reistijd / HALF);
-    s.value = t >= h.aankomst ? s.max : Math.round((t - h.vertrek) / HALF);
-  } else {           // per half uur t.o.v. HW
-    s.min = -12; s.max = 12;
-    s.value = A.hw ? Math.max(-12, Math.min(12, Math.round((t - A.hw.t) / HALF))) : 0;
-  }
   tekenKaartTijd();
 }
 // Vertrek (met reis) of Nu: het halve uur rond dit moment (zonder reis)
@@ -76,12 +68,7 @@ function kaartStap(d) {
   if (reisAan()) return kaartTijd(Math.max(h.vertrek, Math.min(h.aankomst, (A.t ?? h.vertrek) + d * HALF)));
   kaartTijd((A.t ?? Date.now()) + d * HALF);
 }
-function kaartSchuif(v) {
-  const h = S.route;
-  if (reisAan()) return kaartTijd(Math.min(h.aankomst, h.vertrek + v * HALF));
-  kaartTijd(A.hw ? A.hw.t + v * HALF : Date.now());
-}
-// knop Reis weergeven: aan = route, bootje en stroompijlen; uit = alleen de stroomatlas, kaart begrensd
+// de reis is de standaard (route, bootje en stroompijlen); knop Alleen stroomatlas (aan/uit): alleen de pijlen, kaart begrensd
 function zetReis(aan) {
   A.reis = aan; kaartRoute(); kaartGrens(); kaartNu();
 }
@@ -109,18 +96,16 @@ function tekenKaartTijd() {
   tekenAtlas(); tekenBoot();
   const nl = TAAL === 'nl', d = A.hw ? A.t - A.hw.t : null, h = S.route;
   // weergave (verzoek Arjen 08-12-2026), onder elkaar:
-  //   HW HvH 14h25 (+1h30)                het HW en het getoonde moment t.o.v. dat HW
+  //   HW HvH 14h25 (+1h30)                het HW en het getoonde moment t.o.v. dat HW (alleen stroomatlas: "= 15h55" erachter)
   //   vertrektijd 15h00 (+1h40) = 16h40   alleen met reis: het vertrek, de tijd sinds vertrek en de werkelijke tijd
   const regels = [];
-  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})</b>`);
+  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
-  // twee knoppen (verzoek Arjen 08-12-2026): Reis weergeven | Alleen stroomatlas; de gekozen is gevuld. Zonder reis geen keuze.
-  for (const [id, aan, tekst] of [['reisKnop', A.reis, nl ? 'Reis weergeven' : 'Show trip'], ['atlasKnop', !A.reis, nl ? 'Alleen stroomatlas' : 'Current atlas only']]) {
-    const knop = $(id);
-    knop.hidden = !h; knop.textContent = tekst;
-    knop.setAttribute('aria-pressed', aan); knop.classList.toggle('stil', !aan);
-  }
+  // de reis is de standaard; knop Alleen stroomatlas aan/uit (gevuld = aan). Zonder reis geen knop: dan altijd alleen de atlas.
+  const knop = $('atlasKnop');
+  knop.hidden = !h; knop.textContent = nl ? 'Alleen stroomatlas' : 'Current atlas only';
+  knop.setAttribute('aria-pressed', !A.reis); knop.classList.toggle('stil', A.reis);
   $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
