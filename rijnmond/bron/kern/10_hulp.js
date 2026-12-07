@@ -67,7 +67,8 @@ const isDonker = (t, lat = 51.9, lon = 4.5) => zonHoogte(t, lat, lon) < -0.833; 
 // ---- weergave ----
 function klok(t) { const l = lokaal(t); return String(l.u).padStart(2, '0') + ':' + String(l.min).padStart(2, '0'); }
 const DAGEN = { nl: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
-function dagKlok(t, taal = 'nl') { const l = lokaal(t); return `${DAGEN[taal][l.wd]} ${l.d}-${l.m} ${klok(t)}`; }
+// vaste spaties: dag, datum en tijd breken niet over twee regels
+function dagKlok(t, taal = 'nl') { const l = lokaal(t); return `${DAGEN[taal][l.wd]} ${l.d}-${l.m} ${klok(t)}`; }
 function duurTekst(ms) { const m = Math.round(ms / MIN); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}`; }
 const komma = (x, n = 1) => x.toFixed(n).replace('.', ',');
 const isoUTC = t => new Date(t).toISOString().slice(0, 19) + 'Z';

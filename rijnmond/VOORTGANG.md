@@ -20,6 +20,12 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: bij gelijkwaardige routes de route met de minste vaarwegen (verzoek Arjen). Rietbaan (naast de Noord) en
+  Bakkerskil (naast de Nieuwe Maas) zijn zijtakken tussen dezelfde knooppunten met minder of geen stroomgegevens; ze wonnen
+  met 0–4 min of bij gelijke tijd willekeurig, wat routes gaf die heen en weer sprongen. De routezoeker rekent nu per knoop
+  + binnenkomende vaarweg en telt 2 min per wisseling van vaarweg mee, alleen voor de keuze (tijden blijven echt). Test 21.
+- 07-12-2026: −1 dag houdt zijn plek als hij verborgen is, zodat datum en +1 dag niet verspringen; dag, datum en tijd
+  (en een venster van–tot) breken niet meer over twee regels.
 - 07-12-2026: rekenmanier **Vertrek op** (dag en tijd) naast *Vertrekvensters op dag* en *Aankomen vóór*: de route bij dat
   vertrek; op het Reisplan de schuif met verschillen t.o.v. het gekozen vertrek (ook bij *Aankomen vóór*). Een tijdstip in het
   verleden geeft een melding. Zonder vensters geen grafiek. Deellink `modus=vertrek&t=…` met het (verschoven) vertrek.

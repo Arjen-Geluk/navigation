@@ -70,3 +70,14 @@ test('20. Bekende schepen: lijst met namen (en gegevens als bekend), geen eigena
   const velden = new Set(['naam', 'doorvaarthoogte_m', 'doorvaarthoogte_gestreken_m', 'diepgang_m', 'lengte_m', 'breedte_m', 'snelheid_kn']);
   for (const s of o.schepen) for (const k of Object.keys(s)) assert.ok(velden.has(k), `${s.naam}: onbekend veld ${k} (geen eigenaren)`);
 });
+
+test('21. Gelijkwaardige routes: de route met de minste vaarwegen (geen zijtak Rietbaan of Bakkerskil voor een paar minuten)', () => {
+  const laag = schip('testschip_laag');
+  for (const u of [8, 10, 12, 18]) {
+    const t = L(2026, 12, 8, u);
+    const nd = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek('dordrecht'), t);
+    assert.ok(!nd.trajecten.some(x => /Rietbaan|Bakkerskil/.test(x.naam)), `${u}:00 naar Dordrecht: ${nd.trajecten.map(x => x.naam).join(' → ')}`);
+    const sh = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek('schoonhoven'), t);
+    assert.ok(!sh.trajecten.some(x => /Bakkerskil/.test(x.naam)), `${u}:00 naar Schoonhoven: ${sh.trajecten.map(x => x.naam).join(' → ')}`);
+  }
+});

@@ -7,6 +7,11 @@ const OPENINGSDUUR = 5 * MIN;      // aanname: tijd voor een brugopening
 const MAX_WACHT = 18 * UUR;        // langer wachten bij één kunstwerk telt als "niet haalbaar"
 const MAX_WACHT_SLUIS = 60 * UUR;  // bij sluizen wachten tot de volgende bediening, ook over een weekend heen
 const MIN_SOG = 0.3;               // m/s: ondergrens snelheid over de grond (tegen sterke stroom in)
+// Wissel van vaarweg (07-12-2026, verzoek Arjen): bij het kiezen van de route telt elke overgang naar een vaarweg met een andere
+// naam als 2 minuten extra. Zo wint een zijtak die evenwijdig aan de hoofdvaarweg loopt (Rietbaan naast de Noord, Bakkerskil
+// naast de Nieuwe Maas) alleen als hij echt sneller is; bij gelijkwaardige routes wordt het de route met de minste vaarwegen.
+// De straf telt alleen bij de keuze; reistijd en aankomst blijven de echte tijden.
+const WISSEL_STRAF = 2 * MIN;
 
 function gestremd(omg, k, t) {
   for (const s of omg?.stremmingen || []) if ((s.kunstwerk === k.id || s.kunstwerk === k.vin) && t >= s.van && t < s.tot) return s;
@@ -118,46 +123,50 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
 // Plek op het netwerk: { tak, s }
 function rekenRoute(net, omg, schip, van, naar, vertrek, opties = {}) {
   const ctx = { schip, vertrek };
-  const N = net.knopen.length, tijd = new Float64Array(N).fill(Infinity), vorige = new Array(N).fill(null), klaar = new Uint8Array(N);
+  // toestand = knoop + naam van de vaarweg waarover je aankomt (nodig voor de wisselstraf: ook het terugdraaien uit een zijtak telt)
+  const toestand = new Map(), klaar = new Set(), sleutel = (u, naam) => u + '' + naam;
+  const straf = (naam, z) => z && z.naam !== naam ? WISSEL_STRAF : 0;
   const heap = [];
   const duw = (t, k) => { heap.push([t, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pak = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  const zet = (u, naam, t, k, van, deel) => { const sl = sleutel(u, naam), oud = toestand.get(sl); if (oud && oud.k <= k) return; toestand.set(sl, { u, naam, t, k, van, deel }); duw(k, sl); };
   let best = null; const fouten = new Map(), ondiep = [];
   const noteerFout = f => { fouten.set(f.fout, (fouten.get(f.fout) || 0) + 1); if (f.ondiep) ondiep.push(f.ondiep); };
   const T0 = net.takken[van.tak], T1 = net.takken[naar.tak];
   if (van.tak === naar.tak) {
     const r = vaarTak(net, omg, T0, van.s, naar.s, vertrek, ctx);
-    if (r.fout) noteerFout(r); else best = { t: r.t, delen: [{ tak: T0.i, sA: van.s, sB: naar.s, t0: vertrek, ...r }] };
+    if (r.fout) noteerFout(r); else best = { t: r.t, k: r.t, delen: [{ tak: T0.i, sA: van.s, sB: naar.s, t0: vertrek, ...r }] };
   }
   for (const [knoop, sB] of [[T0.a, 0], [T0.b, T0.L]]) {
     const r = vaarTak(net, omg, T0, van.s, sB, vertrek, ctx);
     if (r.fout) { noteerFout(r); continue; }
-    if (r.t < tijd[knoop]) { tijd[knoop] = r.t; vorige[knoop] = { van: -1, deel: { tak: T0.i, sA: van.s, sB, t0: vertrek, ...r } }; duw(r.t, knoop); }
+    zet(knoop, T0.naam, r.t, r.t, null, { tak: T0.i, sA: van.s, sB, t0: vertrek, ...r });
   }
   const verboden = opties.verbodenTakken;
   while (heap.length) {
-    const [t, u] = pak(); if (klaar[u]) continue; klaar[u] = 1;
-    if (best && t >= best.t) break;
+    const [k, sl] = pak(); if (klaar.has(sl)) continue; klaar.add(sl);
+    const z = toestand.get(sl), u = z.u, t = z.t;
+    if (best && k >= best.k) break;
     if (net.stuwen.has(u)) continue;   // niet door een (gesloten) stuw
     if (t - vertrek > (opties.maxDuur || 3 * DAG)) break;
     // naar de bestemming op de eigen tak
     if (u === T1.a || u === T1.b) {
       const sA = u === T1.a ? 0 : T1.L, r = vaarTak(net, omg, T1, sA, naar.s, t, ctx);
       if (r.fout) noteerFout(r);
-      else if (!best || r.t < best.t) best = { t: r.t, eind: u, laatste: { tak: T1.i, sA, sB: naar.s, t0: t, ...r } };
+      else { const kb = k + (r.t - t) + straf(T1.naam, z); if (!best || kb < best.k) best = { t: r.t, k: kb, eind: sl, laatste: { tak: T1.i, sA, sB: naar.s, t0: t, ...r } }; }
     }
     for (const ti of net.knopen[u].takken) {
       if (verboden?.has(ti)) continue;
       const tak = net.takken[ti], [sA, sB, v] = tak.a === u ? [0, tak.L, tak.b] : [tak.L, 0, tak.a];
-      if (klaar[v]) continue;
+      if (klaar.has(sleutel(v, tak.naam)) || z.deel?.tak === ti) continue;   // niet dezelfde tak terug
       const r = vaarTak(net, omg, tak, sA, sB, t, ctx);
       if (r.fout) { noteerFout(r); continue; }
-      if (r.t < tijd[v]) { tijd[v] = r.t; vorige[v] = { van: u, deel: { tak: ti, sA, sB, t0: t, ...r } }; duw(r.t, v); }
+      zet(v, tak.naam, r.t, k + (r.t - t) + straf(tak.naam, z), sl, { tak: ti, sA, sB, t0: t, ...r });
     }
   }
   if (!best) return { fout: 'Geen route gevonden', redenen: [...fouten.keys()].slice(0, 6), ondiep };
   let delen = best.delen;
-  if (!delen) { delen = [best.laatste]; let k = best.eind; while (k !== -1 && vorige[k]) { delen.unshift(vorige[k].deel); k = vorige[k].van; } }
+  if (!delen) { delen = [best.laatste]; let sl = best.eind; while (sl != null) { const z = toestand.get(sl); delen.unshift(z.deel); sl = z.van; } }
   return maakReisplan(net, omg, schip, vertrek, best.t, delen, { ondiep });
 }
 

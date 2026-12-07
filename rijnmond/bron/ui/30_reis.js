@@ -99,7 +99,7 @@ function regelTekst(g) {
 }
 // tijdsvenster waarin de brug zonder opening te passeren is (brug te laag bij hoogwater)
 function doorvaartTekst(v) {
-  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}–${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
+  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}⁠–⁠${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
 }
 // verschil in reistijd t.o.v. het gekozen vertrek: "12 min sneller", "1 u 05 langzamer", "even snel"
 function verschilHtml(d, [sneller, langzamer, gelijk] = TAAL === 'nl' ? ['sneller', 'langzamer', 'even snel'] : ['faster', 'slower', 'same time']) {
@@ -132,7 +132,7 @@ function toonVensters() {
     const andereRoute = !gekozen && v.via.join('|') !== ref.via.join('|');
     const voorbij = v.van < Date.now();
     return `<button type="button" class="venster ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-pressed="${gekozen}">
-      <span class="tijd">${dk(v.van)}–${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
+      <span class="tijd">${dk(v.van)}⁠–⁠${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
       ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van, true, false))}</span>` : ''}
       <span>${esc(tt('aankomst'))} <b>${dk(v.aankomst)}</b> · ${duurTekst(v.reistijd)} · ${verschil}</span>
       <span><span class="st ${v.band}"></span>${esc(bandWoord(v.band))}${v.beste ? ` · <b>${TAAL === 'nl' ? 'snelst' : 'fastest'}</b>` : ''}${v.donker ? ' · ' + esc(tt('donker')) : ''}${v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${TAAL === 'nl' ? 'wachten' : 'waiting'}` : ''}</span>

@@ -84,7 +84,8 @@ function koppel() {
 
 function toonDagKnoppen() {
   const d = datumUitInvoer($('dag').value);
-  $('dagMin').hidden = d == null || middernacht(d + 12 * UUR) <= middernacht(Date.now());
+  // onzichtbaar maar met behoud van plek: de datum en +1 dag verspringen niet
+  $('dagMin').style.visibility = d == null || middernacht(d + 12 * UUR) <= middernacht(Date.now()) ? 'hidden' : 'visible';
 }
 
 async function start() {

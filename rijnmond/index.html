@@ -1100,7 +1100,8 @@ const isDonker = (t, lat = 51.9, lon = 4.5) => zonHoogte(t, lat, lon) < -0.833; 
 // ---- weergave ----
 function klok(t) { const l = lokaal(t); return String(l.u).padStart(2, '0') + ':' + String(l.min).padStart(2, '0'); }
 const DAGEN = { nl: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
-function dagKlok(t, taal = 'nl') { const l = lokaal(t); return `${DAGEN[taal][l.wd]} ${l.d}-${l.m} ${klok(t)}`; }
+// vaste spaties: dag, datum en tijd breken niet over twee regels
+function dagKlok(t, taal = 'nl') { const l = lokaal(t); return `${DAGEN[taal][l.wd]} ${l.d}-${l.m} ${klok(t)}`; }
 function duurTekst(ms) { const m = Math.round(ms / MIN); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}`; }
 const komma = (x, n = 1) => x.toFixed(n).replace('.', ',');
 const isoUTC = t => new Date(t).toISOString().slice(0, 19) + 'Z';
@@ -1500,6 +1501,11 @@ const OPENINGSDUUR = 5 * MIN;      // aanname: tijd voor een brugopening
 const MAX_WACHT = 18 * UUR;        // langer wachten bij één kunstwerk telt als "niet haalbaar"
 const MAX_WACHT_SLUIS = 60 * UUR;  // bij sluizen wachten tot de volgende bediening, ook over een weekend heen
 const MIN_SOG = 0.3;               // m/s: ondergrens snelheid over de grond (tegen sterke stroom in)
+// Wissel van vaarweg (07-12-2026, verzoek Arjen): bij het kiezen van de route telt elke overgang naar een vaarweg met een andere
+// naam als 2 minuten extra. Zo wint een zijtak die evenwijdig aan de hoofdvaarweg loopt (Rietbaan naast de Noord, Bakkerskil
+// naast de Nieuwe Maas) alleen als hij echt sneller is; bij gelijkwaardige routes wordt het de route met de minste vaarwegen.
+// De straf telt alleen bij de keuze; reistijd en aankomst blijven de echte tijden.
+const WISSEL_STRAF = 2 * MIN;
 
 function gestremd(omg, k, t) {
   for (const s of omg?.stremmingen || []) if ((s.kunstwerk === k.id || s.kunstwerk === k.vin) && t >= s.van && t < s.tot) return s;
@@ -1611,46 +1617,50 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
 // Plek op het netwerk: { tak, s }
 function rekenRoute(net, omg, schip, van, naar, vertrek, opties = {}) {
   const ctx = { schip, vertrek };
-  const N = net.knopen.length, tijd = new Float64Array(N).fill(Infinity), vorige = new Array(N).fill(null), klaar = new Uint8Array(N);
+  // toestand = knoop + naam van de vaarweg waarover je aankomt (nodig voor de wisselstraf: ook het terugdraaien uit een zijtak telt)
+  const toestand = new Map(), klaar = new Set(), sleutel = (u, naam) => u + '' + naam;
+  const straf = (naam, z) => z && z.naam !== naam ? WISSEL_STRAF : 0;
   const heap = [];
   const duw = (t, k) => { heap.push([t, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pak = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+  const zet = (u, naam, t, k, van, deel) => { const sl = sleutel(u, naam), oud = toestand.get(sl); if (oud && oud.k <= k) return; toestand.set(sl, { u, naam, t, k, van, deel }); duw(k, sl); };
   let best = null; const fouten = new Map(), ondiep = [];
   const noteerFout = f => { fouten.set(f.fout, (fouten.get(f.fout) || 0) + 1); if (f.ondiep) ondiep.push(f.ondiep); };
   const T0 = net.takken[van.tak], T1 = net.takken[naar.tak];
   if (van.tak === naar.tak) {
     const r = vaarTak(net, omg, T0, van.s, naar.s, vertrek, ctx);
-    if (r.fout) noteerFout(r); else best = { t: r.t, delen: [{ tak: T0.i, sA: van.s, sB: naar.s, t0: vertrek, ...r }] };
+    if (r.fout) noteerFout(r); else best = { t: r.t, k: r.t, delen: [{ tak: T0.i, sA: van.s, sB: naar.s, t0: vertrek, ...r }] };
   }
   for (const [knoop, sB] of [[T0.a, 0], [T0.b, T0.L]]) {
     const r = vaarTak(net, omg, T0, van.s, sB, vertrek, ctx);
     if (r.fout) { noteerFout(r); continue; }
-    if (r.t < tijd[knoop]) { tijd[knoop] = r.t; vorige[knoop] = { van: -1, deel: { tak: T0.i, sA: van.s, sB, t0: vertrek, ...r } }; duw(r.t, knoop); }
+    zet(knoop, T0.naam, r.t, r.t, null, { tak: T0.i, sA: van.s, sB, t0: vertrek, ...r });
   }
   const verboden = opties.verbodenTakken;
   while (heap.length) {
-    const [t, u] = pak(); if (klaar[u]) continue; klaar[u] = 1;
-    if (best && t >= best.t) break;
+    const [k, sl] = pak(); if (klaar.has(sl)) continue; klaar.add(sl);
+    const z = toestand.get(sl), u = z.u, t = z.t;
+    if (best && k >= best.k) break;
     if (net.stuwen.has(u)) continue;   // niet door een (gesloten) stuw
     if (t - vertrek > (opties.maxDuur || 3 * DAG)) break;
     // naar de bestemming op de eigen tak
     if (u === T1.a || u === T1.b) {
       const sA = u === T1.a ? 0 : T1.L, r = vaarTak(net, omg, T1, sA, naar.s, t, ctx);
       if (r.fout) noteerFout(r);
-      else if (!best || r.t < best.t) best = { t: r.t, eind: u, laatste: { tak: T1.i, sA, sB: naar.s, t0: t, ...r } };
+      else { const kb = k + (r.t - t) + straf(T1.naam, z); if (!best || kb < best.k) best = { t: r.t, k: kb, eind: sl, laatste: { tak: T1.i, sA, sB: naar.s, t0: t, ...r } }; }
     }
     for (const ti of net.knopen[u].takken) {
       if (verboden?.has(ti)) continue;
       const tak = net.takken[ti], [sA, sB, v] = tak.a === u ? [0, tak.L, tak.b] : [tak.L, 0, tak.a];
-      if (klaar[v]) continue;
+      if (klaar.has(sleutel(v, tak.naam)) || z.deel?.tak === ti) continue;   // niet dezelfde tak terug
       const r = vaarTak(net, omg, tak, sA, sB, t, ctx);
       if (r.fout) { noteerFout(r); continue; }
-      if (r.t < tijd[v]) { tijd[v] = r.t; vorige[v] = { van: u, deel: { tak: ti, sA, sB, t0: t, ...r } }; duw(r.t, v); }
+      zet(v, tak.naam, r.t, k + (r.t - t) + straf(tak.naam, z), sl, { tak: ti, sA, sB, t0: t, ...r });
     }
   }
   if (!best) return { fout: 'Geen route gevonden', redenen: [...fouten.keys()].slice(0, 6), ondiep };
   let delen = best.delen;
-  if (!delen) { delen = [best.laatste]; let k = best.eind; while (k !== -1 && vorige[k]) { delen.unshift(vorige[k].deel); k = vorige[k].van; } }
+  if (!delen) { delen = [best.laatste]; let sl = best.eind; while (sl != null) { const z = toestand.get(sl); delen.unshift(z.deel); sl = z.van; } }
   return maakReisplan(net, omg, schip, vertrek, best.t, delen, { ondiep });
 }
 
@@ -2259,7 +2269,7 @@ function regelTekst(g) {
 }
 // tijdsvenster waarin de brug zonder opening te passeren is (brug te laag bij hoogwater)
 function doorvaartTekst(v) {
-  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}–${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
+  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}⁠–⁠${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
 }
 // verschil in reistijd t.o.v. het gekozen vertrek: "12 min sneller", "1 u 05 langzamer", "even snel"
 function verschilHtml(d, [sneller, langzamer, gelijk] = TAAL === 'nl' ? ['sneller', 'langzamer', 'even snel'] : ['faster', 'slower', 'same time']) {
@@ -2292,7 +2302,7 @@ function toonVensters() {
     const andereRoute = !gekozen && v.via.join('|') !== ref.via.join('|');
     const voorbij = v.van < Date.now();
     return `<button type="button" class="venster ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-pressed="${gekozen}">
-      <span class="tijd">${dk(v.van)}–${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
+      <span class="tijd">${dk(v.van)}⁠–⁠${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
       ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van, true, false))}</span>` : ''}
       <span>${esc(tt('aankomst'))} <b>${dk(v.aankomst)}</b> · ${duurTekst(v.reistijd)} · ${verschil}</span>
       <span><span class="st ${v.band}"></span>${esc(bandWoord(v.band))}${v.beste ? ` · <b>${TAAL === 'nl' ? 'snelst' : 'fastest'}</b>` : ''}${v.donker ? ' · ' + esc(tt('donker')) : ''}${v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${TAAL === 'nl' ? 'wachten' : 'waiting'}` : ''}</span>
@@ -2933,7 +2943,8 @@ function koppel() {
 
 function toonDagKnoppen() {
   const d = datumUitInvoer($('dag').value);
-  $('dagMin').hidden = d == null || middernacht(d + 12 * UUR) <= middernacht(Date.now());
+  // onzichtbaar maar met behoud van plek: de datum en +1 dag verspringen niet
+  $('dagMin').style.visibility = d == null || middernacht(d + 12 * UUR) <= middernacht(Date.now()) ? 'hidden' : 'visible';
 }
 
 async function start() {
