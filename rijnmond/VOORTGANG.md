@@ -23,6 +23,8 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: tabblad Reis: de regels boven "Wanneer weg?" over weggelaten havens en ligplaatsen en over het tijdvak
+  zijn weg (verzoek Arjen).
 - 08-12-2026: **vensterlijst zonder lege dagdelen** (verzoek Arjen): alleen dagdelen met een venster; de regels
   "Geen goed venster" zijn weg. Testschip hoog: mast 22 m, gestreken 3,20 m; de tests rekenen met de gestreken mast
   (de Nieuwe Leuvebrug heeft geen bedientijden in de gegevens, dus met 22 m komt het schip de Leuvehaven niet uit);

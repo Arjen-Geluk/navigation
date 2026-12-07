@@ -20,10 +20,6 @@ function vulPlaatsKeuzes() {
     if (huidig && [...sel.options].some(o => o.value === huidig)) sel.value = huidig;
   };
   opties($('van'), true); opties($('naar'), true); opties($('sThuis'), false);
-  const weg = lengte ? PLAATSEN.filter(p => p.soort && !havenPast(p, lengte)).length : 0;
-  $('havenFilter').textContent = weg ? (TAAL === 'nl'
-    ? `${weg} havens en ligplaatsen niet in de lijst: te kort voor ${komma(lengte, 1)} m (of jachthaven zonder bekende maximale lengte, aanname tot 20 m).`
-    : `${weg} harbours and berths hidden: too short for ${komma(lengte, 1)} m (or marina without known maximum length, assumed up to 20 m).`) : '';
 }
 
 function reisInvoer() {
@@ -146,8 +142,7 @@ function kortBrug(kw) {
 function toonVensters() {
   const R = S.vensters, el = $('vensters');
   if (!R) { el.innerHTML = ''; return; }
-  const nl = TAAL === 'nl', tv = R.tijdvak;
-  $('tijdvakUitleg').textContent = (nl ? 'Tijdvak' : 'Period') + `: ${dk(tv.van)} – ${dk(tv.tot)} (${nl ? 'gekozen dag ± 1 dag' : 'chosen day ± 1 day'}).`;
+  const nl = TAAL === 'nl';
   if (!R.vensters.length) {
     const fout = R.reeks.find(x => x.fout)?.fout;
     el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (nl ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (nl ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period'))}</b>${fout ? '<br>' + esc(fout) : ''}</div>`;
@@ -266,7 +261,7 @@ function schuifVertrek(n) {
 
 // Vertrek op een gekozen dag en tijd (07-12-2026): de route bij dat vertrek; de schuif op het Reisplan werkt vanaf dat tijdstip
 function berekenVertrek(r) {
-  S.vensters = null; $('vensters').innerHTML = ''; $('tijdvakUitleg').textContent = '';
+  S.vensters = null; $('vensters').innerHTML = '';
   if (r.t < Date.now() - 5 * MIN) { melding($('reisMelding'), TAAL === 'nl' ? 'Dit vertrektijdstip is voorbij: kies nu of later.' : 'This departure time has passed.', 'let'); return; }
   melding($('reisMelding'), '');
   S.gekozen = { venster: null, basis: r.t, tijdvak: tijdvak(r.t), van: r.van, naar: r.naar };
@@ -276,7 +271,7 @@ async function berekenAankomst(r) {
   melding($('reisMelding'), tt('rekenen'), ''); await pauze();
   const schip = rekenSchip(), laatste = laatsteVertrek(NET, S.omg, schip, r.van, r.naar, r.t, { vroegst: Date.now() - UUR });
   melding($('reisMelding'), '');
-  S.vensters = null; $('vensters').innerHTML = ''; $('tijdvakUitleg').textContent = '';
+  S.vensters = null; $('vensters').innerHTML = '';
   if (laatste.fout) {
     S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = false; $('planSchuifPaneel').hidden = true;
     toonUitkomst({ fout: laatste.fout, redenen: [] }); toonReisplan(); kaartRoute(); return;
