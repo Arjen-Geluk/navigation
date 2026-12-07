@@ -32,6 +32,7 @@
       <button data-tab="reis" role="tab" data-t="tabReis">Reis</button>
       <button data-tab="plan" role="tab" data-t="tabPlan">Reisplan</button>
       <button data-tab="kaart" role="tab" data-t="tabKaart">Kaart</button>
+      <button data-tab="atlas" role="tab" data-t="tabAtlas">Stroomatlas</button>
       <button data-tab="schip" role="tab" data-t="tabSchip">Schip</button>
       <button data-tab="bronnen" role="tab" data-t="tabBronnen">Bronnen &amp; uitleg</button>
     </nav>
@@ -118,6 +119,21 @@
       <div class="legenda"><span><i style="background:var(--stroom-mee)"></i> <span data-t="stroomMee">stroom mee</span></span><span><i style="background:var(--stroom-tegen)"></i> <span data-t="stroomTegen">stroom tegen</span></span><span><i style="background:var(--stroom-geen)"></i> <span data-t="stroomGeen">geen of onbekende stroom</span></span>
         <span><span class="st groen"></span><span data-t="kwGroen">brug/sluis: vrij</span></span><span><span class="st oranje"></span><span data-t="kwOranje">opening of wachten</span></span><span><span class="st rood"></span><span data-t="kwRood">onbekend of niet te passeren</span></span></div>
       <p class="sub" id="kaartInfo"></p>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-atlas" hidden>
+    <div class="paneel">
+      <h2 data-t="tabAtlas">Stroomatlas</h2>
+      <p class="sub" data-t="atlasUitleg">Stroom per uur ten opzichte van hoogwater Hoek van Holland, uit de open stroomatlas (afgeleid uit RWS-modelruns, zonder rivierafvoer en wind). Tik op een pijl voor de snelheid; inzoomen toont de getallen in knopen.</p>
+      <div class="rij atlasknoppen">
+        <button type="button" class="knop stil klein" id="atlasNu" data-t="nu">Nu</button>
+        <span class="keuze" role="group" aria-label="getij"><button type="button" class="knop stil klein" data-getij="vandaag" data-t="atlasVandaag">Getij vandaag</button><button type="button" class="knop stil klein" data-getij="spring" data-t="atlasSpring">Springtij</button><button type="button" class="knop stil klein" data-getij="dood" data-t="atlasDood">Doodtij</button></span>
+      </div>
+      <div class="tijdschuif"><button type="button" class="knop stil klein" id="atlasMin" aria-label="een uur eerder">−1 u</button><input type="range" id="atlasUur" min="-6" max="6" step="1" value="0" aria-label="uur t.o.v. HW Hoek van Holland"><button type="button" class="knop stil klein" id="atlasPlus" aria-label="een uur later">+1 u</button><b id="atlasUurTekst" class="num"></b></div>
+      <div id="atlasKaart"></div>
+      <div class="legenda"><span><i style="background:#0b4f8a"></i> <span data-t="atlasLangzaam">onder 1 kn</span></span><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">1 kn en meer (dikker = sneller)</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge (Nieuwe Waterweg, Hartelkanaal, Spui)</span></span></div>
+      <p class="sub" id="atlasInfo"></p>
     </div>
   </section>
 

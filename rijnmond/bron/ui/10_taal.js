@@ -1,7 +1,7 @@
 // Teksten van de pagina in het Nederlands en Engels. Meldingen uit de rekenkern zijn (nog) alleen Nederlands.
 const TEKSTEN = {
   nl: {
-    titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart',
+    titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart', tabAtlas: 'Stroomatlas', atlasVandaag: 'Getij vandaag', atlasSpring: 'Springtij', atlasDood: 'Doodtij',
     tabSchip: 'Schip', tabBronnen: 'Bronnen & uitleg', waarheen: 'Waarheen?', naarHuis: 'Naar huis',
     ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek op',
     modusAankomst: 'Aankomen vóór', tijdstip: 'Tijdstip', nu: 'Nu', bereken: 'Bereken', waarschuwingen: 'Waarschuwingen',
@@ -23,7 +23,7 @@ const TEKSTEN = {
     offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
   en: {
-    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map',
+    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasVandaag: 'Tide today', atlasSpring: 'Spring tide', atlasDood: 'Neap tide', atlasUitleg: 'Current per hour relative to high water Hoek van Holland, from the open current atlas (derived from RWS model runs, without river discharge or wind). Tap an arrow for the speed; zoom in for the figures in knots.', atlasLangzaam: 'below 1 kn', atlasSnel: '1 kn or more (thicker = faster)', atlasGrof: 'large margin of error (Nieuwe Waterweg, Hartelkanaal, Spui)',
     tabSchip: 'Vessel', tabBronnen: 'Sources & help', waarheen: 'Where to?', naarHuis: 'Go home',
     ikBenHier: 'From here', dagMin: '−1 day', spelingVeld: 'Bridge margin (cm)', grafiekKort: 'Passage time per departure time (chosen day ± 1 day); tap a bar to choose that departure.', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: '⇄ Swap', manier: 'Calculate', modusVertrek: 'Depart at',
     modusAankomst: 'Arrive before', tijdstip: 'Time', nu: 'Now', bereken: 'Calculate', waarschuwingen: 'Warnings',

@@ -144,6 +144,10 @@ input.kort{width:90px}
 
 /* ---- kaart ---- */
 #kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
+#atlasKaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
+.atlasknoppen{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.keuze{display:inline-flex;gap:4px}
+.keuze .knop[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.atlasgetal{font:600 11px/14px system-ui,sans-serif;color:#0b2545;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
