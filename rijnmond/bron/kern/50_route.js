@@ -61,6 +61,12 @@ function passeerBrug(net, omg, k, t, ctx) {
   return { t: c.t, item: { ...basis, ...c, tAf: c.t, vrijNu: vrij, hRef, wacht: c.t - t } };
 }
 
+// Vaarwegen voor "via": de stukken langer dan 1,5 km; bij een korte tocht zonder zo'n stuk de langste vaarweg.
+function viaNamen(trajecten) {
+  const lang = trajecten.filter(t => t.afst > 1500).map(t => t.naam);
+  return lang.length || !trajecten.length ? lang : [trajecten.reduce((a, b) => b.afst > a.afst ? b : a).naam];
+}
+
 function passeerSluis(net, omg, k, t, ctx) {
   const basis = { soort: 'sluis', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, beheerder: k.beheerder, kolken: k.kolken };
   const st = gestremd(omg, k, t);
@@ -217,9 +223,9 @@ function routeMetAlternatieven(net, omg, schip, van, naar, vertrek, opties = {})
     const r = rekenRoute(net, omg, schip, van, naar, vertrek, { ...opties, verbodenTakken: verboden });
     if (r.fout) continue;
     const sleutel = r.trajecten.map(t => t.naam).join('|'); if (gezien.has(sleutel)) continue;
-    gezien.add(sleutel); r.via = r.trajecten.filter(t => t.afst > 1500).map(t => t.naam); r.zonder = naam; alt.push(r);
+    gezien.add(sleutel); r.via = viaNamen(r.trajecten); r.zonder = naam; alt.push(r);
   }
   alt.sort((a, b) => a.aankomst - b.aankomst);
-  hoofd.via = hoofd.trajecten.filter(t => t.afst > 1500).map(t => t.naam);
+  hoofd.via = viaNamen(hoofd.trajecten);
   return { hoofd, alternatieven: alt.slice(0, 3) };
 }
