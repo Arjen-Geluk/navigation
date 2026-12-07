@@ -1,6 +1,6 @@
 {
   "formaat": "rijnmond-schepen/1",
-  "toelichting": "Bekende schepen voor de lijst in Rijnmond Passage (besluit Arjen 07-12-2026): scheepsnamen en scheepsgegevens mogen openbaar; geen eigenaren. Lege velden vult de schipper zelf in (alleen in de eigen browser); gegevens uit een deellink worden hier opgenomen. Eenheden: m en kn.",
+  "toelichting": "Bekende schepen voor de lijst in Rijnmond Passage (besluit Arjen 07-12-2026): scheepsnamen en scheepsgegevens mogen openbaar; geen eigenaren. Lege velden vult de schipper zelf in (alleen in de eigen browser); gegevens uit een deellink worden hier opgenomen. Eenheden: m en kn. Volgorde (zo ook in de keuzelijst): Poolster en Balu bovenaan, de rest op alfabet.",
   "schepen": [
     {
       "naam": "Poolster",
@@ -21,6 +21,24 @@
       "snelheid_kn": 5.4
     },
     {
+      "naam": "Amstelbrouwerij XII",
+      "doorvaarthoogte_m": null,
+      "doorvaarthoogte_gestreken_m": null,
+      "diepgang_m": null,
+      "lengte_m": null,
+      "breedte_m": null,
+      "snelheid_kn": null
+    },
+    {
+      "naam": "Cuba",
+      "doorvaarthoogte_m": null,
+      "doorvaarthoogte_gestreken_m": null,
+      "diepgang_m": null,
+      "lengte_m": null,
+      "breedte_m": null,
+      "snelheid_kn": null
+    },
+    {
       "naam": "D.G. Harmsen",
       "doorvaarthoogte_m": null,
       "doorvaarthoogte_gestreken_m": null,
@@ -30,7 +48,16 @@
       "snelheid_kn": null
     },
     {
-      "naam": "Zuiderzee",
+      "naam": "Damsterdiep",
+      "doorvaarthoogte_m": null,
+      "doorvaarthoogte_gestreken_m": null,
+      "diepgang_m": null,
+      "lengte_m": null,
+      "breedte_m": null,
+      "snelheid_kn": null
+    },
+    {
+      "naam": "De Nederland",
       "doorvaarthoogte_m": null,
       "doorvaarthoogte_gestreken_m": null,
       "diepgang_m": null,
@@ -57,43 +84,7 @@
       "snelheid_kn": null
     },
     {
-      "naam": "Amstelbrouwerij XII",
-      "doorvaarthoogte_m": null,
-      "doorvaarthoogte_gestreken_m": null,
-      "diepgang_m": null,
-      "lengte_m": null,
-      "breedte_m": null,
-      "snelheid_kn": null
-    },
-    {
-      "naam": "De Nederland",
-      "doorvaarthoogte_m": null,
-      "doorvaarthoogte_gestreken_m": null,
-      "diepgang_m": null,
-      "lengte_m": null,
-      "breedte_m": null,
-      "snelheid_kn": null
-    },
-    {
-      "naam": "Damsterdiep",
-      "doorvaarthoogte_m": null,
-      "doorvaarthoogte_gestreken_m": null,
-      "diepgang_m": null,
-      "lengte_m": null,
-      "breedte_m": null,
-      "snelheid_kn": null
-    },
-    {
-      "naam": "Cuba",
-      "doorvaarthoogte_m": null,
-      "doorvaarthoogte_gestreken_m": null,
-      "diepgang_m": null,
-      "lengte_m": null,
-      "breedte_m": null,
-      "snelheid_kn": null
-    },
-    {
-      "naam": "Tijgerhaai",
+      "naam": "Lek",
       "doorvaarthoogte_m": null,
       "doorvaarthoogte_gestreken_m": null,
       "diepgang_m": null,
@@ -111,7 +102,16 @@
       "snelheid_kn": null
     },
     {
-      "naam": "Lek",
+      "naam": "Tijgerhaai",
+      "doorvaarthoogte_m": null,
+      "doorvaarthoogte_gestreken_m": null,
+      "diepgang_m": null,
+      "lengte_m": null,
+      "breedte_m": null,
+      "snelheid_kn": null
+    },
+    {
+      "naam": "Zuiderzee",
       "doorvaarthoogte_m": null,
       "doorvaarthoogte_gestreken_m": null,
       "diepgang_m": null,

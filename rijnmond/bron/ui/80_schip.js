@@ -1,7 +1,10 @@
 // Schip invoeren en bewaren (alleen in deze browser), deellink en stremmingen.
+const volgnr = s => { const i = (G.bekendeSchepen || []).findIndex(b => zelfdeNaam(b.naam, s.naam)); return i < 0 ? 1e9 : i; };
 function toonSchip() {
   const optie = s => `<option value="${s.id}">${esc(s.naam)}${schipCompleet(s) ? '' : (TAAL === 'nl' ? ' (gegevens invullen)' : ' (enter details)')}</option>`;
-  const eigen = SCHEPEN.lijst.filter(s => !s.bekend), bekend = SCHEPEN.lijst.filter(s => s.bekend);
+  const eigen = SCHEPEN.lijst.filter(s => !s.bekend), bekend = SCHEPEN.lijst.filter(s => s.bekend)
+    // volgorde van gegevens/schepen.json (Poolster en Balu bovenaan, de rest op alfabet), ook als de browser een oudere volgorde bewaarde
+    .sort((a, b) => volgnr(a) - volgnr(b));
   $('schipKeuze').innerHTML = (eigen.length ? `<optgroup label="${TAAL === 'nl' ? 'Eigen invoer' : 'Own entries'}">${eigen.map(optie).join('')}</optgroup>` : '') +
     `<optgroup label="${TAAL === 'nl' ? 'Schepen in de lijst' : 'Listed vessels'}">${bekend.map(optie).join('')}</optgroup>`;
   $('schipKeuze').value = SCHEPEN.actief;
