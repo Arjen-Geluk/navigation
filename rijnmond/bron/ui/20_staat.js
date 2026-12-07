@@ -116,6 +116,8 @@ const pauze = () => new Promise(r => setTimeout(r, 0));
 // ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
 function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
+  // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
+  $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
   else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
   const k = $('kopData');

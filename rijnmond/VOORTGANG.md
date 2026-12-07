@@ -20,6 +20,8 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: vinkje *Rekenen met gestreken mast* ook op het tabblad Reis, alleen zichtbaar bij een schip met een opgegeven
+  gestreken hoogte; gekoppeld aan het vinkje op het tabblad Schip; aan- of uitzetten rekent de reis opnieuw.
 - 07-12-2026: vak *Vertrek eerder of later* (Reisplan) met vaste velden: vertrek, aankomst, reistijd, stroom gemiddeld (km/h mee/
   tegen), t.o.v. HW HvH; eronder steeds één regel met het verschil t.o.v. het venster (eerder/later, sneller/langzamer,
   km/h meer/minder mee). Zonder de RWS-verwachting van het HW. De knop *terug naar het venster* houdt zijn plek, zodat
