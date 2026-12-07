@@ -37,12 +37,11 @@ function koppel() {
   $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
   // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
   const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
-  // stroomatlas: schuif per uur, Nu, getij
-  $('atlasUur').oninput = e => { A.uur = +e.target.value; tekenAtlas(); };
-  $('atlasMin').onclick = () => { A.uur = Math.max(-6, A.uur - 1); $('atlasUur').value = A.uur; tekenAtlas(); };
-  $('atlasPlus').onclick = () => { A.uur = Math.min(6, A.uur + 1); $('atlasUur').value = A.uur; tekenAtlas(); };
+  // stroomatlas: schuif per uur t.o.v. HW HvH; −1/+1 u lopen door naar het vorige of volgende HW
+  $('atlasUur').oninput = e => atlasSchuif(+e.target.value);
+  $('atlasMin').onclick = () => atlasStap(-1);
+  $('atlasPlus').onclick = () => atlasStap(1);
   $('atlasNu').onclick = () => { atlasNu(); tekenAtlas(); };
-  for (const b of document.querySelectorAll('[data-getij]')) b.onclick = () => { A.getij = b.dataset.getij; zetAtlasGetijKnoppen(); tekenAtlas(); };
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;

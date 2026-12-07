@@ -124,15 +124,9 @@
 
   <section class="tab" id="tab-atlas" hidden>
     <div class="paneel">
-      <h2 data-t="tabAtlas">Stroomatlas</h2>
-      <p class="sub" data-t="atlasUitleg">Stroom per uur ten opzichte van hoogwater Hoek van Holland, uit de open stroomatlas (afgeleid uit RWS-modelruns, zonder rivierafvoer en wind). Tik op een pijl voor de snelheid; inzoomen toont de getallen in knopen.</p>
-      <div class="rij atlasknoppen">
-        <button type="button" class="knop stil klein" id="atlasNu" data-t="nu">Nu</button>
-        <span class="keuze" role="group" aria-label="getij"><button type="button" class="knop stil klein" data-getij="vandaag" data-t="atlasVandaag">Getij vandaag</button><button type="button" class="knop stil klein" data-getij="spring" data-t="atlasSpring">Springtij</button><button type="button" class="knop stil klein" data-getij="dood" data-t="atlasDood">Doodtij</button></span>
-      </div>
-      <div class="tijdschuif"><button type="button" class="knop stil klein" id="atlasMin" aria-label="een uur eerder">−1 u</button><input type="range" id="atlasUur" min="-6" max="6" step="1" value="0" aria-label="uur t.o.v. HW Hoek van Holland"><button type="button" class="knop stil klein" id="atlasPlus" aria-label="een uur later">+1 u</button><b id="atlasUurTekst" class="num"></b></div>
+      <div class="tijdschuif"><button type="button" class="knop stil klein" id="atlasNu" data-t="nu">Nu</button><button type="button" class="knop stil klein" id="atlasMin" aria-label="een uur eerder">−1 u</button><input type="range" id="atlasUur" min="-6" max="6" step="1" value="0" aria-label="uur t.o.v. HW Hoek van Holland"><button type="button" class="knop stil klein" id="atlasPlus" aria-label="een uur later">+1 u</button><b id="atlasUurTekst" class="num"></b></div>
       <div id="atlasKaart"></div>
-      <div class="legenda"><span><i style="background:#0b4f8a"></i> <span data-t="atlasLangzaam">onder 1 kn</span></span><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">1 kn en meer (dikker = sneller)</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge (Nieuwe Waterweg, Hartelkanaal, Spui)</span></span></div>
+      <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge</span></span></div>
       <p class="sub" id="atlasInfo"></p>
     </div>
   </section>

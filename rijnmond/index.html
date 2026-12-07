@@ -824,8 +824,6 @@ input.kort{width:90px}
 /* ---- kaart ---- */
 #kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
 #atlasKaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
-.atlasknoppen{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.keuze{display:inline-flex;gap:4px}
-.keuze .knop[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .atlasgetal{font:600 11px/14px system-ui,sans-serif;color:#0b2545;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
@@ -961,15 +959,9 @@ footer{padding-bottom:24px}
 
   <section class="tab" id="tab-atlas" hidden>
     <div class="paneel">
-      <h2 data-t="tabAtlas">Stroomatlas</h2>
-      <p class="sub" data-t="atlasUitleg">Stroom per uur ten opzichte van hoogwater Hoek van Holland, uit de open stroomatlas (afgeleid uit RWS-modelruns, zonder rivierafvoer en wind). Tik op een pijl voor de snelheid; inzoomen toont de getallen in knopen.</p>
-      <div class="rij atlasknoppen">
-        <button type="button" class="knop stil klein" id="atlasNu" data-t="nu">Nu</button>
-        <span class="keuze" role="group" aria-label="getij"><button type="button" class="knop stil klein" data-getij="vandaag" data-t="atlasVandaag">Getij vandaag</button><button type="button" class="knop stil klein" data-getij="spring" data-t="atlasSpring">Springtij</button><button type="button" class="knop stil klein" data-getij="dood" data-t="atlasDood">Doodtij</button></span>
-      </div>
-      <div class="tijdschuif"><button type="button" class="knop stil klein" id="atlasMin" aria-label="een uur eerder">−1 u</button><input type="range" id="atlasUur" min="-6" max="6" step="1" value="0" aria-label="uur t.o.v. HW Hoek van Holland"><button type="button" class="knop stil klein" id="atlasPlus" aria-label="een uur later">+1 u</button><b id="atlasUurTekst" class="num"></b></div>
+      <div class="tijdschuif"><button type="button" class="knop stil klein" id="atlasNu" data-t="nu">Nu</button><button type="button" class="knop stil klein" id="atlasMin" aria-label="een uur eerder">−1 u</button><input type="range" id="atlasUur" min="-6" max="6" step="1" value="0" aria-label="uur t.o.v. HW Hoek van Holland"><button type="button" class="knop stil klein" id="atlasPlus" aria-label="een uur later">+1 u</button><b id="atlasUurTekst" class="num"></b></div>
       <div id="atlasKaart"></div>
-      <div class="legenda"><span><i style="background:#0b4f8a"></i> <span data-t="atlasLangzaam">onder 1 kn</span></span><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">1 kn en meer (dikker = sneller)</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge (Nieuwe Waterweg, Hartelkanaal, Spui)</span></span></div>
+      <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge</span></span></div>
       <p class="sub" id="atlasInfo"></p>
     </div>
   </section>
@@ -1925,7 +1917,7 @@ function havenPast(h, lengte) {
 // Teksten van de pagina in het Nederlands en Engels. Meldingen uit de rekenkern zijn (nog) alleen Nederlands.
 const TEKSTEN = {
   nl: {
-    titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart', tabAtlas: 'Stroomatlas', atlasVandaag: 'Getij vandaag', atlasSpring: 'Springtij', atlasDood: 'Doodtij',
+    titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart', tabAtlas: 'Stroomatlas',
     tabSchip: 'Schip', tabBronnen: 'Bronnen & uitleg', waarheen: 'Waarheen?', naarHuis: 'Naar huis',
     ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek op',
     modusAankomst: 'Aankomen vóór', tijdstip: 'Tijdstip', nu: 'Nu', bereken: 'Bereken', waarschuwingen: 'Waarschuwingen',
@@ -1947,7 +1939,7 @@ const TEKSTEN = {
     offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
   en: {
-    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasVandaag: 'Tide today', atlasSpring: 'Spring tide', atlasDood: 'Neap tide', atlasUitleg: 'Current per hour relative to high water Hoek van Holland, from the open current atlas (derived from RWS model runs, without river discharge or wind). Tap an arrow for the speed; zoom in for the figures in knots.', atlasLangzaam: 'below 1 kn', atlasSnel: '1 kn or more (thicker = faster)', atlasGrof: 'large margin of error (Nieuwe Waterweg, Hartelkanaal, Spui)',
+    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'thicker = faster', atlasGrof: 'large margin of error',
     tabSchip: 'Vessel', tabBronnen: 'Sources & help', waarheen: 'Where to?', naarHuis: 'Go home',
     ikBenHier: 'From here', dagMin: '−1 day', spelingVeld: 'Bridge margin (cm)', grafiekKort: 'Passage time per departure time (chosen day ± 1 day); tap a bar to choose that departure.', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: '⇄ Swap', manier: 'Calculate', modusVertrek: 'Depart at',
     modusAankomst: 'Arrive before', tijdstip: 'Time', nu: 'Now', bereken: 'Calculate', waarschuwingen: 'Warnings',
@@ -2663,10 +2655,10 @@ function kaartKlik(ll) {
 
 // ---- bron/ui/62_atlaskaart.js ----
 // Tabblad Stroomatlas (verzoek Arjen 08-12-2026, eerst als opzet): per uur t.o.v. HW Hoek van Holland een kaart met de stroom
-// uit de open stroomatlas (gegevens/atlas.json), bij springtij, doodtij of het getij van vandaag. Pijlen langs de rivieras:
+// uit de open stroomatlas (gegevens/atlas.json), met de spring/doodtij-weging van dat tijdstip. Pijlen langs de rivieras:
 // lengte en kleur naar de snelheid, het getal in knopen. Gestippeld = grote foutmarge. Dezelfde correctie als in het rekenen
 // (factor en verschuiving per groep).
-const A = { kaart: null, laag: null, uur: 0, getij: 'vandaag' };
+const A = { kaart: null, laag: null, uur: 0, t: null, hw: null };
 
 // richting van oplopende km per rekenpunt: naar het volgende punt van dezelfde tak (of weg van het vorige)
 function atlasRichtingen() {
@@ -2690,32 +2682,39 @@ function atlasKn(p, u, w) {
   const x = Math.max(0, Math.min(12, u + 6 - (p.g?.verschuiving_min || 0) / 60)), k = Math.min(11, Math.floor(x));
   return (p.g?.factor ?? 1) * atlasWaarde(p, { k, f: x - k, w }) / KN;
 }
-const atlasWeging = () => A.getij === 'spring' ? 1 : A.getij === 'dood' ? 0 : getijWeging(Date.now());
+const atlasWeging = () => getijWeging(A.t ?? Date.now());
 
 function maakAtlasKaart() {
   if (!NET.atlas) { $('atlasInfo').textContent = TAAL === 'nl' ? 'De stroomatlas is niet geladen.' : 'The current atlas is not loaded.'; return; }
   if (A.kaart) { A.kaart.invalidateSize(); tekenAtlas(); return; }
-  A.kaart = L.map('atlasKaart', { zoomControl: true }).setView([51.86, 4.4], 10);
+  // kaart begrensd tot het atlasgebied (met wat rand): niet weg te schuiven, niet verder uit te zoomen dan het hele gebied
+  const ll = [...NET.atlas.punten.values()].map(p => [p.ll[1], p.ll[0]]), gebied = L.latLngBounds(ll).pad(0.08);
+  A.kaart = L.map('atlasKaart', { zoomControl: true, maxBounds: gebied, maxBoundsViscosity: 1, zoomSnap: 0.25 });
+  A.kaart.fitBounds(gebied); A.kaart.setMinZoom(A.kaart.getBoundsZoom(gebied));
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri' }).addTo(A.kaart);
   A.laag = L.layerGroup().addTo(A.kaart);
   A.kaart.on('zoomend', tekenAtlas);
   atlasNu(); tekenAtlas();
 }
 
-// uur en getij van dit moment (dichtstbijzijnde HW HvH, astronomisch)
-function atlasNu() {
-  const hw = naasteHW(hwAstro(S.omg), Date.now());
-  if (hw) A.uur = Math.max(-6, Math.min(6, Math.round((Date.now() - hw.t) / UUR)));
-  A.getij = 'vandaag'; $('atlasUur').value = A.uur; zetAtlasGetijKnoppen();
+// tijdstip A.t: het hele uur rond nu; A.hw = het dichtstbijzijnde HW Hoek van Holland (astronomisch), A.uur = uur t.o.v. dat HW
+function atlasZet(t) {
+  const hw = naasteHW(hwAstro(S.omg), t);
+  A.hw = hw; A.uur = hw ? Math.max(-6, Math.min(6, Math.round((t - hw.t) / UUR))) : 0;
+  A.t = hw ? hw.t + A.uur * UUR : t;
+  $('atlasUur').value = A.uur;
 }
-function zetAtlasGetijKnoppen() { for (const b of document.querySelectorAll('[data-getij]')) b.setAttribute('aria-pressed', b.dataset.getij === A.getij); }
+function atlasNu() { atlasZet(Date.now()); }
+// een uur verder of terug; voorbij HW±6 gaat het door naar het volgende of vorige HW
+function atlasStap(d) { atlasZet((A.t ?? Date.now()) + d * UUR); tekenAtlas(); }
+function atlasSchuif(u) { if (A.hw) { A.uur = u; A.t = A.hw.t + u * UUR; } else A.uur = u; tekenAtlas(); }
 
 function tekenAtlas() {
   if (!A.kaart) return;
   A.laag.clearLayers();
   const w = atlasWeging(), r = atlasRichtingen(), z = A.kaart.getZoom();
   // uitdunnen naar zoom: om de 4, 2 of elke km een pijl; pijllengte (m per knoop) past bij die afstand
-  const stap = z <= 10 ? 4 : z === 11 ? 2 : 1, schaal = 450 * stap;
+  const stap = z < 10.5 ? 4 : z < 11.5 ? 2 : 1, schaal = 450 * stap;
   // de ondergrond is altijd licht: vaste kaartkleuren uit het lichte thema (navy, accent), dikte naar de snelheid
   const kleur = kn => Math.abs(kn) < 1 ? '#0b4f8a' : '#0b2545', dikte = kn => Math.abs(kn) < 1 ? 2 : Math.abs(kn) < 2 ? 3 : 4;
   for (const p of NET.atlas.punten.values()) {
@@ -2730,10 +2729,11 @@ function tekenAtlas() {
     const tip = `${p.naam}: ${komma(Math.abs(kn), 1)} kn${grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
     L.polyline([ll(staart), ll(kop)], { color: c, weight: dikte(kn), dashArray: grof ? '4 4' : null }).bindTooltip(tip).addTo(A.laag);
     L.polygon([ll(kop), ll(v1), ll(v2)], { color: c, weight: 1, fillColor: c, fillOpacity: 1 }).bindTooltip(tip).addTo(A.laag);
-    if (z >= 12) L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
+    if (z >= 11.75) L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
   }
-  const nl = TAAL === 'nl', getij = A.getij === 'spring' ? (nl ? 'springtij' : 'spring tide') : A.getij === 'dood' ? (nl ? 'doodtij' : 'neap tide') : (nl ? `getij van vandaag (${Math.round(w * 100)}% springtij)` : `today's tide (${Math.round(w * 100)}% spring)`);
-  $('atlasUurTekst').textContent = `${A.uur === 0 ? 'HW' : `HW${A.uur > 0 ? '+' : '−'}${Math.abs(A.uur)}`} HvH · ${getij}`;
+  // HW+2 HvH · di 8-12 14:20 (HW 12:20)
+  const u = A.uur === 0 ? 'HW' : `HW${A.uur > 0 ? '+' : '−'}${Math.abs(A.uur)}`;
+  $('atlasUurTekst').textContent = A.hw ? `${u} HvH · ${dk(A.t)} (HW ${klok(A.hw.t)})` : `${u} HvH`;
 }
 
 // ---- bron/ui/80_schip.js ----
@@ -2918,12 +2918,11 @@ function koppel() {
   $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
   // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
   const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
-  // stroomatlas: schuif per uur, Nu, getij
-  $('atlasUur').oninput = e => { A.uur = +e.target.value; tekenAtlas(); };
-  $('atlasMin').onclick = () => { A.uur = Math.max(-6, A.uur - 1); $('atlasUur').value = A.uur; tekenAtlas(); };
-  $('atlasPlus').onclick = () => { A.uur = Math.min(6, A.uur + 1); $('atlasUur').value = A.uur; tekenAtlas(); };
+  // stroomatlas: schuif per uur t.o.v. HW HvH; −1/+1 u lopen door naar het vorige of volgende HW
+  $('atlasUur').oninput = e => atlasSchuif(+e.target.value);
+  $('atlasMin').onclick = () => atlasStap(-1);
+  $('atlasPlus').onclick = () => atlasStap(1);
   $('atlasNu').onclick = () => { atlasNu(); tekenAtlas(); };
-  for (const b of document.querySelectorAll('[data-getij]')) b.onclick = () => { A.getij = b.dataset.getij; zetAtlasGetijKnoppen(); tekenAtlas(); };
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;

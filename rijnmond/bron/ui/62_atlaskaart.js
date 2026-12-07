@@ -1,8 +1,8 @@
 // Tabblad Stroomatlas (verzoek Arjen 08-12-2026, eerst als opzet): per uur t.o.v. HW Hoek van Holland een kaart met de stroom
-// uit de open stroomatlas (gegevens/atlas.json), bij springtij, doodtij of het getij van vandaag. Pijlen langs de rivieras:
+// uit de open stroomatlas (gegevens/atlas.json), met de spring/doodtij-weging van dat tijdstip. Pijlen langs de rivieras:
 // lengte en kleur naar de snelheid, het getal in knopen. Gestippeld = grote foutmarge. Dezelfde correctie als in het rekenen
 // (factor en verschuiving per groep).
-const A = { kaart: null, laag: null, uur: 0, getij: 'vandaag' };
+const A = { kaart: null, laag: null, uur: 0, t: null, hw: null };
 
 // richting van oplopende km per rekenpunt: naar het volgende punt van dezelfde tak (of weg van het vorige)
 function atlasRichtingen() {
@@ -26,32 +26,39 @@ function atlasKn(p, u, w) {
   const x = Math.max(0, Math.min(12, u + 6 - (p.g?.verschuiving_min || 0) / 60)), k = Math.min(11, Math.floor(x));
   return (p.g?.factor ?? 1) * atlasWaarde(p, { k, f: x - k, w }) / KN;
 }
-const atlasWeging = () => A.getij === 'spring' ? 1 : A.getij === 'dood' ? 0 : getijWeging(Date.now());
+const atlasWeging = () => getijWeging(A.t ?? Date.now());
 
 function maakAtlasKaart() {
   if (!NET.atlas) { $('atlasInfo').textContent = TAAL === 'nl' ? 'De stroomatlas is niet geladen.' : 'The current atlas is not loaded.'; return; }
   if (A.kaart) { A.kaart.invalidateSize(); tekenAtlas(); return; }
-  A.kaart = L.map('atlasKaart', { zoomControl: true }).setView([51.86, 4.4], 10);
+  // kaart begrensd tot het atlasgebied (met wat rand): niet weg te schuiven, niet verder uit te zoomen dan het hele gebied
+  const ll = [...NET.atlas.punten.values()].map(p => [p.ll[1], p.ll[0]]), gebied = L.latLngBounds(ll).pad(0.08);
+  A.kaart = L.map('atlasKaart', { zoomControl: true, maxBounds: gebied, maxBoundsViscosity: 1, zoomSnap: 0.25 });
+  A.kaart.fitBounds(gebied); A.kaart.setMinZoom(A.kaart.getBoundsZoom(gebied));
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri' }).addTo(A.kaart);
   A.laag = L.layerGroup().addTo(A.kaart);
   A.kaart.on('zoomend', tekenAtlas);
   atlasNu(); tekenAtlas();
 }
 
-// uur en getij van dit moment (dichtstbijzijnde HW HvH, astronomisch)
-function atlasNu() {
-  const hw = naasteHW(hwAstro(S.omg), Date.now());
-  if (hw) A.uur = Math.max(-6, Math.min(6, Math.round((Date.now() - hw.t) / UUR)));
-  A.getij = 'vandaag'; $('atlasUur').value = A.uur; zetAtlasGetijKnoppen();
+// tijdstip A.t: het hele uur rond nu; A.hw = het dichtstbijzijnde HW Hoek van Holland (astronomisch), A.uur = uur t.o.v. dat HW
+function atlasZet(t) {
+  const hw = naasteHW(hwAstro(S.omg), t);
+  A.hw = hw; A.uur = hw ? Math.max(-6, Math.min(6, Math.round((t - hw.t) / UUR))) : 0;
+  A.t = hw ? hw.t + A.uur * UUR : t;
+  $('atlasUur').value = A.uur;
 }
-function zetAtlasGetijKnoppen() { for (const b of document.querySelectorAll('[data-getij]')) b.setAttribute('aria-pressed', b.dataset.getij === A.getij); }
+function atlasNu() { atlasZet(Date.now()); }
+// een uur verder of terug; voorbij HW±6 gaat het door naar het volgende of vorige HW
+function atlasStap(d) { atlasZet((A.t ?? Date.now()) + d * UUR); tekenAtlas(); }
+function atlasSchuif(u) { if (A.hw) { A.uur = u; A.t = A.hw.t + u * UUR; } else A.uur = u; tekenAtlas(); }
 
 function tekenAtlas() {
   if (!A.kaart) return;
   A.laag.clearLayers();
   const w = atlasWeging(), r = atlasRichtingen(), z = A.kaart.getZoom();
   // uitdunnen naar zoom: om de 4, 2 of elke km een pijl; pijllengte (m per knoop) past bij die afstand
-  const stap = z <= 10 ? 4 : z === 11 ? 2 : 1, schaal = 450 * stap;
+  const stap = z < 10.5 ? 4 : z < 11.5 ? 2 : 1, schaal = 450 * stap;
   // de ondergrond is altijd licht: vaste kaartkleuren uit het lichte thema (navy, accent), dikte naar de snelheid
   const kleur = kn => Math.abs(kn) < 1 ? '#0b4f8a' : '#0b2545', dikte = kn => Math.abs(kn) < 1 ? 2 : Math.abs(kn) < 2 ? 3 : 4;
   for (const p of NET.atlas.punten.values()) {
@@ -66,8 +73,9 @@ function tekenAtlas() {
     const tip = `${p.naam}: ${komma(Math.abs(kn), 1)} kn${grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
     L.polyline([ll(staart), ll(kop)], { color: c, weight: dikte(kn), dashArray: grof ? '4 4' : null }).bindTooltip(tip).addTo(A.laag);
     L.polygon([ll(kop), ll(v1), ll(v2)], { color: c, weight: 1, fillColor: c, fillOpacity: 1 }).bindTooltip(tip).addTo(A.laag);
-    if (z >= 12) L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
+    if (z >= 11.75) L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
   }
-  const nl = TAAL === 'nl', getij = A.getij === 'spring' ? (nl ? 'springtij' : 'spring tide') : A.getij === 'dood' ? (nl ? 'doodtij' : 'neap tide') : (nl ? `getij van vandaag (${Math.round(w * 100)}% springtij)` : `today's tide (${Math.round(w * 100)}% spring)`);
-  $('atlasUurTekst').textContent = `${A.uur === 0 ? 'HW' : `HW${A.uur > 0 ? '+' : '−'}${Math.abs(A.uur)}`} HvH · ${getij}`;
+  // HW+2 HvH · di 8-12 14:20 (HW 12:20)
+  const u = A.uur === 0 ? 'HW' : `HW${A.uur > 0 ? '+' : '−'}${Math.abs(A.uur)}`;
+  $('atlasUurTekst').textContent = A.hw ? `${u} HvH · ${dk(A.t)} (HW ${klok(A.hw.t)})` : `${u} HvH`;
 }
