@@ -3,6 +3,7 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0);
+  if (naam === 'atlas') setTimeout(maakAtlasKaart, 0);
   if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
@@ -36,6 +37,12 @@ function koppel() {
   $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
   // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
   const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
+  // stroomatlas: schuif per uur t.o.v. HW HvH; −1/+1 u lopen door naar het vorige of volgende HW
+  $('atlasUur').oninput = e => atlasSchuif(+e.target.value);
+  $('atlasMin').onclick = () => atlasStap(-1);
+  $('atlasPlus').onclick = () => atlasStap(1);
+  $('atlasNu').onclick = () => { atlasNu(); tekenAtlas(); };
+  $('atlasVertrek').onclick = atlasVertrek;
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
