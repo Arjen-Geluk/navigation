@@ -21,21 +21,9 @@ function kaartRoute() {
   const h = S.route;
   if (h && A.reis) {
     K.route = L.layerGroup().addTo(K.kaart); K.kw = L.layerGroup().addTo(K.kaart);
-    const kl = { mee: kleurVar('--stroom-mee'), tegen: kleurVar('--stroom-tegen'), geen: kleurVar('--stroom-geen') };
-    const cat = c => c > 0.1 ? 'mee' : c < -0.1 ? 'tegen' : 'geen';
-    let stuk = [], huidig = null, vorig = null;
-    const sluit = () => { if (stuk.length > 1) L.polyline(stuk, { color: kl[huidig], weight: 6, opacity: 0.85 }).addTo(K.route); };
-    for (let i = 0; i < h.spoor.length; i++) {
-      const [, xy, c] = h.spoor[i], ll = naarLL(xy).reverse();
-      if (i === 0) stuk = [ll];
-      else {
-        const k = cat(c);
-        if (huidig && k !== huidig) { sluit(); stuk = [vorig]; }
-        huidig = k; stuk.push(ll);
-      }
-      vorig = ll;
-    }
-    sluit();
+    // de route als dunne rode lijn (verzoek Arjen 08-12-2026); de stroom staat in de pijlen en bij het bootje.
+    // Vaste kleur (token atlas-reis): de kaartondergrond is altijd licht.
+    L.polyline(h.spoor.map(p => naarLL(p[1]).reverse()), { color: '#c23a2b', weight: 3, opacity: 0.9 }).addTo(K.route);
     for (const g of (S.relevant?.tonen || h.gebeurtenissen)) {
       if (!g.ll) continue;
       const [k, woord] = kaartStatus(g);

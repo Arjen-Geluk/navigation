@@ -21,9 +21,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed 
 
 ## Gedaan
 - 08-12-2026: **kaart, reis en stroomatlas samen** (verzoek Arjen, 1.4): het tabblad Stroomatlas is opgegaan in Kaart.
-  Knop *Reis weergeven* (alleen met een geplande reis): aan = route (stroom mee/tegen), bruggen en sluizen, bootje met de
-  stroom ter plekke en de stroompijlen; −30/+30 min en de schuif verplaatsen het bootje per half uur over de route
-  (vertrek … aankomst), kaart niet begrensd. Uit = alleen de stroomatlas, kaart begrensd tot het atlasgebied, per half uur
+  Knoppen *Reis weergeven* en *Alleen stroomatlas* (alleen met een geplande reis). Reis weergeven = route (dunne rode
+  lijn), bruggen en sluizen, bootje met de
+  stroom ter plekke en de stroompijlen; − en + en de schuif verplaatsen het bootje per half uur over de route
+  (vertrek … aankomst), kaart niet begrensd; erboven "HW HvH 14h25 (+1h35)" en "vertrektijd 15h00 (+1h00) = 16h00".
+  Alleen stroomatlas = alleen de stroompijlen, kaart begrensd tot het atlasgebied, per half uur
   van HW−6 tot HW+6 HvH (−/+30 min lopen door naar het vorige of volgende HW), knop Nu. Aanwijzen op de kaart laat de
   kaart tijdelijk vrij. Uitleg bijgewerkt.
 - 08-12-2026: **versie 1.4, vensterlijst per dag en dagdeel** (verzoek Arjen, eerst als schets, daarna akkoord): voor de

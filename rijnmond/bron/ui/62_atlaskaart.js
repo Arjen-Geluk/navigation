@@ -109,19 +109,18 @@ function tekenKaartTijd() {
   tekenAtlas(); tekenBoot();
   const nl = TAAL === 'nl', d = A.hw ? A.t - A.hw.t : null, h = S.route;
   // weergave (verzoek Arjen 08-12-2026), onder elkaar:
-  //   HW HvH 14h25 (+1h30)        het HW en het getoonde moment t.o.v. dat HW
-  //   di 8-12 15h55               datum en tijd van het getoonde moment
-  //   vertrektijd 14h25 (+1h30)   alleen met reis: het vertrek en de tijd sinds vertrek
+  //   HW HvH 14h25 (+1h30)                het HW en het getoonde moment t.o.v. dat HW
+  //   vertrektijd 15h00 (+1h40) = 16h40   alleen met reis: het vertrek, de tijd sinds vertrek en de werkelijke tijd
   const regels = [];
   if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})</b>`);
-  regels.push(`${dagDatum(A.t)} ${klokH(A.t)}`);
-  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)})`);
+  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
-  const knop = $('reisKnop');
-  knop.hidden = !h;
-  knop.textContent = A.reis ? (nl ? 'Reis weergeven: aan' : 'Show trip: on') : (nl ? 'Reis weergeven: uit' : 'Show trip: off');
-  knop.setAttribute('aria-pressed', A.reis);
-  knop.classList.toggle('stil', !A.reis);
+  // twee knoppen (verzoek Arjen 08-12-2026): Reis weergeven | Alleen stroomatlas; de gekozen is gevuld. Zonder reis geen keuze.
+  for (const [id, aan, tekst] of [['reisKnop', A.reis, nl ? 'Reis weergeven' : 'Show trip'], ['atlasKnop', !A.reis, nl ? 'Alleen stroomatlas' : 'Current atlas only']]) {
+    const knop = $(id);
+    knop.hidden = !h; knop.textContent = tekst;
+    knop.setAttribute('aria-pressed', aan); knop.classList.toggle('stil', !aan);
+  }
   $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }

@@ -41,7 +41,8 @@ function koppel() {
   $('kaartMin').onclick = () => kaartStap(-1);
   $('kaartPlus').onclick = () => kaartStap(1);
   $('kaartNu').onclick = kaartNu;
-  $('reisKnop').onclick = () => zetReis(!A.reis);
+  $('reisKnop').onclick = () => { if (!A.reis) zetReis(true); };
+  $('atlasKnop').onclick = () => { if (A.reis) zetReis(false); };
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
