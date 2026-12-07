@@ -28,12 +28,18 @@ function koppel() {
   $('kopSchip').onclick = () => toonTab('schip');
   $('bereken').onclick = () => bereken();
   $('modus').onchange = toonModus;
-  $('tijdNu').onclick = () => { $('dag').value = naarInvoer(Date.now()).slice(0, 10); $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); };
+  $('tijdNu').onclick = () => { $('dag').value = naarInvoer(Date.now()).slice(0, 10); $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); toonDagKnoppen(); };
   $('omdraaien').onclick = () => { const v = $('van').value; $('van').value = $('naar').value; $('naar').value = v; };
   document.querySelectorAll('[data-wijs]').forEach(b => b.onclick = () => startWijs(b.dataset.wijs));
   document.querySelectorAll('[data-schuif]').forEach(b => b.onclick = () => schuifVertrek(S.schuif + +b.dataset.schuif));
-  $('vertrekSchuif').oninput = () => schuifVertrek(+$('vertrekSchuif').value);
-  $('schuifTerug').onclick = $('planSchuifTerug').onclick = () => schuifVertrek(0);
+  $('planSchuifTerug').onclick = () => schuifVertrek(0);
+  $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
+  // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
+  const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
+  $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
+  $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
+  $('dag').onchange = toonDagKnoppen;
+  $('speling').onchange = () => { opslag.zet('speling', $('speling').value); if (S.vensters || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
     S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
@@ -48,7 +54,7 @@ function koppel() {
     const thuis = actiefSchip().thuis || 'p:leuvehaven';
     try { await vraagLocatie(); $('van').value = 'hier'; } catch { /* zonder locatie: vanaf de gekozen plaats */ }
     if ($('van').value === thuis) $('van').value = $('naar').value;
-    $('naar').value = thuis; $('modus').value = 'vensters'; toonModus(); $('dag').value = naarInvoer(Date.now()).slice(0, 10); bereken();
+    $('naar').value = thuis; $('modus').value = 'vensters'; toonModus(); $('dag').value = naarInvoer(Date.now()).slice(0, 10); toonDagKnoppen(); bereken();
   };
   $('agenda').onclick = maakIcs;
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
@@ -69,6 +75,11 @@ function koppel() {
   $('priveWeg').onclick = vergeetPrive;
   $('ververs').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
   addEventListener('online', () => ververs());
+}
+
+function toonDagKnoppen() {
+  const d = datumUitInvoer($('dag').value);
+  $('dagMin').hidden = d == null || middernacht(d + 12 * UUR) <= middernacht(Date.now());
 }
 
 async function start() {
@@ -94,7 +105,8 @@ async function start() {
     if (p.get('dag')) $('dag').value = p.get('dag');
     linkVertrek = uitInvoer(p.get('vertrek'));
   }
-  toonModus();
+  $('speling').value = opslag.lees('speling', '0') || '0';
+  toonModus(); toonDagKnoppen();
   const tab = ['reis', 'vertrek', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';
   toonSchip(); toonTab(tab);
   laadPriveUitOpslag();

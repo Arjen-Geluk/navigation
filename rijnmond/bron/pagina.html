@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vertrektool Rijnmond</title>
+<title>Rijnmond Passage</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312263F'/%3E%3Cpath d='M16 2.5 L18.8 11.2 L27.5 14 L18.8 16.8 L16 25.5 L13.2 16.8 L4.5 14 L13.2 11.2 Z' fill='%23C9A24A'/%3E%3Crect x='8' y='27.5' width='16' height='2' rx='1' fill='%23F3EDE0'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -24,7 +24,7 @@
   <div class="binnen">
     <div class="kopknoppen"><button type="button" id="taalKnop" aria-label="Language">EN</button><button type="button" id="themaKnop" data-t="thema">Thema</button></div>
     <a class="terug" href="../">← Navigatie</a>
-    <h1><span class="anker"></span><span data-t="titel">Vertrektool Rijnmond</span></h1><span class="toolversie" id="toolversie"></span>
+    <h1><span class="anker"></span><span data-t="titel">Rijnmond Passage</span></h1><span class="toolversie" id="toolversie"></span>
     <div class="statusbalk">
       <button type="button" class="chip" id="kopSchip"></button>
       <span class="chip" id="kopData"></span>
@@ -46,8 +46,8 @@
     <div class="paneel">
       <h2 data-t="waarheen">Waarheen?</h2>
       <div class="startknoppen">
-        <button type="button" class="knop groot" id="naarHuis" data-t="naarHuis">Naar huis</button>
-        <button type="button" class="knop groot stil" id="ikBenHier" data-t="ikBenHier">Ik ben hier</button>
+        <button type="button" class="knop klein" id="naarHuis" data-t="naarHuis">Naar huis</button>
+        <button type="button" class="knop stil klein" id="ikBenHier" data-t="ikBenHier">Vanaf hier</button>
       </div>
       <div class="velden">
         <div class="plaatsveld"><label><span data-t="van">Van</span> <select id="van" class="breed"></select></label>
@@ -55,10 +55,12 @@
         <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
           <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
         <button type="button" class="knop stil klein" id="omdraaien" data-t="omdraaien">⇄ Omdraaien</button>
+        <label><span data-t="spelingVeld">Speling bruggen (cm)</span> <input type="number" id="speling" min="0" max="200" step="5" value="0" class="kort" inputmode="numeric"></label>
       </div>
       <div class="velden" style="margin-top:10px">
         <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
-        <label id="dagVeld"><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
+        <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
+          <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
         <button type="button" class="knop stil klein" id="tijdNu" data-t="vandaag">Vandaag</button>
         <button type="button" class="knop" id="bereken" data-t="bereken">Bereken</button>
@@ -71,15 +73,8 @@
     </div>
     <div class="paneel" id="gekozenPaneel" hidden>
       <h2 data-t="gekozenVertrek">Gekozen vertrek</h2>
-      <div class="schuifknoppen">
-        <button type="button" class="knop stil" data-schuif="-1">−15 min</button>
-        <input type="range" id="vertrekSchuif" min="-12" max="12" step="1" value="0" aria-label="vertrek eerder of later per 15 minuten">
-        <button type="button" class="knop stil" data-schuif="1">+15 min</button>
-      </div>
-      <div class="rij sub"><span id="schuifTekst"></span>
-        <button type="button" class="knop stil klein" id="schuifTerug" data-t="terugNaarVenster">terug naar het venster</button>
-        <span><span data-t="watAls">Wat als, snelheid:</span> <button type="button" class="knop stil klein" data-snel="-1">−1 kn</button> <span id="snelTekst" class="num"></span> <button type="button" class="knop stil klein" data-snel="1">+1 kn</button></span></div>
       <div id="uitkomst"></div>
+      <p><button type="button" class="knop stil klein" id="naarPlan" data-t="naarPlan">Eerder of later, snelheid → Reisplan</button></p>
       <h3 data-t="bruggenSluizen">Bruggen en sluizen</h3>
       <div id="kortBruggen"></div>
     </div>
@@ -109,12 +104,13 @@
     <div class="paneel" id="planSchuifPaneel" hidden>
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
       <div class="schuifknoppen">
-        <button type="button" class="knop stil" data-schuif="-1">−15 min</button>
-        <input type="range" id="planSchuif" min="-12" max="12" step="1" value="0" aria-label="vertrek eerder of later per 15 minuten">
-        <button type="button" class="knop stil" data-schuif="1">+15 min</button>
+        <button type="button" class="knop stil" data-schuif="-1">−30 min</button>
+        <input type="range" id="planSchuif" min="-8" max="8" step="1" value="0" aria-label="vertrek eerder of later per 30 minuten, tot 4 uur">
+        <button type="button" class="knop stil" data-schuif="1">+30 min</button>
       </div>
       <div class="rij sub"><span id="planSchuifTekst"></span>
         <button type="button" class="knop stil klein" id="planSchuifTerug" data-t="terugNaarVenster">terug naar het venster</button></div>
+      <div class="rij sub"><span><span data-t="watAls">Wat als, snelheid:</span> <button type="button" class="knop stil klein" data-snel="-1">−1 kn</button> <span id="snelTekst" class="num"></span> <button type="button" class="knop stil klein" data-snel="1">+1 kn</button></span></div>
     </div>
     <div class="paneel">
       <h2 data-t="tijdlijn">Reisplan</h2>

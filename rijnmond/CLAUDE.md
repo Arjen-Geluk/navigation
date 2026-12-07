@@ -1,4 +1,4 @@
-# CLAUDE.md – Vertrektool Rijnmond
+# CLAUDE.md – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 Deze map (`navigation/rijnmond`) bevat de vertrektool voor de rivieren en kanalen rond Rotterdam. Het volledige ontwerp staat in `docs/ONTWERP.md`. Lees dat altijd eerst, samen met `VOORTGANG.md` en de `CLAUDE.md` in de root van de repo (conventies, huisstijl, favicon, licentie). Die root-conventies gelden ook hier; waar dit bestand een uitzondering maakt, staat dat erbij.
 
@@ -52,7 +52,7 @@ Alleen in deze gevallen:
 - **Echte data:** haal echte data op en schat niet. Bij elke waarde horen de bron, de tijdstempel en het soort: **gemeten**, **verwachting** of **astronomisch**. Volgorde: gemeten tot nu → verwachting → astronomisch.
 - **Bruggen:**
   - vrije hoogte = onderkant brug (NAP) − waterstand ter plekke (NAP); past als vrije hoogte ≥ doorvaarthoogte;
-  - **marge = 0**: toon altijd de overgebleven ruimte in cm, de schipper beslist zelf.
+  - **marge standaard 0**: toon altijd de overgebleven ruimte in cm, de schipper beslist zelf. Sinds 07-12-2026 (besluit Arjen) kan de schipper op het tabblad Reis een gewenste speling opgeven; een brug past dan pas bij vrije hoogte ≥ doorvaarthoogte + speling.
 - **Geen eigen stroommodel of stroomatlas** uit historische gegevens. Gebruik bestaande bronnen (ONTWERP §5). Stroming buiten de verwachting: de stroomatlas-methode met NLTides-Diamond-tabellen (ONTWERP §6c).
 - **NLTides-export:** snelheid staat in **m/s**, tijden in MET. De volledige export voor de thuisversie komt in `lokaal/rijnmond/nltides/`. Voorbeeld: `lokaal/rijnmond/nltides_test/NLTR78_20261205.xml`. Ontbreken Diamond-tabellen of exports voor punten die je nodig hebt, zet dan in `VOORTGANG.md` welke punten (ID en coördinaten) Arjen moet exporteren of overnemen; dat is een handeling in het Windows-programma die jij niet kunt doen. Werk intussen verder met het voorbeeldbestand.
 - **Diepgang** telt alleen in de Biesbosch.

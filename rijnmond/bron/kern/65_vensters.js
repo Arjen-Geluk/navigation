@@ -2,6 +2,10 @@
 // vertrekvensters van 30 minuten, elk met een eigen route; schuif per 15 minuten; brugregel (< 50 cm speling bij hoogwater).
 
 const VENSTER = 30 * MIN, SCHUIFSTAP = 15 * MIN, BRUGGRENS = 0.5;
+// schuif op het tabblad Reisplan (07-12-2026): per 30 minuten, tot 4 uur eerder of later
+const VERSCHUIF = 30 * MIN, VERSCHUIF_MAX = 8;
+// vaarwegen met minstens 1 m kielspeling worden niet apart vermeld (07-12-2026)
+const KIELSPELING = 1;
 
 // Tijdvak: van 00:00 de dag vóór de gekozen dag tot 24:00 de dag erna (lokale tijd)
 function tijdvak(dag) {
@@ -64,15 +68,31 @@ function hoogwaterBijBrug(net, omg, k, tv) {
   omg._hwBrug.set(sleutel, max); return max;
 }
 function brugRegel(net, omg, schip, g, tv) {
+  if (g.soort === 'diepte') return g.status === 'past' && g.ruimte >= KIELSPELING ? { tonen: false, reden: 'diep' } : { tonen: true };
   if (g.soort !== 'brug') return { tonen: true };
   if (g.status === 'sluis') return { tonen: false, reden: 'sluis' };   // brug over een sluishoofd: gaat open met de schutting (staat bij de sluis)
-  if (['opening', 'getij', 'onbekend'].includes(g.status)) return { tonen: true, reden: g.status };
   const k = net.kunstwerken.find(x => x.id === g.id), hRef = k?.hDicht ?? k?.hVast;
-  if (!k || hRef == null) return { tonen: true, reden: 'onbekend' };
-  const hw = hoogwaterBijBrug(net, omg, k, tv);
-  if (!hw) return { tonen: true, reden: 'onbekend' };
-  const speling = hRef - hw.h - schip.hoogte;
-  return { tonen: speling < BRUGGRENS, reden: speling < BRUGGRENS ? 'krap' : null, spelingHW: speling, hw };
+  const hw = k && hRef != null && g.status !== 'onbekend' ? hoogwaterBijBrug(net, omg, k, tv) : null;
+  const speling = hw ? hRef - hw.h - schip.hoogte : null;
+  // past de brug niet bij hoogwater: het tijdsvenster waarin de vaste doorvaarthoogte genoeg is, rond de passage
+  const marge = schip.speling || 0;
+  const venster = speling != null && speling < marge ? passageVenster(net, omg, k, schip, g.tAan) : null;
+  const extra = speling != null ? { spelingHW: speling, hw, venster } : {};
+  if (['opening', 'getij', 'onbekend'].includes(g.status)) return { tonen: true, reden: g.status, ...extra };
+  if (speling == null) return { tonen: true, reden: 'onbekend' };
+  return { tonen: speling < BRUGGRENS + marge, reden: speling < BRUGGRENS + marge ? 'krap' : null, ...extra };
+}
+// Tijdsvenster waarin een brug zonder opening te passeren is (vrije hoogte ≥ doorvaarthoogte): het venster waar t in valt,
+// anders het eerstvolgende (hoogstens 18 uur vooruit). { van, tot } of null; van/tot zijn begrensd op ±18 uur rond t.
+function passageVenster(net, omg, k, schip, t) {
+  const hRef = k.hDicht ?? k.hVast, H = schip.hoogte + (schip.speling || 0), past = x => { const w = waterOp(net, omg, k, x); return w ? hRef - w.h >= H : null; };
+  const t0 = Math.round(t / STAP) * STAP, grens = 18 * UUR;
+  let a = null;
+  for (let x = t0; x <= t0 + grens; x += STAP) { const p = past(x); if (p === null) return null; if (p) { a = x; break; } }
+  if (a == null) return null;
+  let van = a; if (a === t0) while (van - STAP >= t0 - grens && past(van - STAP)) van -= STAP;
+  let tot = a; while (tot + STAP <= a + grens && past(tot + STAP)) tot += STAP;
+  return { van, tot };
 }
 // gebeurtenissen van een route met de brugregel erbij
 function relevanteGebeurtenissen(net, omg, schip, route, tv) {

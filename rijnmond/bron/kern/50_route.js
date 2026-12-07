@@ -15,7 +15,9 @@ function gestremd(omg, k, t) {
 
 // Brug passeren: { t (na de brug), item } of { fout }
 function passeerBrug(net, omg, k, t, ctx) {
-  const H = ctx.schip.hoogte, basis = { soort: 'brug', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, ref: k.ref, beheerder: k.beheerder };
+  // speling (07-12-2026): de schipper kan op het tabblad Reis een gewenste speling opgeven (standaard 0). Een brug past als
+  // vrije hoogte ≥ doorvaarthoogte + speling; de getoonde ruimte blijft t.o.v. de doorvaarthoogte zelf.
+  const H0 = ctx.schip.hoogte, H = H0 == null ? null : H0 + (ctx.schip.speling || 0), basis = { soort: 'brug', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, ref: k.ref, beheerder: k.beheerder };
   const st = gestremd(omg, k, t);
   if (st) { if (st.tot - t > MAX_WACHT) return { fout: `${k.naam}: gestremd (${st.tekst || 'stremming'})` }; t = st.tot; basis.stremming = st; }
   if (ctx.schip.breedte && k.openingen?.length && k.openingen.every(o => o.b != null) && Math.max(...k.openingen.map(o => o.b)) < ctx.schip.breedte)
@@ -27,25 +29,26 @@ function passeerBrug(net, omg, k, t, ctx) {
   if (!w) return { t, item: { ...basis, tAf: t, status: 'onbekend', reden: 'geen waterstand bekend', hRef } };
   if (k.bijSluis && k.beweegbaar && hRef - w.h < H && bediend(net, k.bt, t)) return { t, item: { ...basis, tAf: t, status: 'sluis', water: w, hRef, vrijNu: hRef - w.h } };
   const vrij = hRef - w.h;
-  if (vrij >= H) return { t, item: { ...basis, tAf: t, status: 'past', ruimte: vrij - H, vrij, water: w, hRef } };
+  if (vrij >= H) return { t, item: { ...basis, tAf: t, status: 'past', ruimte: vrij - H0, vrij, water: w, hRef } };
   // a) wachten op lager water
   let tGetij = null, wGetij = null;
   if (w.soort !== 'peil' && w.soort !== 'aanname') for (let x = Math.ceil(t / STAP) * STAP; x <= t + MAX_WACHT; x += STAP) {
     const w2 = waterOp(net, omg, k, x); if (!w2) break;
     if (hRef - w2.h >= H) { tGetij = x; wGetij = w2; break; }
   }
-  // b) opening binnen de bedientijd, met voormelding (aanvragen kan vanaf het vertrek)
+  // b) opening binnen de bedientijd. De voormelding telt niet mee in de reistijd (besluit Arjen 07-12-2026): de schipper meldt
+  //    op tijd aan; het reisplan toont wanneer aanvragen moet (tOpen − voormelding), ook als dat vóór het vertrek ligt.
   let tOpen = null, vm = null, btOnbekend = false;
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
     vm = voormelding(net, k.bt, t);
-    const vroegst = Math.max(t, ctx.vertrek + vm.min * MIN);
+    const vroegst = t;
     const b = volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
     if (b === null && bediend(net, k.bt, vroegst) === null) { btOnbekend = true; tOpen = vroegst; }
     else if (b !== null) tOpen = b;
   }
   const kies = [];
-  if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H });
+  if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
   if (tOpen != null) kies.push({ t: tOpen + OPENINGSDUUR, status: 'opening', tOpen, aanvragen: tOpen - (vm?.min || 0) * MIN, voormelding: vm, btOnbekend, water: w });
   if (!kies.length) return { fout: `${k.naam}: past niet (vrije hoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m) en geen opening binnen ${MAX_WACHT / UUR} uur` };
   kies.sort((a, b) => a.t - b.t);
