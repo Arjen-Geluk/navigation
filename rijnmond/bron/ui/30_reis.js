@@ -112,7 +112,7 @@ function toonVensters() {
     const voorbij = v.tot < Date.now();
     return `<button type="button" class="venster ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-pressed="${gekozen}">
       <span class="tijd">${dk(v.van)}–${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
-      ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van))}</span>` : ''}
+      ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van, true))}</span>` : ''}
       <span>${esc(tt('aankomst'))} <b>${dk(v.aankomst)}</b> · ${duurTekst(v.reistijd)}</span>
       <span><span class="st ${v.band}"></span>${esc(bandWoord(v.band))}${v.beste ? ` · <b>${TAAL === 'nl' ? 'snelst' : 'fastest'}</b>` : ''}${v.donker ? ' · ' + esc(tt('donker')) : ''}${v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${TAAL === 'nl' ? 'wachten' : 'waiting'}` : ''}</span>
       <span class="sub">${esc(tt('via'))} ${esc(v.via.join(' → '))}</span>
@@ -125,10 +125,12 @@ function toonVensters() {
   el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => kiesVenster(+b.dataset.v));
 }
 
-// vertrek t.o.v. het dichtstbijzijnde HW Hoek van Holland, met de tijd van dat HW (astronomisch, en de RWS-verwachting als die er is)
-function hwHvH(t) {
+// vertrek t.o.v. het dichtstbijzijnde HW Hoek van Holland, met de tijd van dat HW (astronomisch, en de RWS-verwachting als die er is):
+// "1:05 uur voor HW HvH (HW op 14:20; RWS-verwachting 14:32)"; met advies = true ervoor "advies vertrek = "
+function hwHvH(t, advies = false) {
   const r = S.omg ? hwRelatief(S.omg, t) : null; if (!r) return '';
-  return `${hwTekst(r.delta)} (HW ${klok(r.hw.t)} ${TAAL === 'nl' ? 'astronomisch' : 'astronomical'}${r.verw ? `; ${TAAL === 'nl' ? 'RWS-verwachting' : 'RWS forecast'} ${klok(r.verw.t)}` : ''})`;
+  const nl = TAAL === 'nl';
+  return `${advies ? (nl ? 'advies vertrek = ' : 'advised departure = ') : ''}${hwTekst(r.delta, TAAL)} (HW ${nl ? 'op' : 'at'} ${klok(r.hw.t)}${r.verw ? `; ${nl ? 'RWS-verwachting' : 'RWS forecast'} ${klok(r.verw.t)}` : ''})`;
 }
 
 function kiesVenster(i) {
@@ -188,7 +190,7 @@ function toonUitkomst(h, laatste) {
   const stroomKn = h.afstand ? h.trajecten.reduce((s, x) => s + x.stroomSom, 0) / h.afstand / KN : 0;
   const pijl = stroomKn >= 0.05 ? `<span class="stroompijl mee">${komma(stroomKn, 1)} kn ${tt('mee')}</span>` : stroomKn <= -0.05 ? `<span class="stroompijl tegen">${komma(-stroomKn, 1)} kn ${tt('tegen')}</span>` : '0 kn';
   u.innerHTML = `<div class="uitkomst">
-      <div><span>${esc(laatste && !S.schuif ? tt('laatsteVertrek') : tt('vertrek'))}</span><b>${dk(h.vertrek)}</b>${hwHvH(h.vertrek) ? `<span>${esc(hwHvH(h.vertrek))}</span>` : ''}</div>
+      <div><span>${esc(laatste && !S.schuif ? tt('laatsteVertrek') : tt('vertrek'))}</span><b>${dk(h.vertrek)}</b>${hwHvH(h.vertrek) ? `<span>${esc(hwHvH(h.vertrek, !S.schuif && (S.gekozen?.venster != null || !!laatste)))}</span>` : ''}</div>
       <div><span>${esc(tt('aankomst'))}</span><b>${dk(h.aankomst)}</b>${laatste ? `<span>${tt('uiterlijk')} ${dk(laatste.uiterlijk)}</span>` : ''}</div>
       <div><span>${esc(tt('reistijd'))}</span><b>${duurTekst(h.reistijd)}</b>${h.wacht > 0 ? `<span>${TAAL === 'nl' ? 'waarvan wachten' : 'incl. waiting'} ${duurTekst(h.wacht)}</span>` : ''}</div>
       <div><span>${esc(tt('afstand'))}</span><b>${komma(h.afstand / 1000, 1)} km</b><span>${komma(h.afstand / 1852, 1)} NM</span></div>
@@ -246,14 +248,14 @@ function deelReisLink() {
   const p = { van: r.vanId, naar: r.naarId, modus: r.modus };
   if (r.modus === 'aankomst') p.t = naarInvoer(r.t); else p.dag = $('dag').value;
   if (S.route && r.modus !== 'aankomst') p.vertrek = naarInvoer(S.route.vertrek);
-  if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwTekst(hw.delta).replace('HW HvH', '').trim() || '0:00'; }   // ter informatie
+  if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwKort(hw.delta); }   // ter informatie
   u.hash = new URLSearchParams(p).toString();
   return u.toString();
 }
 // tekst bij een gedeelde reis: vertrek (met HW Hoek van Holland), aankomst, route
 function reisTekst() {
   const h = S.route; if (!h) return '';
-  const hw = hwHvH(h.vertrek);
+  const hw = hwHvH(h.vertrek, !S.schuif && (S.gekozen?.venster != null || !!S.gekozen?.laatste));
   return `${plaatsBijId($('van').value)?.naam || ''} → ${plaatsBijId($('naar').value)?.naam || ''}: ${tt('vertrek').toLowerCase()} ${dk(h.vertrek)}${hw ? `, ${hw}` : ''}, ${tt('aankomst').toLowerCase()} ${dk(h.aankomst)}, ${duurTekst(h.reistijd)}, ${tt('via').toLowerCase()} ${h.via.join(' → ')}`;
 }
 async function deel(url, titel, tekst = '') {

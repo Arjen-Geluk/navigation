@@ -30,6 +30,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed 
     uitkomst: "HW HvH −1:05 (HW 13:45 astronomisch; RWS-verwachting 13:32)". Ook in de gedeelde reis (tekst + `hw=` in de
     link) en in de agenda (.ics). Het HW is het dichtstbijzijnde astronomische HW; de RWS-verwachting van hetzelfde HW staat
     erbij als die er is (tot ~4 dagen vooruit).
+  - Tekst aangepast (verzoek Arjen 07-12-2026): bij een vertrekvenster, in de uitkomst en in de gedeelde reis staat nu
+    "advies vertrek = 1:05 uur voor HW HvH (HW op 13:45; RWS-verwachting 13:32)"; bij een verschoven of zelf gekozen vertrek
+    zonder "advies vertrek =". In de link `hw=-1:05` (`hwKort`). Engels: "advised departure = 1:05 h before HW Hook of Holland".
   - Tests `tests/atlas.test.mjs` (9): weging, interpolatie, dichtstbijzijnde HW, afkappen, correctie, buiten het gebied,
     HW uit een reeks, HW HvH-tekst, route na de verwachting. Alle 28 tests slagen.
 - 06-12-2026: **versie 1.1 gepubliceerd** via een pull request naar `main` (samengevoegd na 19/19 tests en `npm run controle`); live op https://arjen-geluk.github.io/navigation/rijnmond/. Vooraf is de branch herschreven (besluit Arjen): de eerste versie had in `rijnmond/CLAUDE.md` de namen en maten van de eigen schepen en in een test hun lengtes; die staan niet in de geschiedenis van `main`.
