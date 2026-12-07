@@ -20,6 +20,9 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: geen vertrekvensters meer met een begin vóór nu (verzoek Arjen): de vensters worden gekozen uit de
+  vertrektijden vanaf nu; een lijst die eerder is gerekend, verbergt inmiddels begonnen vensters (behalve het gekozen venster).
+  Een dag in het verleden geeft de melding "Deze dag is voorbij". De grafiek toont het hele tijdvak.
 - 07-12-2026: vinkje *Rekenen met gestreken mast* ook op het tabblad Reis, alleen zichtbaar bij een schip met een opgegeven
   gestreken hoogte; gekoppeld aan het vinkje op het tabblad Schip; aan- of uitzetten rekent de reis opnieuw.
 - 07-12-2026: vak *Vertrek eerder of later* (Reisplan) met vaste velden: vertrek, aankomst, reistijd, stroom gemiddeld (km/h mee/

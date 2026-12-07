@@ -2235,7 +2235,8 @@ async function rekenVensters(r) {
     reeks.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van + i * VENSTER));
     if (i % 6 === 5) { vg.firstChild.style.width = (90 * i / n) + '%'; await pauze(); }
   }
-  const vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks);
+  // alleen vensters die nog moeten beginnen (verzoek Arjen 07-12-2026): gekozen uit de vertrektijden vanaf nu
+  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu)).filter(v => v.van >= nu);
   for (const v of vensters) v.relevant = relevanteGebeurtenissen(NET, S.omg, schip, v.route, tv);
   const snelst = Math.min(...reeks.filter(x => x.reistijd).map(x => x.reistijd));
   for (const x of reeks) if (x.band === 'groen' && x.reistijd > snelst * 1.15) x.band = 'oranje';
@@ -2277,17 +2278,18 @@ function toonVensters() {
   $('tijdvakUitleg').textContent = (TAAL === 'nl' ? 'Tijdvak' : 'Period') + `: ${dk(tv.van)} – ${dk(tv.tot)} (${TAAL === 'nl' ? 'gekozen dag ± 1 dag' : 'chosen day ± 1 day'}).`;
   if (!R.vensters.length) {
     const fout = R.reeks.find(x => x.fout)?.fout;
-    el.innerHTML = `<div class="melding fout"><b>${esc(TAAL === 'nl' ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period')}</b>${fout ? ': ' + esc(fout) : ''}</div>`;
+    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (TAAL === 'nl' ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (TAAL === 'nl' ? 'Geen haalbaar vertrek meer in dit tijdvak' : 'No feasible departure left in this period'))}</b>${fout ? ': ' + esc(fout) : ''}</div>`;
     return;
   }
   // verschil t.o.v. het gekozen venster (zonder keuze: t.o.v. het snelste)
   const ref = (S.gekozen?.venster != null ? R.vensters[S.gekozen.venster] : null) || R.vensters.find(v => v.beste);
   const kaart = (v, i) => {
+    if (v.van < Date.now() && S.gekozen?.venster !== i) return '';   // inmiddels begonnen (lijst van eerder gerekend)
     const gekozen = S.gekozen?.venster === i, rel = v.relevant;
     const kw = rel.tonen;
     const verschil = gekozen ? `<span class="verschil">${TAAL === 'nl' ? 'gekozen' : 'chosen'}</span>` : verschilHtml(v.reistijd - ref.reistijd);
     const andereRoute = !gekozen && v.via.join('|') !== ref.via.join('|');
-    const voorbij = v.tot < Date.now();
+    const voorbij = v.van < Date.now();
     return `<button type="button" class="venster ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-pressed="${gekozen}">
       <span class="tijd">${dk(v.van)}–${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
       ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van, true, false))}</span>` : ''}
@@ -2297,7 +2299,8 @@ function toonVensters() {
       ${kw.length ? `<span class="sub">${kw.map(g => `<span class="st ${kaartStatus(g)[0]}"></span>${esc(g.naam)}: ${esc(regelTekst(g))}`).join('<br>')}</span>` : ''}
     </button>`;
   };
-  el.innerHTML = `<h3>${R.vensters.length} ${TAAL === 'nl' ? 'gunstige vertrekvensters (30 min)' : 'favourable departure windows (30 min)'}</h3>
+  const aantal = R.vensters.filter((v, i) => v.van >= Date.now() || S.gekozen?.venster === i).length;
+  el.innerHTML = `<h3>${aantal} ${TAAL === 'nl' ? 'gunstige vertrekvensters (30 min)' : 'favourable departure windows (30 min)'}</h3>
     <div class="vensterlijst">${R.vensters.map(kaart).join('')}</div>
     <p class="sub">${TAAL === 'nl' ? 'Per getij het vertrek met de kortste reistijd; vensters die meer dan 1,5 × zo lang duren als het snelste zijn weggelaten. Sneller of langzamer is t.o.v. het gekozen venster. Tik op een venster: het reisplan opent met de route van dat venster.' : 'Per tide the departure with the shortest passage time; faster or slower is relative to the chosen window. Tap a window to open its passage plan.'}</p>`;
   el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { kiesVenster(+b.dataset.v); toonTab('plan'); scrollTo(0, 0); });
