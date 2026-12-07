@@ -2,7 +2,7 @@
 
 ## Stand
 07-12-2026: **versie 1.2**: open stroomatlas na de RWS-verwachting en vertrek t.o.v. HW Hoek van Holland (zie *Gedaan*);
-28 tests slagen, `npm run controle` slaagt.
+28 tests slagen, `npm run controle` slaagt. Gepubliceerd: zie *Gedaan*.
 
 06-12-2026: **versie 1.1 af** (branch `rijnmond-1.1`): vertrekvensters op dag ± 1 dag, schuif per 15 min, brugregel,
 lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, aanwijzen op de kaart. 19 tests slagen
@@ -13,9 +13,14 @@ lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, a
 `RAPPORT.md` is geschreven. Branch `rijnmond` is na Arjens akkoord ("akkoord", 05-12-2026) naar GitHub gepusht.
 
 ## Volgende stap
-Arjens oordeel over 1.1 (zie `RAPPORT.md` §7). Lijn 2 (fase 4, eigen open stroomatlas) loopt in een aparte sessie/worktree (`navigation-atlas`, branch `rijnmond-atlas`).
+Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH). Atlas periodiek opnieuw maken met meer
+runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: **versie 1.2 gepubliceerd** via pull request #11 naar `main` (samengevoegd na 28/28 tests en `npm run controle`);
+  live op https://arjen-geluk.github.io/navigation/rijnmond/ na de volgende Pages-run. Lokale controle tegen de officiële
+  stroomatlas (alleen lokaal): rivieren voldoen (mediaan 0,21 kn, kentering mediaan +2 min). `npm run atlas:verzamel`
+  getest: Matroos gaf de lijst met analysetijden niet, de terugval (elke 6 uur) haalde de run van 07-12 00:00 UTC op.
 - 07-12-2026: **versie 1.2** (branch `rijnmond-atlas`, sessie lijn 2; details in `atlas/VOORTGANG_ATLAS.md`):
   - **Stroomatlas** na de RWS-verwachting: `bron/kern/45_atlas.js` + `gegevens/atlas.json`; volgorde in `stroomOp`:
     RWS-verwachting → privé-laag (als geladen) → stroomatlas (alleen atlasgebied) → 0 met de bestaande melding. Bij Nieuwe
