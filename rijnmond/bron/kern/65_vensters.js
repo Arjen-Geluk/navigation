@@ -45,7 +45,7 @@ function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UU
   return vensters.filter(v => v.reistijd <= snelst * factor).sort((a, b) => a.vertrek - b.vertrek).map(v => ({
     van: v.vertrek, tot: v.vertrek + VENSTER, vertrek: v.vertrek, aankomst: v.aankomst, reistijd: v.reistijd, route: v.route,
     band: v.reistijd > snelst * 1.15 && v.band === 'groen' ? 'oranje' : v.band, beste: v.reistijd === snelst,
-    via: v.route.trajecten.filter(t => t.afst > 1500).map(t => t.naam), donker: v.route.trajecten.some(t => t.donker)
+    via: viaNamen(v.route.trajecten), donker: v.route.trajecten.some(t => t.donker)
   }));
 }
 // alles in één keer (tests en Node)

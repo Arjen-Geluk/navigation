@@ -75,6 +75,13 @@ for (const v of vakken) {
   }
 }
 for (const [a, b] of verbindingen) stukken.push({ vak: null, s0: 0, s1: afst(a, b), lijn: [a, b] });
+// Oversteken over open water die in VIN ontbreken (besluit Arjen 08-12-2026). Uit de Leuvehaven loopt het enige VIN-vak
+// onder het vaste noordelijke deel van de Erasmusbrug door (12,5 m); de rivier tussen Erasmusbrug en Willemsbrug is open
+// water, dus een schip met staande mast steekt over naar de Koningshaven en gaat door de beweegbare Erasmusbrug Zuid.
+const OVERSTEKEN = [
+  { naam: 'Nieuwe Maas', van: [4.48616, 51.910335], naar: [4.492705, 51.909863] }   // monding Leuvehaven → monding Koningshaven
+];
+for (const o of OVERSTEKEN) { const a = xy(o.van), b = xy(o.naar); stukken.push({ vak: null, naam: o.naam, s0: 0, s1: afst(a, b), lijn: [a, b] }); }
 
 // knopen: eindpunten binnen 30 m samenvoegen (raster van 30 m)
 const knopen = [], raster = new Map();
@@ -259,7 +266,7 @@ const uit = {
     osm: osm.length ? { opgehaald: (() => { try { return JSON.parse(readFileSync(new URL('../data/ruw/osm_havens.json', import.meta.url), 'utf8')).opgehaald; } catch { return null; } })(), metLengte: osm.length } : null,
     rmm: { run: rmm.run, opgehaald: rmm.opgehaald, aantal: rmm.aantal } },
   knopen: knopen.map(k => ll(k.p)),
-  takken: takken.map(t => ({ a: t.a, b: t.b, L: Math.round(t.L), vak: t.vak, naam: vakVan.get(t.vak)?.naam || 'verbinding',
+  takken: takken.map(t => ({ a: t.a, b: t.b, L: Math.round(t.L), vak: t.vak, naam: t.naam || vakVan.get(t.vak)?.naam || 'verbinding',
     lijn: vereenvoudig(t.lijn).map(ll), stroom: t.stroom, ...(t.bodem != null ? { bodem: t.bodem } : {}), ...(t.vts != null ? { vts: t.vts } : {}), ...(t.rmmH != null ? { rmmH: t.rmmH } : {}) })),
   kunstwerken, bedientijden,
   rmm: RP.map(p => ({ id: p.id, naam: p.naam, ll: [p.lon, p.lat] })), rmmWater,

@@ -23,6 +23,12 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **staande mast uit de Leuvehaven** (verzoek Arjen): in VIN liep het enige vak uit de Leuvehaven onder de
+  vaste Erasmusbrug Noord (12,5 m) door. `beheer/maak_netwerk.mjs` kent nu `OVERSTEKEN` over open water; de eerste:
+  monding Leuvehaven → monding Koningshaven (453 m, Nieuwe Maas), zodat een schip met staande mast door de Nieuwe
+  Leuvebrug (op verzoek, 30 min voormelding) en de Erasmusbrug Zuid of De Hef kan. Netwerk opnieuw gemaakt uit dezelfde
+  ruwe VIN-gegevens: alleen deze tak erbij. Test 28 (`tests/staandemast.test.mjs`). "via" toont bij een korte tocht
+  zonder stuk van meer dan 1,5 km de langste vaarweg (was leeg).
 - 08-12-2026: tabblad Reis: de regels boven "Wanneer weg?" over weggelaten havens en ligplaatsen en over het tijdvak
   zijn weg (verzoek Arjen).
 - 08-12-2026: **vensterlijst zonder lege dagdelen** (verzoek Arjen): alleen dagdelen met een venster; de regels
