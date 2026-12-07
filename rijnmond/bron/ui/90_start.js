@@ -42,6 +42,7 @@ function koppel() {
   $('atlasMin').onclick = () => atlasStap(-1);
   $('atlasPlus').onclick = () => atlasStap(1);
   $('atlasNu').onclick = () => { atlasNu(); tekenAtlas(); };
+  $('atlasVertrek').onclick = atlasVertrek;
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;

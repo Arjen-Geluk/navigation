@@ -20,6 +20,11 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: tabblad **Stroomatlas** (verzoek Arjen; eerst als opzet, daarna bijgesteld): pijlen langs de vaarweg uit de
+  open stroomatlas (met de correctie per groep), schuif HW−6…HW+6 met de tijd van HW HvH; −1/+1 u lopen door naar het
+  vorige of volgende HW; Nu; kaart begrensd tot het atlasgebied; pijlen uitgedund naar zoom, getallen bij inzoomen;
+  gestippeld = grote foutmarge. Met een geplande reis: de route, knop Vertrek en een bootje met de stroom ter plekke (uit
+  de reisberekening); eigen positie als stip. Geen spring/doodtij-knoppen: altijd het getij van het gekozen tijdstip.
 - 08-12-2026: **uitleg** bijgewerkt (verzoek Arjen): "Zo begin je" en "Goed om te weten" (aanvragen, op afroep, speling,
   delen, stremmingen, eigen controle aan boord) naast "Hoe er gerekend wordt"; verouderde vermelding van eigen
   stroomgegevens weg; routekeuze bij gelijkwaardige routes erbij. Engelse uitleg mee bijgewerkt.
