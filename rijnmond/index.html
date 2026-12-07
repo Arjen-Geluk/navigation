@@ -1245,8 +1245,10 @@ function _termijn(getal, eenheid) {
 }
 function voormelding(net, btId, t) {
   const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return { min: 0, tekst: '' };
-  const per = t != null ? regelsOp(bt, t)?.periode : null;
-  const zinnen = [bt.note, per?.note].filter(Boolean).join('\n').split(/(?<=[.!?])\s+|\n/)
+  const op = t != null ? regelsOp(bt, t) : null, per = op?.periode;
+  // ook de toelichting bij de bedienregel die op tijdstip t geldt (bv. "Alleen op afroep, 24-uur tevoren aanvragen")
+  const regelNoten = (op?.regels || []).filter(r => r.note && op.minDag >= r.van && op.minDag < (r.tot >= 1439 ? 1440 : r.tot)).map(r => r.note);
+  const zinnen = [...new Set([bt.note, per?.note, ...regelNoten].filter(Boolean))].join('\n').split(/(?<=(?<!\b(?:tel|nr|bgg|ca|o\.a|m\.u\.v))[.!?])\s+|\n/i)   // niet knippen na "tel." en dergelijke
     .map(z => z.trim()).filter(z => z && !/bijzondere\s+transport/i.test(z));
   // tekst: de hele zin uit de toelichting, zodat de schipper ziet hoe en waar aanvragen
   let best = { min: 0, tekst: '' };
@@ -1260,6 +1262,8 @@ function voormelding(net, btId, t) {
     for (const m of z.matchAll(_RE_VOORMELDING)) neem(_termijn(m[1], m[2]), z);
     for (const m of z.matchAll(_RE_WERKDAG)) neem({ min: 1440, dagen: 1, werkdag: true, ...(m[1] != null ? { voor: +m[1] * 60 + +m[2] } : {}) }, z);
   }
+  // op afroep zonder termijn (verzoek Arjen 08-12-2026): geen aanvraagmoment, wel een melding
+  if (!best.min) { const z = zinnen.find(z => /afroep/i.test(z)); if (z) best = { min: 0, afroep: true, tekst: z.length > 160 ? z.slice(0, 157) + '…' : z }; }
   return best;
 }
 // Uiterste moment om een opening op tijdstip tOpen aan te vragen. Bij een termijn in dagen: zoveel (werk)dagen eerder,
@@ -1572,11 +1576,11 @@ function passeerBrug(net, omg, k, t, ctx) {
   let tOpen = null, vm = null, btOnbekend = false;
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
-    vm = voormelding(net, k.bt, t);
     const vroegst = t;
     const b = volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
     if (b === null && bediend(net, k.bt, vroegst) === null) { btOnbekend = true; tOpen = vroegst; }
     else if (b !== null) tOpen = b;
+    vm = voormelding(net, k.bt, tOpen ?? t);   // toelichting van de bedienregel die bij de opening geldt
   }
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
@@ -2348,10 +2352,14 @@ function toonUitkomst(h, laatste) {
 const aanvraagKlok = g => middernacht(g.aanvragen) === middernacht(g.tOpen) ? klok(g.aanvragen) : dk(g.aanvragen);
 // melding bij een aanvraagtermijn van een dag of meer (of als het aanvraagmoment al voorbij is)
 function aanvraagMeldingen(h) {
-  return h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.min && (g.voormelding.min >= 1440 || g.aanvragen < Date.now()))
+  const afroep = h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.afroep)
+    .map(g => TAAL === 'nl'
+      ? `${g.naam}: alleen op afroep (opening om ${dk(g.tOpen)}); vraag de opening op tijd aan, er staat geen termijn bij. Toelichting: ${g.voormelding.tekst}`
+      : `${g.naam}: on request only (opening at ${dk(g.tOpen)}); request it in good time, no term is given. Note: ${g.voormelding.tekst}`);
+  return afroep.concat(h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.min && (g.voormelding.min >= 1440 || g.aanvragen < Date.now()))
     .map(g => TAAL === 'nl'
       ? `${g.naam}: opening om ${dk(g.tOpen)} uiterlijk ${dk(g.aanvragen)} aanvragen${g.aanvragen < Date.now() ? ' (dat moment is al voorbij)' : ''}. Toelichting: ${g.voormelding.tekst}`
-      : `${g.naam}: request the opening at ${dk(g.tOpen)} by ${dk(g.aanvragen)}${g.aanvragen < Date.now() ? ' (already passed)' : ''}. Note: ${g.voormelding.tekst}`);
+      : `${g.naam}: request the opening at ${dk(g.tOpen)} by ${dk(g.aanvragen)}${g.aanvragen < Date.now() ? ' (already passed)' : ''}. Note: ${g.voormelding.tekst}`));
 }
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...aanvraagMeldingen(h), ...extra];
@@ -2487,7 +2495,7 @@ function brugkaart(g) {
   if (g.soort === 'brug') {
     if (g.status === 'past') r.push(`<div>${tt('ruimte')} <b>${cm(g.ruimte)} cm</b> (${tt('vrijeHoogte')} ${komma(g.vrij, 2)} m)</div>`);
     if (g.status === 'getij') r.push(`<div>${TAAL === 'nl' ? 'nu' : 'now'} ${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m; ${TAAL === 'nl' ? 'vanaf' : 'from'} <b>${klok(g.tAf)}</b> ${tt('ruimte')} <b>${cm(g.ruimte)} cm</b></div>`);
-    if (g.status === 'opening') r.push(`<div>${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m (${TAAL === 'nl' ? 'te laag' : 'too low'}); ${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
+    if (g.status === 'opening') r.push(`<div>${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m (${TAAL === 'nl' ? 'te laag' : 'too low'}); ${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b> (${esc(g.voormelding.tekst)})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
     if (g.status === 'onbekend') r.push(`<div>${esc(g.reden || '')}${g.hRef != null ? ` · ${TAAL === 'nl' ? 'onderkant' : 'underside'} ${komma(g.hRef, 2)} m ${esc(g.ref || '')}` : ''}</div>`);
     if (g.status === 'sluis') r.push(`<div>${TAAL === 'nl' ? 'brug over het sluishoofd' : 'bridge over the lock head'}</div>`);
     if (g.regel?.venster) r.push(`<div class="melding let"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>`);
@@ -2520,7 +2528,7 @@ function toonReisplan() {
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });
   }
   for (const g of rel.tonen) { const [kl, woord] = kaartStatus(g); regels.push({ t: g.tAan, kw: true, html: `<span class="st ${kl}"></span><b>${esc(g.naam)}</b>: ${esc(woord)}${g.ruimte != null ? `, ${tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.wacht > 0 ? `, ${TAAL === 'nl' ? 'verder om' : 'continue at'} ${klok(g.tAf)}` : ''}` +
-    `${g.status === 'opening' && g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b>` : ''}${g.regel?.venster ? `<div class="sub"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>` : ''}` }); }
+    `${g.status === 'opening' && g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b>` : ''}${g.status === 'opening' && g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b>` : ''}${g.regel?.venster ? `<div class="sub"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>` : ''}` }); }
   regels.sort((a, b) => a.t - b.t || (a.kw ? 1 : -1));
   regels.push({ t: h.aankomst, html: `<b>${tt('aankomst')}</b> ${esc(plaatsBijId($('naar').value)?.naam || '')}` });
   $('tijdlijn').innerHTML = regels.map(r => `<li class="${r.kw ? 'kw' : ''}"><span class="tijd">${klok(r.t)}</span><span class="wat">${r.html}</span></li>`).join('');

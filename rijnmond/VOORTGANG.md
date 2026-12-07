@@ -20,6 +20,10 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **op afroep zonder termijn** geeft een melding (verzoek Arjen) en "alleen op afroep" in het reisplan. De
+  toelichting bij de bedienregel die bij de opening geldt telt nu ook mee (de termijn wordt op het openingsmoment gelezen);
+  zinnen worden niet meer geknipt na "tel.", zodat het telefoonnummer erbij staat. 12 beweegbare bruggen zijn op enig moment
+  alleen op afroep (o.a. Guldenbrug Gouda, Kadebrug Brielle, bruggen in Harmelen). Test 23.
 - 08-12-2026: **aanvraagtermijnen** beter herkend uit de toelichting bij de bedientijden (verzoek Arjen): getallen in woorden
   ("drie uur", "een half uur"), "2-uur tevoren", "vóór de verwachte passagetijd", dagen, weken, maanden, "uiterlijk 1 dag
   vooraf, voor 16:00", "voorafgaande werkdag tussen 09:00-16:00"; zinnen over bijzondere transporten tellen niet. 135 van de
