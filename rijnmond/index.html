@@ -743,7 +743,7 @@ section.tab[hidden]{display:none}
 .melding.let{background:var(--warn-bg);color:var(--warn)}
 .velden{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
 .velden label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
-label.vink{display:flex;align-items:center;gap:6px;font-size:14px;margin:3px 0;color:var(--ink)}
+label.vink,.velden label.vink{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;margin:3px 0;color:var(--ink)}
 select,input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=text]{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
 select.breed{width:min(100%,420px);min-width:0}
 .velden label:has(select.breed){flex:1 1 280px;max-width:100%}
@@ -886,6 +886,7 @@ footer{padding-bottom:24px}
           <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
         <button type="button" class="knop stil klein" id="omdraaien" data-t="omdraaien">⇄ Omdraaien</button>
         <label><span data-t="spelingVeld">Speling bruggen (cm)</span> <input type="number" id="speling" min="0" max="200" step="5" value="0" class="kort" inputmode="numeric"></label>
+        <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
       </div>
       <div class="velden" style="margin-top:10px">
         <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
@@ -2142,6 +2143,8 @@ const pauze = () => new Promise(r => setTimeout(r, 0));
 // ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
 function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
+  // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
+  $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
   else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
   const k = $('kopData');
@@ -2898,6 +2901,11 @@ function koppel() {
   };
   $('schipBewaar').onclick = bewaarSchip;
   $('sMetGestreken').onchange = bewaarSchip;
+  $('reisGestreken').onchange = () => {
+    const opnieuw = !!(S.vensters || S.gekozen);
+    actiefSchip().metGestreken = $('reisGestreken').checked; bewaarSchepen(); S.vensters = null; toonSchip();
+    if (opnieuw) bereken();
+  };
   $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;

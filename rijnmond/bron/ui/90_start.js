@@ -68,6 +68,11 @@ function koppel() {
   };
   $('schipBewaar').onclick = bewaarSchip;
   $('sMetGestreken').onchange = bewaarSchip;
+  $('reisGestreken').onchange = () => {
+    const opnieuw = !!(S.vensters || S.gekozen);
+    actiefSchip().metGestreken = $('reisGestreken').checked; bewaarSchepen(); S.vensters = null; toonSchip();
+    if (opnieuw) bereken();
+  };
   $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;

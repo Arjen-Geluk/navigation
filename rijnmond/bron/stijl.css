@@ -64,7 +64,7 @@ section.tab[hidden]{display:none}
 .melding.let{background:var(--warn-bg);color:var(--warn)}
 .velden{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
 .velden label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
-label.vink{display:flex;align-items:center;gap:6px;font-size:14px;margin:3px 0;color:var(--ink)}
+label.vink,.velden label.vink{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;margin:3px 0;color:var(--ink)}
 select,input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=text]{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
 select.breed{width:min(100%,420px);min-width:0}
 .velden label:has(select.breed){flex:1 1 280px;max-width:100%}
