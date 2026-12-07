@@ -20,7 +20,7 @@ test('16. Voormelding telt niet mee in de reistijd; het aanvraagmoment staat erb
     for (const g of r.gebeurtenissen.filter(g => g.status === 'opening' && !g.btOnbekend)) {
       const k = net.kunstwerken.find(x => x.id === g.id);
       assert.equal(g.tOpen, K.volgendeBediening(net, k.bt, g.tAan, 18 * UUR), `${g.naam}: opening zonder voormeldingswachttijd`);
-      assert.equal(g.aanvragen, g.tOpen - (g.voormelding?.min || 0) * MIN);
+      assert.equal(g.aanvragen, K.aanvraagMoment(g.voormelding, g.tOpen));
       if (g.voormelding?.min) gezien++;
     }
   }
@@ -83,4 +83,37 @@ test('21. Gelijkwaardige routes: de route met de minste vaarwegen (geen zijtak R
     const sh = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek('schoonhoven'), t);
     assert.ok(!sh.trajecten.some(x => /Bakkerskil/.test(x.naam)), `${u}:00 naar Schoonhoven: ${sh.trajecten.map(x => x.naam).join(' → ')}`);
   }
+});
+
+test('22. Aanvraagtermijnen uit de toelichting: woorden, streepjes, dagen, werkdagen en bijzondere transporten', () => {
+  const vm = note => K.voormelding({ bedientijden: [{ note, perioden: [] }] }, 0, null);
+  const gevallen = [
+    ['Verzoeken voor openingen dienen drie uur van tevoren gericht te worden aan de Verkeerspost.', 180],
+    ['Alleen op afroep, 2-uur tevoren aanvragen via de VMC.', 120],
+    ['Alleen op afroep, 24-uur tevoren aanvragen op tel.', 1440],
+    ['Openingen dienen minimaal een half uur van tevoren aangevraagd te worden.', 30],
+    ['Bediening dient één uur van tevoren aangevraagd te worden.', 60],
+    ['20 minuten vóór de verwachte passagetijd een verzoek tot opening doorgeven.', 20],
+    ['30 minuten voormelding via marifoon.', 30],
+    ['Minimaal 7 dagen van te voren aanvragen bij de brugbeheerder.', 7 * 1440],
+    ['Bijzondere transporten dienen ten minste 14 DAGEN van tevoren aangevraagd te zijn.', 0],
+    ['Alleen op afroep, aanvragen op tel. 0152-000000.', 0]
+  ];
+  for (const [n, min] of gevallen) assert.equal(vm(n).min, min, n);
+  const dag = vm('Op afroep melden uiterlijk 1 dag vooraf, voor 16:00.');
+  assert.deepEqual([dag.dagen, dag.voor, !!dag.werkdag], [1, 960, false]);
+  const wd = vm('Aanvraag op voorafgaande werkdag tussen 09:00-16:00.');
+  assert.deepEqual([wd.dagen, wd.voor, wd.werkdag], [1, 960, true]);
+  const u24 = vm('Bediening voor beroepsvaart, aanvragen 24 uur van tevoren vóór 16.00u via 14 0348.');
+  assert.deepEqual([u24.dagen, u24.voor], [1, 960]);
+  // opening maandag 14-12 10:00: een dag vooraf vóór 16:00 = zondag 16:00; de voorafgaande werkdag = vrijdag 16:00
+  const t = L(2026, 12, 14, 10);
+  assert.equal(K.aanvraagMoment(dag, t), L(2026, 12, 13, 16));
+  assert.equal(K.aanvraagMoment(wd, t), L(2026, 12, 11, 16));
+  assert.equal(K.aanvraagMoment(vm('drie uur van tevoren'), t), L(2026, 12, 14, 7));
+  // in het netwerk: veel meer objecten met een herkende termijn dan de 94 van eerst
+  const tt = L(2026, 12, 8, 12), bediend = net.kunstwerken.filter(k => k.bt != null && (k.beweegbaar || k.soort === 'sluis'));
+  const n = bediend.filter(k => K.voormelding(net, k.bt, tt).min > 0).length;
+  assert.ok(n >= 130, n + ' objecten met aanvraagtermijn');
+  console.log('    ' + n + ' van ' + bediend.length + ' bediende objecten met een herkende aanvraagtermijn');
 });
