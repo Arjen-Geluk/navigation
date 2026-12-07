@@ -927,6 +927,16 @@ footer{padding-bottom:24px}
       <div class="rij"><h2 data-t="bruggenSluizen">Bruggen en sluizen</h2><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
       <div class="kaartjes" id="brugkaartjes"></div>
     </div>
+    <div class="paneel" id="planSchuifPaneel" hidden>
+      <h3 data-t="eerderLater">Vertrek eerder of later</h3>
+      <div class="schuifknoppen">
+        <button type="button" class="knop stil" data-schuif="-1">−15 min</button>
+        <input type="range" id="planSchuif" min="-12" max="12" step="1" value="0" aria-label="vertrek eerder of later per 15 minuten">
+        <button type="button" class="knop stil" data-schuif="1">+15 min</button>
+      </div>
+      <div class="rij sub"><span id="planSchuifTekst"></span>
+        <button type="button" class="knop stil klein" id="planSchuifTerug" data-t="terugNaarVenster">terug naar het venster</button></div>
+    </div>
     <div class="paneel">
       <h2 data-t="tijdlijn">Reisplan</h2>
       <ol class="tijdlijn" id="tijdlijn"></ol>
@@ -1947,7 +1957,7 @@ const TEKSTEN = {
     rood: 'rood: niet haalbaar', bruggenSluizen: 'Bruggen en sluizen', agenda: 'Herinnering in agenda (.ics)', deelReis: 'Reis delen',
     tijdlijn: 'Reisplan', stroomMee: 'stroom mee', stroomTegen: 'stroom tegen', stroomGeen: 'geen of onbekende stroom', kwGroen: 'brug/sluis: vrij',
     kwOranje: 'opening of wachten', kwRood: 'onbekend of niet te passeren', opKaart: '📍 op de kaart', modusVensters: 'Vertrekvensters op dag', dag: 'Dag', vandaag: 'Vandaag',
-    gekozenVertrek: 'Gekozen vertrek', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
+    gekozenVertrek: 'Gekozen vertrek', eerderLater: 'Vertrek eerder of later', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
     schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Doorvaarthoogte (m)',
     hoogteGestreken: 'Gestreken mast (m, leeg = n.v.t.)', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
@@ -1969,7 +1979,7 @@ const TEKSTEN = {
     rood: 'red: not possible', bruggenSluizen: 'Bridges and locks', agenda: 'Calendar reminder (.ics)', deelReis: 'Share trip',
     tijdlijn: 'Passage plan', stroomMee: 'fair current', stroomTegen: 'foul current', stroomGeen: 'no or unknown current', kwGroen: 'bridge/lock: clear',
     kwOranje: 'opening or waiting', kwRood: 'unknown or impassable', opKaart: '📍 on the map', modusVensters: 'Departure windows on day', dag: 'Day', vandaag: 'Today',
-    gekozenVertrek: 'Chosen departure', terugNaarVenster: 'back to the window', watAls: 'What if, speed:', lengte: 'Length (m)', breedte: 'Beam (m)',
+    gekozenVertrek: 'Chosen departure', eerderLater: 'Depart earlier or later', terugNaarVenster: 'back to the window', watAls: 'What if, speed:', lengte: 'Length (m)', breedte: 'Beam (m)',
     schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft (m)',
     hoogteGestreken: 'Mast lowered (m, empty = n/a)', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
     bewaar: 'Save', rekenGestreken: 'Calculate with mast lowered', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
@@ -2161,7 +2171,7 @@ async function bereken() {
   try { await rekenVensters(r); } finally { S.bezig = false; }
   toonVensters();
   const V = S.vensters.vensters;
-  if (!V.length) { S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = true; toonReisplan(); kaartRoute(); return; }
+  if (!V.length) { S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = true; $('planSchuifPaneel').hidden = true; toonReisplan(); kaartRoute(); return; }
   // standaard: het beste venster op de gekozen dag (vandaag: het beste dat nog niet voorbij is); anders het eerste dat nog komt
   const d0 = S.vensters.tijdvak.dag, op = V.filter(v => v.van >= d0 && v.van < d0 + DAG && v.tot > Date.now());
   const kies = (op.length ? op : V.filter(v => v.tot > Date.now())).sort((a, b) => a.reistijd - b.reistijd)[0] || V[V.length - 1];
@@ -2270,6 +2280,9 @@ function rekenGekozen() {
   const v = G0.venster != null ? S.vensters?.vensters[G0.venster] : null;
   $('schuifTekst').textContent = `${tt('vertrek')} ${dk(t)}` + (S.schuif ? ` (${S.schuif > 0 ? '+' : '−'}${Math.abs(S.schuif) * 15} min ${v ? (TAAL === 'nl' ? 't.o.v. het venster' : 'from the window') : ''})` : v ? ` (${TAAL === 'nl' ? 'venster' : 'window'})` : '') + (hwHvH(t) ? ' · ' + hwHvH(t) : '');
   $('schuifTerug').hidden = !S.schuif;
+  // dezelfde schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
+  $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
+  $('planSchuifTekst').textContent = $('schuifTekst').textContent; $('planSchuifTerug').hidden = !S.schuif;
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
   toonReisplan(); kaartRoute(); tekenGrafiek();
@@ -2286,7 +2299,7 @@ async function berekenAankomst(r) {
   melding($('reisMelding'), '');
   S.vensters = null; $('vensters').innerHTML = ''; $('tijdvakUitleg').textContent = '';
   if (laatste.fout) {
-    S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = false;
+    S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = false; $('planSchuifPaneel').hidden = true;
     toonUitkomst({ fout: laatste.fout, redenen: [] }); toonReisplan(); kaartRoute(); return;
   }
   S.gekozen = { venster: null, basis: laatste.vertrek, tijdvak: tijdvak(laatste.vertrek), van: r.van, naar: r.naar, laatste };
@@ -2771,7 +2784,8 @@ function koppel() {
   document.querySelectorAll('[data-wijs]').forEach(b => b.onclick = () => startWijs(b.dataset.wijs));
   document.querySelectorAll('[data-schuif]').forEach(b => b.onclick = () => schuifVertrek(S.schuif + +b.dataset.schuif));
   $('vertrekSchuif').oninput = () => schuifVertrek(+$('vertrekSchuif').value);
-  $('schuifTerug').onclick = () => schuifVertrek(0);
+  $('schuifTerug').onclick = $('planSchuifTerug').onclick = () => schuifVertrek(0);
+  $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
     S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
     if (actiefSchip().snelheid + S.snelDelta < 1) S.snelDelta = 1 - Math.floor(actiefSchip().snelheid);

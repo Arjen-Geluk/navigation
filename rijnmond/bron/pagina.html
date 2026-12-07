@@ -106,6 +106,16 @@
       <div class="rij"><h2 data-t="bruggenSluizen">Bruggen en sluizen</h2><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
       <div class="kaartjes" id="brugkaartjes"></div>
     </div>
+    <div class="paneel" id="planSchuifPaneel" hidden>
+      <h3 data-t="eerderLater">Vertrek eerder of later</h3>
+      <div class="schuifknoppen">
+        <button type="button" class="knop stil" data-schuif="-1">−15 min</button>
+        <input type="range" id="planSchuif" min="-12" max="12" step="1" value="0" aria-label="vertrek eerder of later per 15 minuten">
+        <button type="button" class="knop stil" data-schuif="1">+15 min</button>
+      </div>
+      <div class="rij sub"><span id="planSchuifTekst"></span>
+        <button type="button" class="knop stil klein" id="planSchuifTerug" data-t="terugNaarVenster">terug naar het venster</button></div>
+    </div>
     <div class="paneel">
       <h2 data-t="tijdlijn">Reisplan</h2>
       <ol class="tijdlijn" id="tijdlijn"></ol>
