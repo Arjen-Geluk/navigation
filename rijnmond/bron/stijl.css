@@ -32,7 +32,10 @@ h1 .anker{display:inline-block;width:10px;height:10px;border:2px solid var(--nav
 .terug:hover{color:var(--navy-ink);border-color:var(--navy-ink)}
 .terug:focus-visible{outline:2px solid var(--navy-ink);outline-offset:2px}
 .toolversie{display:inline-block;margin-left:12px;font-size:12px;color:var(--navy-muted);letter-spacing:.3px}
-.kopknoppen{float:right;display:flex;gap:6px}
+/* terugknop, taal en thema op één rij: scheelt schermhoogte */
+.koprij{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+.koprij .terug{margin:0}
+.kopknoppen{display:flex;gap:6px;margin-left:auto}
 .kopknoppen button{background:none;border:1px solid var(--navy-muted);color:var(--navy-muted);border-radius:999px;font:inherit;font-size:12px;padding:1px 10px;cursor:pointer}
 .kopknoppen button:hover{color:var(--navy-ink);border-color:var(--navy-ink)}
 h2{font-size:17px;margin:0 0 8px;font-weight:650}
@@ -165,6 +168,5 @@ footer{padding-bottom:24px}
   dl.gegevens{grid-template-columns:1fr}
   .vensterlijst{grid-template-columns:1fr}
   .knop.klein{padding:6px 10px}
-  .kopknoppen{float:none;margin-bottom:6px}
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}

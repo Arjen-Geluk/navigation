@@ -20,6 +20,8 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: schepen in de lijst: Poolster en Balu bovenaan, de rest op alfabet (ook als de browser een oudere volgorde
+  bewaarde). Terugknop, NL/EN en Thema op één rij in de kopbalk, ook op de telefoon (scheelt schermhoogte).
 - 08-12-2026: **eigen stroomgegevens laden** vervallen (verzoek Arjen): paneel op Schip, chip in de kopbalk en vermelding bij
   de bronnen weg; oude opslag wordt opgeruimd. `70_prive.js` blijft voor beheer en tests, niet meer in de pagina. Stremmingen
   (invoer, melding en link) blijven zoals ze zijn.
