@@ -20,6 +20,15 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **versie 1.4, vensterlijst per dag en dagdeel** (verzoek Arjen, eerst als schets, daarna akkoord): voor de
+  snelle check "donderdagavond of vrijdagochtend?". Per dag en dagdeel (nacht 00–04 hoort bij de dag ervoor, vroeg,
+  ochtend, middag, avond) één regel per venster: één vertrektijd (± 15 min), aankomst en reisduur, "HW HvH 17h45 (vertrek
+  +2h30)", licht/donker met de burgerlijke schemering ("donker tot 08h05" bij vertrek in het donker, "licht tot 17h10" bij
+  aankomst in het donker; valt de hele tocht in één donker, dan één van de twee), de zwaarste brug of sluis kort, en rechts
+  het verschil met het snelste venster (tekst + balkje). Een dagdeel zonder goed venster staat erbij als het vertrek daar
+  meer dan 15 % langer duurt of niet kan, met wat het op zijn best kost. Tik = kiezen; het gekozen venster klapt open met
+  de route, alle bruggen en sluizen en knoppen naar Reisplan en Kaart (eerder ging tikken direct naar het Reisplan).
+  Uitleg (NL en EN) bijgewerkt; 4 tests in `tests/versie14.test.mjs`.
 - 08-12-2026: tabblad **Stroomatlas** (verzoek Arjen; eerst als opzet, daarna bijgesteld): pijlen langs de vaarweg uit de
   open stroomatlas (met de correctie per groep), schuif HW−6…HW+6 met de tijd van HW HvH; −1/+1 u lopen door naar het
   vorige of volgende HW; Nu; kaart begrensd tot het atlasgebied; pijlen uitgedund naar zoom, getallen bij inzoomen;

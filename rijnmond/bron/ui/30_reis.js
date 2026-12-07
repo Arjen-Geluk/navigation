@@ -112,39 +112,95 @@ function verborgenTekst(n) {
   return n ? (TAAL === 'nl' ? `${n} ${n === 1 ? 'brug' : 'bruggen'} met 50 cm of meer speling bij hoogwater niet vermeld.` : `${n} bridge(s) with 50 cm or more clearance at high water not listed.`) : '';
 }
 
+// Vensterlijst per dag en dagdeel (schets akkoord 08-12-2026): per venster één vertrektijd (± 15 min), aankomst en reisduur,
+// HW HvH met het vertrek t.o.v. dat HW, licht/donker (burgerlijke schemering), de brug of sluis die ertoe doet, en rechts het
+// verschil met het snelste venster (tekst + balkje). Het gekozen venster klapt open met de route en alle bruggen en sluizen.
+const klokH = t => klok(t).replace(':', 'h');
+const duurKort = ms => { const m = Math.round(ms / MIN); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}u${String(m % 60).padStart(2, '0')}`; };
+const deltaH = ms => { const m = Math.round(ms / MIN), a = Math.abs(m); return `${m < 0 ? '−' : '+'}${Math.floor(a / 60)}h${String(a % 60).padStart(2, '0')}`; };
+const DAGDEELWOORD = { nl: { nacht: 'nacht', vroeg: 'vroeg', ochtend: 'ochtend', middag: 'middag', avond: 'avond' }, en: { nacht: 'night', vroeg: 'early', ochtend: 'morning', middag: 'afternoon', avond: 'evening' } };
+const dagDatum = t => { const l = lokaal(t); return `${DAGEN[TAAL][l.wd]} ${l.d}-${l.m}`; };
+// "HW HvH 17h45 (vertrek +2h30)"
+function hwRegel(t) {
+  const r = S.omg ? hwRelatief(S.omg, t) : null; if (!r) return '';
+  return `HW HvH ${klokH(r.hw.t)} (${TAAL === 'nl' ? 'vertrek' : 'departure'} ${deltaH(r.delta)})`;
+}
+// "☾ donker tot 08h05" / "☾ licht tot 17h10"
+function lichtTekst(v) {
+  const nl = TAAL === 'nl', r = lichtRegel(v.vertrek, v.aankomst);
+  return r.length ? '☾ ' + r.map(x => `${x.soort === 'donkerTot' ? (nl ? 'donker tot' : 'dark until') : (nl ? 'licht tot' : 'light until')} ${klokH(x.t)}`).join(' · ') : '';
+}
+// de brug of sluis die ertoe doet, kort: de zwaarste status eerst ("Van Brienenoordbrug: opening 07:40"), met "+2" als er meer zijn
+const STATUSGEWICHT = { rood: 3, oranje: 2, grijs: 1, groen: 0 };
+function kortKunstwerk(g) {
+  const [kl, woord] = kaartStatus(g);
+  const tijd = g.status === 'opening' ? ` ${klok(g.tOpen)}` : g.soort === 'sluis' && g.status === 'wachten' ? ` ${TAAL === 'nl' ? 'tot' : 'until'} ${klok(g.tBediening)}` : '';
+  return `<span class="st ${kl}"></span>${esc(g.naam)}: ${esc(woord)}${tijd}`;
+}
+function kortBrug(kw) {
+  if (!kw.length) return '';
+  const zwaarst = [...kw].sort((a, b) => STATUSGEWICHT[kaartStatus(b)[0]] - STATUSGEWICHT[kaartStatus(a)[0]])[0];
+  return kortKunstwerk(zwaarst) + (kw.length > 1 ? ` <span class="sub">+${kw.length - 1}</span>` : '');
+}
+
 function toonVensters() {
   const R = S.vensters, el = $('vensters');
   if (!R) { el.innerHTML = ''; return; }
-  const tv = R.tijdvak;
-  $('tijdvakUitleg').textContent = (TAAL === 'nl' ? 'Tijdvak' : 'Period') + `: ${dk(tv.van)} – ${dk(tv.tot)} (${TAAL === 'nl' ? 'gekozen dag ± 1 dag' : 'chosen day ± 1 day'}).`;
+  const nl = TAAL === 'nl', tv = R.tijdvak;
+  $('tijdvakUitleg').textContent = (nl ? 'Tijdvak' : 'Period') + `: ${dk(tv.van)} – ${dk(tv.tot)} (${nl ? 'gekozen dag ± 1 dag' : 'chosen day ± 1 day'}).`;
   if (!R.vensters.length) {
     const fout = R.reeks.find(x => x.fout)?.fout;
-    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (TAAL === 'nl' ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (TAAL === 'nl' ? 'Geen haalbaar vertrek meer in dit tijdvak' : 'No feasible departure left in this period'))}</b>${fout ? ': ' + esc(fout) : ''}</div>`;
+    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (nl ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (nl ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period'))}</b>${fout ? '<br>' + esc(fout) : ''}</div>`;
     return;
   }
-  // verschil t.o.v. het gekozen venster (zonder keuze: t.o.v. het snelste)
-  const ref = (S.gekozen?.venster != null ? R.vensters[S.gekozen.venster] : null) || R.vensters.find(v => v.beste);
-  const kaart = (v, i) => {
-    if (v.van < Date.now() && S.gekozen?.venster !== i) return '';   // inmiddels begonnen (lijst van eerder gerekend)
-    const gekozen = S.gekozen?.venster === i, rel = v.relevant;
-    const kw = rel.tonen;
-    const verschil = gekozen ? `<span class="verschil">${TAAL === 'nl' ? 'gekozen' : 'chosen'}</span>` : verschilHtml(v.reistijd - ref.reistijd);
-    const andereRoute = !gekozen && v.via.join('|') !== ref.via.join('|');
-    const voorbij = v.van < Date.now();
-    return `<button type="button" class="venster ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-pressed="${gekozen}">
-      <span class="tijd">${dk(v.van)}⁠–⁠${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
-      ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van, true, false))}</span>` : ''}
-      <span>${esc(tt('aankomst'))} <b>${dk(v.aankomst)}</b> · ${duurTekst(v.reistijd)} · ${verschil}</span>
-      <span><span class="st ${v.band}"></span>${esc(bandWoord(v.band))}${v.beste ? ` · <b>${TAAL === 'nl' ? 'snelst' : 'fastest'}</b>` : ''}${v.donker ? ' · ' + esc(tt('donker')) : ''}${v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${TAAL === 'nl' ? 'wachten' : 'waiting'}` : ''}</span>
-      <span class="sub">${esc(tt('via'))} ${esc(v.via.join(' → '))}${andereRoute ? ` · <b>${TAAL === 'nl' ? 'andere route' : 'other route'}</b>` : ''}</span>
-      ${kw.length ? `<span class="sub">${kw.map(g => `<span class="st ${kaartStatus(g)[0]}"></span>${esc(g.naam)}: ${esc(regelTekst(g))}`).join('<br>')}</span>` : ''}
-    </button>`;
+  const V = R.vensters, snelst = Math.min(...V.map(v => v.reistijd)), langst = Math.max(...V.map(v => v.reistijd));
+  const verschil = v => {
+    const extra = v.reistijd - snelst, m = Math.round(extra / MIN);
+    const tekst = m < 3 ? `<b class="snel">${nl ? 'snelst' : 'fastest'}</b>` : `<b class="${m >= 60 ? 'veel' : 'meer'}">+${duurKort(extra)}</b>`;
+    const balk = `<span class="balk"><i class="basis" style="width:${(100 * snelst / langst).toFixed(1)}%"></i>${m >= 3 ? `<i class="extra" style="width:${(100 * extra / langst).toFixed(1)}%"></i>` : ''}</span>`;
+    return `<span class="verschil">${tekst}${balk}</span>`;
   };
-  const aantal = R.vensters.filter((v, i) => v.van >= Date.now() || S.gekozen?.venster === i).length;
-  el.innerHTML = `<h3>${aantal} ${TAAL === 'nl' ? 'gunstige vertrekvensters (30 min)' : 'favourable departure windows (30 min)'}</h3>
-    <div class="vensterlijst">${R.vensters.map(kaart).join('')}</div>
-    <p class="sub">${TAAL === 'nl' ? 'Per getij het vertrek met de kortste reistijd; vensters die meer dan 1,5 × zo lang duren als het snelste zijn weggelaten. Sneller of langzamer is t.o.v. het gekozen venster. Tik op een venster: het reisplan opent met de route van dat venster.' : 'Per tide the departure with the shortest passage time; faster or slower is relative to the chosen window. Tap a window to open its passage plan.'}</p>`;
-  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { kiesVenster(+b.dataset.v); toonTab('plan'); scrollTo(0, 0); });
+  const regel = i => {
+    const v = V[i], gekozen = S.gekozen?.venster === i, voorbij = v.van < Date.now();
+    if (voorbij && !gekozen) return '';
+    const licht = lichtTekst(v);
+    let html = `<button type="button" class="regel ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-expanded="${gekozen}">
+      <span class="tijd">${klok(v.vertrek)} <small>±15 min</small></span>
+      <span class="aan">${nl ? 'aan' : 'arr.'} ${klok(v.aankomst)} · ${duurKort(v.reistijd)}</span>
+      <span class="hw">${esc(hwRegel(v.vertrek))}</span>
+      ${licht ? `<span class="licht">${esc(licht)}</span>` : ''}
+      <span class="brug">${kortBrug(v.relevant.tonen)}</span>
+      ${verschil(v)}
+    </button>`;
+    if (gekozen) {
+      const wacht = v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${nl ? 'wachten' : 'waiting'}` : '';
+      html += `<div class="details">
+        <p><b>${nl ? 'Gekozen.' : 'Chosen.'}</b> ${esc(tt('via'))} ${esc(v.via.join(' → '))}${wacht}</p>
+        ${v.relevant.tonen.map(g => `<p><span class="st ${kaartStatus(g)[0]}"></span>${esc(g.naam)}: ${esc(regelTekst(g))}</p>`).join('')}
+        ${v.relevant.verborgen.length ? `<p class="sub">${esc(verborgenTekst(v.relevant.verborgen.filter(g => g.soort === 'brug').length))}</p>` : ''}
+        <div class="rij"><button type="button" class="knop klein" data-ga="plan">${nl ? 'Reisplan: eerder, later, langzamer →' : 'Passage plan: earlier, later, slower →'}</button><button type="button" class="knop stil klein" data-ga="kaart">${nl ? 'Op de kaart' : 'On the map'}</button></div>
+      </div>`;
+    }
+    return html;
+  };
+  const leeg = g => {
+    const l = g.leeg;
+    const tekst = l.fout ? (nl ? 'Geen haalbaar vertrek' : 'No feasible departure') + `: ${l.fout}`
+      : nl ? `Geen goed venster: op zijn best ${duurKort(l.reistijd)} (+${duurKort(l.extra)}), vertrek ${klok(l.vertrek)}.`
+        : `No good window: at best ${duurKort(l.reistijd)} (+${duurKort(l.extra)}), departure ${klok(l.vertrek)}.`;
+    return `<div class="leeg">${esc(tekst)}</div>`;
+  };
+  const groepen = vensterGroepen(V, R.reeks, Date.now()).map(g => {
+    const rijen = g.vensters.map(regel).join('');   // leeg als alle vensters van dit dagdeel inmiddels begonnen zijn
+    const inhoud = rijen ? `<div class="regels">${rijen}</div>` : g.leeg ? leeg(g) : '';
+    return inhoud && `<div class="dagdeel"><span class="wanneer">${dagDatum(g.dag)}</span><span class="woord">${DAGDEELWOORD[TAAL][g.deel]}</span></div>${inhoud}`;
+  });
+  const aantal = V.filter((v, i) => v.van >= Date.now() || S.gekozen?.venster === i).length;
+  el.innerHTML = `<h3>${nl ? 'Wanneer weg?' : 'When to leave?'} <span class="sub">${aantal} ${nl ? (aantal === 1 ? 'venster' : 'vensters') : (aantal === 1 ? 'window' : 'windows')}</span></h3>
+    ${groepen.join('')}
+    <p class="sub">${nl ? 'Per getij het vertrek met de kortste reistijd, ± 15 minuten; vensters die meer dan 1,5 × zo lang duren als het snelste zijn weggelaten. Rechts het verschil met het snelste venster. Licht en donker: burgerlijke schemering. Tik op een venster om het te kiezen.' : 'Per tide the departure with the shortest passage time, ± 15 minutes. On the right the difference with the fastest window. Light and dark: civil twilight. Tap a window to choose it.'}</p>`;
+  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => kiesVenster(+b.dataset.v));
+  el.querySelectorAll('[data-ga]').forEach(b => b.onclick = () => { toonTab(b.dataset.ga); scrollTo(0, 0); });
 }
 
 // vertrek t.o.v. het dichtstbijzijnde HW Hoek van Holland, met de tijd van dat HW (astronomisch, en de RWS-verwachting als die er is):
