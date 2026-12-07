@@ -104,3 +104,19 @@ Controleer de pagina ook visueel (bijvoorbeeld met een headless browser en een s
   - de open punten;
   - de uitkomsten van de testreizen;
   - voorstellen voor het ontwerp en de roadmap.
+
+## Lessen (07/08-12-2026)
+- **Ontbrekende gegevens geven schijnvoordeel.** Zijtakken zonder of met zwakke stroomgegevens (Rietbaan naast de Noord,
+  Bakkerskil naast de Nieuwe Maas) wonnen met stroom tegen een paar minuten en gaven zigzagroutes. Opgelost met
+  `WISSEL_STRAF` (2 min per wissel van vaarweg, alleen voor de keuze). Komt er een vaarweg bij zonder stroom, controleer dan
+  of hij niet alleen daardoor wint.
+- **Bedientijden van VIN: de toelichting is vrije tekst op drie niveaus** — bij de bedientijden, bij de periode en bij de
+  bedienregel. Aanvraagtermijnen en "op afroep" staan vaak bij de regel; lees ze op het openingsmoment (`voormelding(net, bt,
+  tOpen)`). Tests 22 en 23 tonen de herkende vormen; een nieuwe schrijfwijze eerst daar toevoegen. Zinnen niet knippen na
+  "tel." (anders valt het telefoonnummer weg). Zinnen over bijzondere transporten tellen niet.
+- **De browser bewaart de scheepslijst** (`opslag 'schepen'`). Wat uit `gegevens/schepen.json` komt (volgorde, aangevulde
+  gegevens) moet bij het tonen opnieuw worden toegepast, anders ziet een bestaande gebruiker de oude stand.
+- **Testen in de preview:** de service worker serveert de vorige `index.html`. Eerst uitschrijven en de caches legen, dan
+  herladen. Een wijziging alleen van de hash herlaadt de pagina niet.
+- **Dag, datum en tijd** (`dagKlok`) met vaste spaties; een venster van–tot met woordverbinders, zodat ze niet over twee
+  regels breken. Knoppen die soms niet nodig zijn (−1 dag) met `visibility`, niet `hidden`, zodat er niets verspringt.
