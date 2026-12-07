@@ -20,6 +20,9 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **uitleg** bijgewerkt (verzoek Arjen): "Zo begin je" en "Goed om te weten" (aanvragen, op afroep, speling,
+  delen, stremmingen, eigen controle aan boord) naast "Hoe er gerekend wordt"; verouderde vermelding van eigen
+  stroomgegevens weg; routekeuze bij gelijkwaardige routes erbij. Engelse uitleg mee bijgewerkt.
 - 08-12-2026: **op afroep zonder termijn** geeft een melding (verzoek Arjen) en "alleen op afroep" in het reisplan. De
   toelichting bij de bedienregel die bij de opening geldt telt nu ook mee (de termijn wordt op het openingsmoment gelezen);
   zinnen worden niet meer geknipt na "tel.", zodat het telefoonnummer erbij staat. 12 beweegbare bruggen zijn op enig moment
