@@ -2,7 +2,9 @@
 // groen / oranje / rood; de gunstige vertrekvensters zijn gemarkeerd. Gebruikt de reeks die het startscherm al heeft gerekend.
 function tekenGrafiek() {
   const R = S.vensters;
-  if (!R) { $('grafiek').innerHTML = `<p class="sub">${TAAL === 'nl' ? 'Kies op het startscherm een dag, van en naar.' : 'Choose a day, from and to on the start screen.'}</p>`; $('grafiekInfo').textContent = ''; return; }
+  // zonder vertrekvensters (vertrek op, aankomen vóór) geen grafiek
+  $('grafiekUitleg').hidden = !R;
+  if (!R) { $('grafiek').innerHTML = ''; $('grafiekInfo').textContent = ''; return; }
   const W = Math.max(320, Math.min(1100, $('grafiek').clientWidth || 900)), H = W < 600 ? 130 : 160, L = 40, B = 34, T = 14, uit = R.reeks, n = uit.length;
   const maxR = Math.max(...uit.filter(x => x.reistijd).map(x => x.reistijd), UUR), schaalUur = Math.ceil(maxR / UUR);
   const bx = (W - L - 8) / n, y = ms => H - B - (ms / (schaalUur * UUR)) * (H - B - T);

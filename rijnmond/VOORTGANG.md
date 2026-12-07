@@ -20,6 +20,9 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: rekenmanier **Vertrek op** (dag en tijd) naast *Vertrekvensters op dag* en *Aankomen vóór*: de route bij dat
+  vertrek; op het Reisplan de schuif met verschillen t.o.v. het gekozen vertrek (ook bij *Aankomen vóór*). Een tijdstip in het
+  verleden geeft een melding. Zonder vensters geen grafiek. Deellink `modus=vertrek&t=…` met het (verschoven) vertrek.
 - 07-12-2026: geen vertrekvensters meer met een begin vóór nu (verzoek Arjen): de vensters worden gekozen uit de
   vertrektijden vanaf nu; een lijst die eerder is gerekend, verbergt inmiddels begonnen vensters (behalve het gekozen venster).
   Een dag in het verleden geeft de melding "Deze dag is voorbij". De grafiek toont het hele tijdvak.

@@ -3,7 +3,7 @@ const TEKSTEN = {
   nl: {
     titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart',
     tabSchip: 'Schip', tabBronnen: 'Bronnen & uitleg', waarheen: 'Waarheen?', naarHuis: 'Naar huis',
-    ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek om',
+    ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek op',
     modusAankomst: 'Aankomen vóór', tijdstip: 'Tijdstip', nu: 'Nu', bereken: 'Bereken', waarschuwingen: 'Waarschuwingen',
     vertrekgrafiek: 'Reistijd en aankomst per vertrektijd', periode: 'Periode', groen: 'groen: goed', oranje: 'oranje: haalbaar met opening/wachten',
     rood: 'rood: niet haalbaar', bruggenSluizen: 'Bruggen en sluizen', agenda: 'Herinnering in agenda (.ics)', deelReis: 'Reis delen',

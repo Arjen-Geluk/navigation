@@ -33,7 +33,7 @@ function reisInvoer() {
 }
 function melding(el, tekst, soort = '') { el.hidden = !tekst; el.className = 'melding ' + soort; el.innerHTML = tekst || ''; }
 function toonModus() {
-  const a = $('modus').value === 'aankomst';
+  const a = $('modus').value !== 'vensters';   // aankomen vóór of vertrek op: dag en tijd
   $('dagVeld').hidden = a; $('tijdVeld').hidden = !a;
 }
 const vensterSleutel = r => [r.vanId, r.naarId, middernacht(r.dag), SCHEPEN.actief, JSON.stringify(rekenSchip()), STREMMINGEN.length, !!S.prive, S.omg?.opgehaald].join('|');
@@ -47,6 +47,7 @@ async function bereken() {
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
   bewaarReis(r); S.snelDelta = 0;
   if (r.modus === 'aankomst') return berekenAankomst(r);
+  if (r.modus === 'vertrek') return berekenVertrek(r);
   S.bezig = true;
   try { await rekenVensters(r); } finally { S.bezig = false; }
   toonVensters();
@@ -180,7 +181,9 @@ function rekenGekozen() {
   // schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
   const min = Math.abs(S.schuif) * VERSCHUIF / MIN, verschuif = min >= 60 ? duurTekst(min * MIN) : `${min} min`;
   $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
-  $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v, verschuif);
+  // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, klik in de grafiek)
+  if (!v && !G0.ref && !S.schuif && !S.snelDelta && S.route) G0.ref = { route: S.route, aankomst: S.route.aankomst, reistijd: S.route.reistijd };
+  $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v || G0.ref, verschuif, !!v);
   $('planSchuifTerug').style.visibility = S.schuif ? 'visible' : 'hidden';   // ruimte blijft, de tekst verspringt niet
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
@@ -191,15 +194,15 @@ function rekenGekozen() {
 const gemStroomKmh = r => r?.afstand ? r.trajecten.reduce((s, x) => s + x.stroomSom, 0) / r.afstand * 3.6 : 0;
 // vak bij de schuif: vaste velden (vertrek, aankomst, reistijd, stroom, HW HvH), elk met een vaste regel eronder,
 // zodat de tekst bij schuiven niet verspringt. Verschillen t.o.v. het gekozen venster. Zonder de RWS-verwachting van het HW.
-function schuifVak(t, r, v, verschuif) {
-  const nl = TAAL === 'nl', leeg = '–';
+function schuifVak(t, r, v, verschuif, isVenster = true) {
+  const nl = TAAL === 'nl', leeg = '–', basis = isVenster ? (nl ? 'venster' : 'window') : (nl ? 'gekozen vertrek' : 'chosen departure');
   const veld = (label, waarde, sub) => `<div><span>${esc(label)}</span><b>${waarde}</b><span class="onder">${sub || '&nbsp;'}</span></div>`;
-  const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? 't.o.v. venster' : 'from window') : ''}` : v ? (nl ? 'venster' : 'window') : '';
+  const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? `t.o.v. ${basis}` : `from ${basis}`) : ''}` : v && isVenster ? basis : '';
   const anders = v && r && (S.schuif || S.snelDelta);
   const stroom = r ? gemStroomKmh(r) : null, stroomV = v ? gemStroomKmh(v.route) : null;
   const stroomTekst = stroom == null ? leeg : Math.abs(stroom) < 0.05 ? '0 km/h' : `${komma(Math.abs(stroom), 1)} km/h ${stroom > 0 ? tt('mee') : tt('tegen')}`;
   let stroomSub = '';
-  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? 'gelijk aan venster' : 'same as window') : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${komma(Math.abs(d), 1)} km/h ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
+  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? `gelijk aan ${basis}` : `same as ${basis}`) : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${komma(Math.abs(d), 1)} km/h ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
   const hw = S.omg ? hwRelatief(S.omg, t) : null;
   return veld(tt('vertrek'), dk(t), esc(vertrekSub)) +
     veld(tt('aankomst'), r ? dk(r.aankomst) : leeg, anders ? verschilHtml(r.aankomst - v.aankomst, nl ? ['eerder', 'later', 'zelfde tijd'] : ['earlier', 'later', 'same time']) : '') +
@@ -212,6 +215,14 @@ function schuifVertrek(n) {
   rekenGekozen();
 }
 
+// Vertrek op een gekozen dag en tijd (07-12-2026): de route bij dat vertrek; de schuif op het Reisplan werkt vanaf dat tijdstip
+function berekenVertrek(r) {
+  S.vensters = null; $('vensters').innerHTML = ''; $('tijdvakUitleg').textContent = '';
+  if (r.t < Date.now() - 5 * MIN) { melding($('reisMelding'), TAAL === 'nl' ? 'Dit vertrektijdstip is voorbij: kies nu of later.' : 'This departure time has passed.', 'let'); return; }
+  melding($('reisMelding'), '');
+  S.gekozen = { venster: null, basis: r.t, tijdvak: tijdvak(r.t), van: r.van, naar: r.naar };
+  S.schuif = 0; rekenGekozen();
+}
 async function berekenAankomst(r) {
   melding($('reisMelding'), tt('rekenen'), ''); await pauze();
   const schip = rekenSchip(), laatste = laatsteVertrek(NET, S.omg, schip, r.van, r.naar, r.t, { vroegst: Date.now() - UUR });
@@ -290,8 +301,8 @@ function bewaarReis(r) { opslag.zet('reis', { van: r.vanId, naar: r.naarId, modu
 function deelReisLink() {
   const r = reisInvoer(), u = new URL(location.href);
   const p = { van: r.vanId, naar: r.naarId, modus: r.modus };
-  if (r.modus === 'aankomst') p.t = naarInvoer(r.t); else p.dag = $('dag').value;
-  if (S.route && r.modus !== 'aankomst') p.vertrek = naarInvoer(S.route.vertrek);
+  if (r.modus !== 'vensters') p.t = naarInvoer(r.modus === 'vertrek' && S.route ? S.route.vertrek : r.t); else p.dag = $('dag').value;
+  if (S.route && r.modus === 'vensters') p.vertrek = naarInvoer(S.route.vertrek);
   if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwKort(hw.delta); }   // ter informatie
   u.hash = new URLSearchParams(p).toString();
   return u.toString();

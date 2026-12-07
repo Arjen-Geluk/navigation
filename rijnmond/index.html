@@ -889,7 +889,7 @@ footer{padding-bottom:24px}
         <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
       </div>
       <div class="velden" style="margin-top:10px">
-        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
+        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
         <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
           <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
@@ -924,7 +924,7 @@ footer{padding-bottom:24px}
     <div class="paneel" id="planSchuifPaneel" hidden>
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
       <div id="grafiek" class="klein"></div>
-      <p class="sub"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
+      <p class="sub" id="grafiekUitleg"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
         <span class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></span></p>
       <div id="grafiekInfo" class="sub"></div>
       <div class="schuifknoppen">
@@ -1973,7 +1973,7 @@ const TEKSTEN = {
   nl: {
     titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart',
     tabSchip: 'Schip', tabBronnen: 'Bronnen & uitleg', waarheen: 'Waarheen?', naarHuis: 'Naar huis',
-    ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek om',
+    ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek op',
     modusAankomst: 'Aankomen vóór', tijdstip: 'Tijdstip', nu: 'Nu', bereken: 'Bereken', waarschuwingen: 'Waarschuwingen',
     vertrekgrafiek: 'Reistijd en aankomst per vertrektijd', periode: 'Periode', groen: 'groen: goed', oranje: 'oranje: haalbaar met opening/wachten',
     rood: 'rood: niet haalbaar', bruggenSluizen: 'Bruggen en sluizen', agenda: 'Herinnering in agenda (.ics)', deelReis: 'Reis delen',
@@ -2193,7 +2193,7 @@ function reisInvoer() {
 }
 function melding(el, tekst, soort = '') { el.hidden = !tekst; el.className = 'melding ' + soort; el.innerHTML = tekst || ''; }
 function toonModus() {
-  const a = $('modus').value === 'aankomst';
+  const a = $('modus').value !== 'vensters';   // aankomen vóór of vertrek op: dag en tijd
   $('dagVeld').hidden = a; $('tijdVeld').hidden = !a;
 }
 const vensterSleutel = r => [r.vanId, r.naarId, middernacht(r.dag), SCHEPEN.actief, JSON.stringify(rekenSchip()), STREMMINGEN.length, !!S.prive, S.omg?.opgehaald].join('|');
@@ -2207,6 +2207,7 @@ async function bereken() {
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
   bewaarReis(r); S.snelDelta = 0;
   if (r.modus === 'aankomst') return berekenAankomst(r);
+  if (r.modus === 'vertrek') return berekenVertrek(r);
   S.bezig = true;
   try { await rekenVensters(r); } finally { S.bezig = false; }
   toonVensters();
@@ -2340,7 +2341,9 @@ function rekenGekozen() {
   // schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
   const min = Math.abs(S.schuif) * VERSCHUIF / MIN, verschuif = min >= 60 ? duurTekst(min * MIN) : `${min} min`;
   $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
-  $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v, verschuif);
+  // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, klik in de grafiek)
+  if (!v && !G0.ref && !S.schuif && !S.snelDelta && S.route) G0.ref = { route: S.route, aankomst: S.route.aankomst, reistijd: S.route.reistijd };
+  $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v || G0.ref, verschuif, !!v);
   $('planSchuifTerug').style.visibility = S.schuif ? 'visible' : 'hidden';   // ruimte blijft, de tekst verspringt niet
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
@@ -2351,15 +2354,15 @@ function rekenGekozen() {
 const gemStroomKmh = r => r?.afstand ? r.trajecten.reduce((s, x) => s + x.stroomSom, 0) / r.afstand * 3.6 : 0;
 // vak bij de schuif: vaste velden (vertrek, aankomst, reistijd, stroom, HW HvH), elk met een vaste regel eronder,
 // zodat de tekst bij schuiven niet verspringt. Verschillen t.o.v. het gekozen venster. Zonder de RWS-verwachting van het HW.
-function schuifVak(t, r, v, verschuif) {
-  const nl = TAAL === 'nl', leeg = '–';
+function schuifVak(t, r, v, verschuif, isVenster = true) {
+  const nl = TAAL === 'nl', leeg = '–', basis = isVenster ? (nl ? 'venster' : 'window') : (nl ? 'gekozen vertrek' : 'chosen departure');
   const veld = (label, waarde, sub) => `<div><span>${esc(label)}</span><b>${waarde}</b><span class="onder">${sub || '&nbsp;'}</span></div>`;
-  const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? 't.o.v. venster' : 'from window') : ''}` : v ? (nl ? 'venster' : 'window') : '';
+  const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? `t.o.v. ${basis}` : `from ${basis}`) : ''}` : v && isVenster ? basis : '';
   const anders = v && r && (S.schuif || S.snelDelta);
   const stroom = r ? gemStroomKmh(r) : null, stroomV = v ? gemStroomKmh(v.route) : null;
   const stroomTekst = stroom == null ? leeg : Math.abs(stroom) < 0.05 ? '0 km/h' : `${komma(Math.abs(stroom), 1)} km/h ${stroom > 0 ? tt('mee') : tt('tegen')}`;
   let stroomSub = '';
-  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? 'gelijk aan venster' : 'same as window') : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${komma(Math.abs(d), 1)} km/h ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
+  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? `gelijk aan ${basis}` : `same as ${basis}`) : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${komma(Math.abs(d), 1)} km/h ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
   const hw = S.omg ? hwRelatief(S.omg, t) : null;
   return veld(tt('vertrek'), dk(t), esc(vertrekSub)) +
     veld(tt('aankomst'), r ? dk(r.aankomst) : leeg, anders ? verschilHtml(r.aankomst - v.aankomst, nl ? ['eerder', 'later', 'zelfde tijd'] : ['earlier', 'later', 'same time']) : '') +
@@ -2372,6 +2375,14 @@ function schuifVertrek(n) {
   rekenGekozen();
 }
 
+// Vertrek op een gekozen dag en tijd (07-12-2026): de route bij dat vertrek; de schuif op het Reisplan werkt vanaf dat tijdstip
+function berekenVertrek(r) {
+  S.vensters = null; $('vensters').innerHTML = ''; $('tijdvakUitleg').textContent = '';
+  if (r.t < Date.now() - 5 * MIN) { melding($('reisMelding'), TAAL === 'nl' ? 'Dit vertrektijdstip is voorbij: kies nu of later.' : 'This departure time has passed.', 'let'); return; }
+  melding($('reisMelding'), '');
+  S.gekozen = { venster: null, basis: r.t, tijdvak: tijdvak(r.t), van: r.van, naar: r.naar };
+  S.schuif = 0; rekenGekozen();
+}
 async function berekenAankomst(r) {
   melding($('reisMelding'), tt('rekenen'), ''); await pauze();
   const schip = rekenSchip(), laatste = laatsteVertrek(NET, S.omg, schip, r.van, r.naar, r.t, { vroegst: Date.now() - UUR });
@@ -2450,8 +2461,8 @@ function bewaarReis(r) { opslag.zet('reis', { van: r.vanId, naar: r.naarId, modu
 function deelReisLink() {
   const r = reisInvoer(), u = new URL(location.href);
   const p = { van: r.vanId, naar: r.naarId, modus: r.modus };
-  if (r.modus === 'aankomst') p.t = naarInvoer(r.t); else p.dag = $('dag').value;
-  if (S.route && r.modus !== 'aankomst') p.vertrek = naarInvoer(S.route.vertrek);
+  if (r.modus !== 'vensters') p.t = naarInvoer(r.modus === 'vertrek' && S.route ? S.route.vertrek : r.t); else p.dag = $('dag').value;
+  if (S.route && r.modus === 'vensters') p.vertrek = naarInvoer(S.route.vertrek);
   if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwKort(hw.delta); }   // ter informatie
   u.hash = new URLSearchParams(p).toString();
   return u.toString();
@@ -2485,7 +2496,9 @@ function vraagLocatie() {
 // groen / oranje / rood; de gunstige vertrekvensters zijn gemarkeerd. Gebruikt de reeks die het startscherm al heeft gerekend.
 function tekenGrafiek() {
   const R = S.vensters;
-  if (!R) { $('grafiek').innerHTML = `<p class="sub">${TAAL === 'nl' ? 'Kies op het startscherm een dag, van en naar.' : 'Choose a day, from and to on the start screen.'}</p>`; $('grafiekInfo').textContent = ''; return; }
+  // zonder vertrekvensters (vertrek op, aankomen vóór) geen grafiek
+  $('grafiekUitleg').hidden = !R;
+  if (!R) { $('grafiek').innerHTML = ''; $('grafiekInfo').textContent = ''; return; }
   const W = Math.max(320, Math.min(1100, $('grafiek').clientWidth || 900)), H = W < 600 ? 130 : 160, L = 40, B = 34, T = 14, uit = R.reeks, n = uit.length;
   const maxR = Math.max(...uit.filter(x => x.reistijd).map(x => x.reistijd), UUR), schaalUur = Math.ceil(maxR / UUR);
   const bx = (W - L - 8) / n, y = ms => H - B - (ms / (schaalUur * UUR)) * (H - B - T);
@@ -2932,7 +2945,7 @@ async function start() {
   for (const id of [vorige?.van, vorige?.naar]) if (id?.startsWith('k:')) kaartPunt(id);
   vulPlaatsKeuzes();
   $('van').value = vorige?.van || 'p:leuvehaven'; $('naar').value = vorige?.naar || 'p:gouda';
-  $('modus').value = vorige?.modus === 'aankomst' ? 'aankomst' : 'vensters';
+  $('modus').value = ['aankomst', 'vertrek'].includes(vorige?.modus) ? vorige.modus : 'vensters';
   $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); $('dag').value = naarInvoer(Date.now()).slice(0, 10);
   // link met een reis of een schip
   const h = location.hash.slice(1);
@@ -2941,7 +2954,7 @@ async function start() {
   if (h.includes('van=')) {
     const p = new URLSearchParams(h);
     for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); $(k).value = p.get(k); }
-    $('modus').value = p.get('modus') === 'aankomst' ? 'aankomst' : 'vensters';
+    $('modus').value = ['aankomst', 'vertrek'].includes(p.get('modus')) ? p.get('modus') : 'vensters';
     if (p.get('t')) $('tijdstip').value = p.get('t');
     if (p.get('dag')) $('dag').value = p.get('dag');
     linkVertrek = uitInvoer(p.get('vertrek'));
