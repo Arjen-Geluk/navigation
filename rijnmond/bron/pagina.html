@@ -58,7 +58,7 @@
         <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
       </div>
       <div class="velden" style="margin-top:10px">
-        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
+        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
         <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
           <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
@@ -93,7 +93,7 @@
     <div class="paneel" id="planSchuifPaneel" hidden>
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
       <div id="grafiek" class="klein"></div>
-      <p class="sub"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
+      <p class="sub" id="grafiekUitleg"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
         <span class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></span></p>
       <div id="grafiekInfo" class="sub"></div>
       <div class="schuifknoppen">

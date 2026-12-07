@@ -96,7 +96,7 @@ async function start() {
   for (const id of [vorige?.van, vorige?.naar]) if (id?.startsWith('k:')) kaartPunt(id);
   vulPlaatsKeuzes();
   $('van').value = vorige?.van || 'p:leuvehaven'; $('naar').value = vorige?.naar || 'p:gouda';
-  $('modus').value = vorige?.modus === 'aankomst' ? 'aankomst' : 'vensters';
+  $('modus').value = ['aankomst', 'vertrek'].includes(vorige?.modus) ? vorige.modus : 'vensters';
   $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); $('dag').value = naarInvoer(Date.now()).slice(0, 10);
   // link met een reis of een schip
   const h = location.hash.slice(1);
@@ -105,7 +105,7 @@ async function start() {
   if (h.includes('van=')) {
     const p = new URLSearchParams(h);
     for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); $(k).value = p.get(k); }
-    $('modus').value = p.get('modus') === 'aankomst' ? 'aankomst' : 'vensters';
+    $('modus').value = ['aankomst', 'vertrek'].includes(p.get('modus')) ? p.get('modus') : 'vensters';
     if (p.get('t')) $('tijdstip').value = p.get('t');
     if (p.get('dag')) $('dag').value = p.get('dag');
     linkVertrek = uitInvoer(p.get('vertrek'));
