@@ -83,7 +83,7 @@ Alleen in deze gevallen:
 
 ## Testreizen (na elke wijziging aan het model)
 Leg ze vast in `tests/` en draai ze met één commando. Per reis controleer je dat de uitkomst klopt met het gezond verstand en met de data:
-1. Leuvehaven → Gouda (Julianasluis), testschip_hoog: Nieuwe Leuvebrug en Algerabrug beoordeeld; bedientijden sluis Gouda meegenomen.
+1. Leuvehaven → Gouda (Julianasluis), testschip_hoog (mast 22 m, gerekend gestreken 3,20 m): Nieuwe Leuvebrug en Algerabrug beoordeeld; bedientijden sluis Gouda meegenomen.
 2. Leuvehaven → Hoek van Holland en terug ("naar huis"): een vertrek met de stroom mee is sneller dan tegen de stroom in.
 3. Eiland van Maurik → Leuvehaven: sluis Hagestein, overgang van peil naar getij.
 4. Leuvehaven → Dordrecht: routekeuze tussen de Noord en de Oude Maas.

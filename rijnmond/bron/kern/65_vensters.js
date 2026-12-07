@@ -147,22 +147,14 @@ function lichtRegel(vertrek, aankomst) {
   return [vd && { soort: 'donkerTot', t: licht }, ad && { soort: 'lichtTot', t: schemerGrens(aankomst, -1) }].filter(x => x && x.t != null);
 }
 
-// Vensters gegroepeerd per dagdeel, van het dagdeel van het eerste tot dat van het laatste venster. Een dagdeel daartussen zonder
-// venster komt erin als het vertrek daar duidelijk slechter is (meer dan 15 % langer dan het snelste) of niet kan, met wat het op
-// zijn best kost; ligt het vlak naast een venster en is het bijna even goed, dan valt het weg (het venster ernaast dekt het).
-function vensterGroepen(vensters, reeks, nu = 0) {
-  if (!vensters.length) return [];
-  const snelst = Math.min(...vensters.map(v => v.reistijd)), groepen = new Map();
-  const groep = t => { const d = dagdeel(t); if (!groepen.has(d.sleutel)) groepen.set(d.sleutel, { ...d, t0: t, vensters: [], reeks: [] }); return groepen.get(d.sleutel); };
-  const eerste = vensters[0].van, laatste = vensters[vensters.length - 1].van;
-  for (const x of reeks) if (x.vertrek >= Math.max(nu, eerste) && x.vertrek <= laatste) groep(x.vertrek).reeks.push(x);
-  vensters.forEach((v, i) => groep(v.van).vensters.push(i));
-  const uit = [...groepen.values()].sort((a, b) => a.t0 - b.t0);
-  for (const g of uit) {
-    if (g.vensters.length) continue;
-    const ok = g.reeks.filter(x => x.route), best = ok.sort((a, b) => a.reistijd - b.reistijd)[0];
-    g.leeg = best ? (best.reistijd > snelst * 1.15 ? { vertrek: best.vertrek, reistijd: best.reistijd, extra: best.reistijd - snelst } : null)
-      : { fout: g.reeks.find(x => x.fout)?.fout || null };
-  }
-  return uit.filter(g => g.vensters.length || g.leeg);
+// Vensters gegroepeerd per dagdeel, op volgorde van tijd. Alleen dagdelen met een venster (besluit Arjen 08-12-2026: geen
+// lege dagdelen met "geen goed venster", zonder is de lijst duidelijker).
+function vensterGroepen(vensters) {
+  const groepen = new Map();
+  vensters.forEach((v, i) => {
+    const d = dagdeel(v.van);
+    if (!groepen.has(d.sleutel)) groepen.set(d.sleutel, { ...d, t0: v.van, vensters: [] });
+    groepen.get(d.sleutel).vensters.push(i);
+  });
+  return [...groepen.values()].sort((a, b) => a.t0 - b.t0);
 }

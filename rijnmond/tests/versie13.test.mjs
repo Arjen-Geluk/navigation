@@ -9,6 +9,8 @@ const K = laadKern(), net = laadNet(K), omg = laadMomentopname(K), MIN = 60000, 
 const plaatsen = Object.fromEntries(JSON.parse(lees('gegevens/plaatsen.json')).plaatsen.map(p => [p.id, p]));
 const plek = id => K.plekOpNet(net, plaatsen[id].ll);
 const hoog = schip('testschip_hoog');
+// tests 17 en 19 hebben een schip nodig dat krap onder de Nieuwe Leuvebrug past (vaste waarde, los van het testschip)
+const krap = { ...hoog, hoogte: 4.6 };
 const L = (j, m, d, u, min = 0) => K.lokaalNaarT(j, m, d, u * 60 + min);
 const nieuweLeuvebrug = r => r.gebeurtenissen.find(g => /^Nieuwe Leuvebrug$/.test(g.naam));
 
@@ -30,16 +32,16 @@ test('16. Voormelding telt niet mee in de reistijd; het aanvraagmoment staat erb
 test('17. Speling onder bruggen: een brug past pas bij vrije hoogte ≥ doorvaarthoogte + speling', () => {
   let paar = null;
   for (let u = 0; u < 48 && !paar; u++) {
-    const t = L(2026, 12, 7, 0) + u * 30 * MIN, r = K.rekenRoute(net, omg, hoog, plek('leuvehaven'), plek('gouda'), t);
+    const t = L(2026, 12, 7, 0) + u * 30 * MIN, r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
     const g = !r.fout && nieuweLeuvebrug(r);
     if (g?.status === 'past' && g.ruimte > 0 && g.ruimte < 0.3) paar = { t, g };
   }
   assert.ok(paar, 'een vertrek waarbij de Nieuwe Leuvebrug krap past');
   const marge = paar.g.ruimte + 0.05;
-  const r2 = K.rekenRoute(net, omg, { ...hoog, speling: marge }, plek('leuvehaven'), plek('gouda'), paar.t);
+  const r2 = K.rekenRoute(net, omg, { ...krap, speling: marge }, plek('leuvehaven'), plek('gouda'), paar.t);
   const g2 = !r2.fout && nieuweLeuvebrug(r2);
   assert.ok(!g2 || g2.status !== 'past', 'met speling past hij niet meer zonder wachten of opening');
-  const r0 = K.rekenRoute(net, omg, { ...hoog, speling: 0 }, plek('leuvehaven'), plek('gouda'), paar.t);
+  const r0 = K.rekenRoute(net, omg, { ...krap, speling: 0 }, plek('leuvehaven'), plek('gouda'), paar.t);
   assert.equal(nieuweLeuvebrug(r0).ruimte, paar.g.ruimte, 'speling 0 = zoals voorheen; ruimte t.o.v. de doorvaarthoogte');
   console.log(`    ruimte ${Math.round(paar.g.ruimte * 100)} cm; met ${Math.round(marge * 100)} cm speling: ${g2 ? g2.status : r2.fout}`);
 });
@@ -52,13 +54,13 @@ test('18. Vaarwegen met minstens 1 m kielspeling worden niet vermeld', () => {
 });
 
 test('19. Brug te laag bij hoogwater: tijdsvenster waarin doorvaart zonder opening kan', () => {
-  const { tijdvak, vensters } = K.vertrekVensters(net, omg, hoog, plek('leuvehaven'), plek('gouda'), L(2026, 12, 7, 12));
-  const v = vensters[0], nl = K.relevanteGebeurtenissen(net, omg, hoog, v.route, tijdvak).tonen.find(g => /^Nieuwe Leuvebrug$/.test(g.naam));
+  const { tijdvak, vensters } = K.vertrekVensters(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 7, 12));
+  const v = vensters[0], nl = K.relevanteGebeurtenissen(net, omg, krap, v.route, tijdvak).tonen.find(g => /^Nieuwe Leuvebrug$/.test(g.naam));
   assert.ok(nl.regel.spelingHW < 0 && nl.regel.venster, 'venster bij een brug die bij hoogwater te laag is');
   const { van, tot } = nl.regel.venster, k = net.kunstwerken.find(x => x.id === nl.id), hRef = k.hDicht ?? k.hVast;
   assert.ok(van <= tot);
-  for (const t of [van, tot, (van + tot) / 2 - ((van + tot) / 2) % K.STAP]) assert.ok(hRef - K.waterOp(net, omg, k, t).h >= hoog.hoogte, 'past binnen het venster');
-  assert.ok(hRef - K.waterOp(net, omg, k, tot + K.STAP).h < hoog.hoogte, 'na het venster past hij niet');
+  for (const t of [van, tot, (van + tot) / 2 - ((van + tot) / 2) % K.STAP]) assert.ok(hRef - K.waterOp(net, omg, k, t).h >= krap.hoogte, 'past binnen het venster');
+  assert.ok(hRef - K.waterOp(net, omg, k, tot + K.STAP).h < krap.hoogte, 'na het venster past hij niet');
   console.log(`    Nieuwe Leuvebrug, passage ${K.dagKlok(nl.tAan)}: doorvaart zonder opening ${K.dagKlok(van)}–${K.klok(tot)}`);
 });
 
