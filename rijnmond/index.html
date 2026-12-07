@@ -848,6 +848,10 @@ input.kort{width:90px}
 .atlasgetal{font:600 11px/14px system-ui,sans-serif;color:#0b2545;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
+.kaartstap{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
+.kaartstap .knop{min-width:44px;font-size:20px;line-height:1;padding:6px 0}
+.kaartstap input{flex:1 1 auto;min-width:0;accent-color:var(--accent)}
+.kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
@@ -971,7 +975,9 @@ footer{padding-bottom:24px}
   <section class="tab" id="tab-kaart" hidden>
     <div class="paneel">
       <div class="melding let" id="wijsMelding" hidden></div>
-      <div class="tijdschuif"><button type="button" class="knop klein" id="reisKnop" aria-pressed="true" hidden>Reis weergeven: aan</button><button type="button" class="knop stil klein" id="kaartNu">Nu</button><button type="button" class="knop stil klein" id="kaartMin" aria-label="een half uur eerder">−30 min</button><input type="range" id="schuif" min="-12" max="12" step="1" value="0" aria-label="tijd per half uur"><button type="button" class="knop stil klein" id="kaartPlus" aria-label="een half uur later">+30 min</button><b id="schuiftijd" class="num"></b></div>
+      <div class="tijdschuif"><button type="button" class="knop klein" id="reisKnop" aria-pressed="true" hidden>Reis weergeven: aan</button><button type="button" class="knop stil klein" id="kaartNu">Nu</button></div>
+      <div class="kaartstap"><button type="button" class="knop stil" id="kaartMin" aria-label="een half uur eerder" title="30 min eerder">−</button><input type="range" id="schuif" min="-12" max="12" step="1" value="0" aria-label="tijd per half uur"><button type="button" class="knop stil" id="kaartPlus" aria-label="een half uur later" title="30 min later">+</button></div>
+      <div id="schuiftijd" class="kaarttijd num"></div>
       <div id="kaart"></div>
       <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge</span></span>
         <span class="alleenReis"><i style="background:var(--stroom-mee)"></i> <span data-t="stroomMee">stroom mee</span></span><span class="alleenReis"><i style="background:var(--stroom-tegen)"></i> <span data-t="stroomTegen">stroom tegen</span></span>
@@ -2886,10 +2892,15 @@ function tekenKaartTijd() {
   if (!K.kaart) return;
   tekenAtlas(); tekenBoot();
   const nl = TAAL === 'nl', d = A.hw ? A.t - A.hw.t : null, h = S.route;
-  // met reis: "+1 u 30 · do 10-12 17:30 · HW+2:25 HvH (HW 15:05)"; zonder reis: "do 10-12 16:30 · HW+1:30 HvH (HW 15:05)"
-  const hw = d == null ? '' : ` · ${d === 0 ? 'HW' : `HW${hwKort(d).replace('-', '−')}`} HvH (HW ${klok(A.hw.t)})`;
-  const sinds = reisAan() ? `${A.t >= h.aankomst ? (nl ? 'aankomst' : 'arrival') : A.t <= h.vertrek ? (nl ? 'vertrek' : 'departure') : '+' + duurTekst(A.t - h.vertrek)} · ` : '';
-  $('schuiftijd').textContent = `${sinds}${dk(A.t)}${hw}`;
+  // weergave (verzoek Arjen 08-12-2026), onder elkaar:
+  //   HW HvH 14h25 (+1h30)        het HW en het getoonde moment t.o.v. dat HW
+  //   di 8-12 15h55               datum en tijd van het getoonde moment
+  //   vertrektijd 14h25 (+1h30)   alleen met reis: het vertrek en de tijd sinds vertrek
+  const regels = [];
+  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})</b>`);
+  regels.push(`${dagDatum(A.t)} ${klokH(A.t)}`);
+  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)})`);
+  $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   const knop = $('reisKnop');
   knop.hidden = !h;
   knop.textContent = A.reis ? (nl ? 'Reis weergeven: aan' : 'Show trip: on') : (nl ? 'Reis weergeven: uit' : 'Show trip: off');

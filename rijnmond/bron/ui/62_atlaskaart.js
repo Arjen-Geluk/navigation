@@ -108,10 +108,15 @@ function tekenKaartTijd() {
   if (!K.kaart) return;
   tekenAtlas(); tekenBoot();
   const nl = TAAL === 'nl', d = A.hw ? A.t - A.hw.t : null, h = S.route;
-  // met reis: "+1 u 30 · do 10-12 17:30 · HW+2:25 HvH (HW 15:05)"; zonder reis: "do 10-12 16:30 · HW+1:30 HvH (HW 15:05)"
-  const hw = d == null ? '' : ` · ${d === 0 ? 'HW' : `HW${hwKort(d).replace('-', '−')}`} HvH (HW ${klok(A.hw.t)})`;
-  const sinds = reisAan() ? `${A.t >= h.aankomst ? (nl ? 'aankomst' : 'arrival') : A.t <= h.vertrek ? (nl ? 'vertrek' : 'departure') : '+' + duurTekst(A.t - h.vertrek)} · ` : '';
-  $('schuiftijd').textContent = `${sinds}${dk(A.t)}${hw}`;
+  // weergave (verzoek Arjen 08-12-2026), onder elkaar:
+  //   HW HvH 14h25 (+1h30)        het HW en het getoonde moment t.o.v. dat HW
+  //   di 8-12 15h55               datum en tijd van het getoonde moment
+  //   vertrektijd 14h25 (+1h30)   alleen met reis: het vertrek en de tijd sinds vertrek
+  const regels = [];
+  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})</b>`);
+  regels.push(`${dagDatum(A.t)} ${klokH(A.t)}`);
+  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)})`);
+  $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   const knop = $('reisKnop');
   knop.hidden = !h;
   knop.textContent = A.reis ? (nl ? 'Reis weergeven: aan' : 'Show trip: on') : (nl ? 'Reis weergeven: uit' : 'Show trip: off');
