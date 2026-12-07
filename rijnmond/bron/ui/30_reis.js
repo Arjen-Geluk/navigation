@@ -100,11 +100,11 @@ function doorvaartTekst(v) {
   return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}–${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
 }
 // verschil in reistijd t.o.v. het gekozen vertrek: "12 min sneller", "1 u 05 langzamer", "even snel"
-function verschilHtml(d) {
+function verschilHtml(d, [sneller, langzamer, gelijk] = TAAL === 'nl' ? ['sneller', 'langzamer', 'even snel'] : ['faster', 'slower', 'same time']) {
   const m = Math.round(d / MIN);
-  if (Math.abs(m) < 3) return `<span class="verschil">${TAAL === 'nl' ? 'even snel' : 'same time'}</span>`;
-  const sneller = m < 0, tekst = Math.abs(m) < 60 ? `${Math.abs(m)} min` : duurTekst(Math.abs(m) * MIN);
-  return `<span class="verschil ${sneller ? 'sneller' : 'langzamer'}">${tekst} ${sneller ? (TAAL === 'nl' ? 'sneller' : 'faster') : (TAAL === 'nl' ? 'langzamer' : 'slower')}</span>`;
+  if (Math.abs(m) < 3) return `<span class="verschil">${gelijk}</span>`;
+  const tekst = Math.abs(m) < 60 ? `${Math.abs(m)} min` : duurTekst(Math.abs(m) * MIN);
+  return `<span class="verschil ${m < 0 ? 'sneller' : 'langzamer'}">${tekst} ${m < 0 ? sneller : langzamer}</span>`;
 }
 function verborgenTekst(n) {
   return n ? (TAAL === 'nl' ? `${n} ${n === 1 ? 'brug' : 'bruggen'} met 50 cm of meer speling bij hoogwater niet vermeld.` : `${n} bridge(s) with 50 cm or more clearance at high water not listed.`) : '';
@@ -177,15 +177,32 @@ function rekenGekozen() {
   // schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
   const min = Math.abs(S.schuif) * VERSCHUIF / MIN, verschuif = min >= 60 ? duurTekst(min * MIN) : `${min} min`;
   $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
-  $('planSchuifTekst').innerHTML = `${esc(tt('vertrek'))} <b>${dk(t)}</b>` +
-    (S.schuif ? ` (${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (TAAL === 'nl' ? 't.o.v. het venster' : 'from the window') : ''})` : v ? ` (${TAAL === 'nl' ? 'venster' : 'window'})` : '') +
-    (S.route ? ` · ${esc(tt('aankomst').toLowerCase())} <b>${dk(S.route.aankomst)}</b> · ${duurTekst(S.route.reistijd)}${v && S.schuif ? ' · ' + verschilHtml(S.route.reistijd - v.reistijd) : ''}` : '') +
-    (hwHvH(t) ? ' · ' + esc(hwHvH(t)) : '');
-  $('planSchuifTerug').hidden = !S.schuif;
+  $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v, verschuif);
+  $('planSchuifTerug').style.visibility = S.schuif ? 'visible' : 'hidden';   // ruimte blijft, de tekst verspringt niet
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
   toonReisplan(); kaartRoute(); tekenGrafiek();
   if (S.route) haalWind(S.route);
+}
+// gemiddelde stroom langs de route in km/h (+ = mee, − = tegen)
+const gemStroomKmh = r => r?.afstand ? r.trajecten.reduce((s, x) => s + x.stroomSom, 0) / r.afstand * 3.6 : 0;
+// vak bij de schuif: vaste velden (vertrek, aankomst, reistijd, stroom, HW HvH), elk met een vaste regel eronder,
+// zodat de tekst bij schuiven niet verspringt. Verschillen t.o.v. het gekozen venster. Zonder de RWS-verwachting van het HW.
+function schuifVak(t, r, v, verschuif) {
+  const nl = TAAL === 'nl', leeg = '–';
+  const veld = (label, waarde, sub) => `<div><span>${esc(label)}</span><b>${waarde}</b><span class="onder">${sub || '&nbsp;'}</span></div>`;
+  const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? 't.o.v. venster' : 'from window') : ''}` : v ? (nl ? 'venster' : 'window') : '';
+  const anders = v && r && (S.schuif || S.snelDelta);
+  const stroom = r ? gemStroomKmh(r) : null, stroomV = v ? gemStroomKmh(v.route) : null;
+  const stroomTekst = stroom == null ? leeg : Math.abs(stroom) < 0.05 ? '0 km/h' : `${komma(Math.abs(stroom), 1)} km/h ${stroom > 0 ? tt('mee') : tt('tegen')}`;
+  let stroomSub = '';
+  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? 'gelijk aan venster' : 'same as window') : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${komma(Math.abs(d), 1)} km/h ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
+  const hw = S.omg ? hwRelatief(S.omg, t) : null;
+  return veld(tt('vertrek'), dk(t), esc(vertrekSub)) +
+    veld(tt('aankomst'), r ? dk(r.aankomst) : leeg, anders ? verschilHtml(r.aankomst - v.aankomst, nl ? ['eerder', 'later', 'zelfde tijd'] : ['earlier', 'later', 'same time']) : '') +
+    veld(tt('reistijd'), r ? duurTekst(r.reistijd) : leeg, anders ? verschilHtml(r.reistijd - v.reistijd) : '') +
+    veld(nl ? 'Stroom gemiddeld' : 'Mean current', stroomTekst, stroomSub) +
+    veld(nl ? 't.o.v. HW HvH' : 'from HW HvH', hw ? esc(hwTekst(hw.delta, TAAL).replace(/ HW HvH$| HW Hook of Holland$/, '')) : leeg, hw ? `HW ${nl ? 'op' : 'at'} ${klok(hw.hw.t)}` : '');
 }
 function schuifVertrek(n) {
   S.schuif = Math.max(-VERSCHUIF_MAX, Math.min(VERSCHUIF_MAX, n));

@@ -20,6 +20,10 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: vak *Vertrek eerder of later* (Reisplan) met vaste velden: vertrek, aankomst, reistijd, stroom gemiddeld (km/h mee/
+  tegen), t.o.v. HW HvH; eronder steeds één regel met het verschil t.o.v. het venster (eerder/later, sneller/langzamer,
+  km/h meer/minder mee). Zonder de RWS-verwachting van het HW. De knop *terug naar het venster* houdt zijn plek, zodat
+  niets verspringt. Schepenlijst: Poolster doorvaarthoogte 4,40 m, diepgang Poolster en Balu 1,20 m (opgave Arjen).
 - 07-12-2026: maten van Poolster en Balu (doorvaarthoogte, lengte, breedte, snelheid) in `gegevens/schepen.json` (akkoord Arjen
   07-12-2026); geen thuishaven of opmerkingen. Diepgang nog onbekend: in de pagina nog "gegevens invullen".
 - 07-12-2026: **schepen in de lijst en Vertrektijden naar het Reisplan** (verzoek Arjen 07-12-2026), branch `rijnmond-schepen`:

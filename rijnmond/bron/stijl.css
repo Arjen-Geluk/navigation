@@ -87,6 +87,11 @@ input.kort{width:90px}
 .uitkomst div{background:var(--chip);border-radius:8px;padding:10px 12px}
 .uitkomst b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}
 .uitkomst span{font-size:13px;color:var(--muted)}
+.schuifvak{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 4px}
+.schuifvak div{background:var(--chip);border-radius:8px;padding:8px 10px;min-width:0}
+.schuifvak span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schuifvak b{display:block;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schuifvak .onder{min-height:1.3em}
 .alternatieven{margin:8px 0 0;padding-left:20px;font-size:14px}
 
 /* ---- statusbolletje (groen / oranje / rood), altijd met tekst erbij ---- */
@@ -151,6 +156,7 @@ a{color:var(--accent)}
 details{margin:6px 0}summary{cursor:pointer;font-weight:600}
 footer{padding-bottom:24px}
 @media (max-width:560px){
+  .schuifvak{grid-template-columns:1fr 1fr}.schuifvak div:last-child{grid-column:1/-1}
   h1{font-size:17px;letter-spacing:1px}
   .velden label{flex:1 1 140px;min-width:0}
   select.breed{width:100%}
