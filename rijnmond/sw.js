@@ -1,4 +1,4 @@
-// Service worker van de Vertrektool Rijnmond: werkt zonder internet (ONTWERP §8).
+// Service worker van Rijnmond Passage: werkt zonder internet (ONTWERP §8).
 // Pagina en modelgegevens: eerst het netwerk, anders de bewaarde versie. Kaarttegels: bewaarde versie eerst.
 const VERSIE = 'rijnmond-1.1-1';
 const PAGINA = ['./', './index.html', './manifest.webmanifest'];

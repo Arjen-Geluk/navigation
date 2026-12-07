@@ -1,6 +1,9 @@
-# Voortgang – Vertrektool Rijnmond
+# Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+07-12-2026: **versie 1.3**: naam Rijnmond Passage en de wijzigingen op verzoek van Arjen van 07-12-2026 (zie *Gedaan*);
+32 tests slagen, `npm run controle` slaagt.
+
 07-12-2026: **versie 1.2**: open stroomatlas na de RWS-verwachting en vertrek t.o.v. HW Hoek van Holland (zie *Gedaan*);
 28 tests slagen, `npm run controle` slaagt. Gepubliceerd: zie *Gedaan*.
 
@@ -17,6 +20,24 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: **versie 1.3** (verzoek Arjen 07-12-2026), branch `rijnmond-passage`:
+  - Naam **Rijnmond Passage** (pagina, manifest, agenda, landingspagina, CLAUDE.md). Map en adres blijven `rijnmond/`.
+  - Reis: knoppen *Naar huis* en *Vanaf hier* (was *Ik ben hier*) kleiner; knoppen −1 dag / +1 dag naast de dag (rekenen
+    direct; −1 dag alleen als de dag na vandaag ligt); veld **Speling bruggen (cm)** (standaard 0, bewaard in de browser):
+    een brug past pas bij vrije hoogte ≥ doorvaarthoogte + speling; de getoonde ruimte blijft t.o.v. de doorvaarthoogte.
+    Dit wijzigt het uitgangspunt "marge = 0" (besluit Arjen; aangepast in `CLAUDE.md`).
+  - Vertrekvensters: HW HvH zonder de RWS-verwachting (wel mee gerekend); per venster het verschil in reistijd t.o.v. het
+    gekozen venster ("12 min sneller", "even snel") en "andere route" als de route anders is; bij de andere routes het
+    verschil t.o.v. de gekozen route. Tikken op een venster opent het tabblad Reisplan.
+  - Reisplan: schuif per **30 min tot 4 uur** eerder/later (`VERSCHUIF`, `VERSCHUIF_MAX`) met vertrek, aankomst, reistijd en
+    verschil, plus de wat-als-snelheid; de schuif en snelheid staan niet meer op het tabblad Reis (knop "Eerder of later,
+    snelheid → Reisplan").
+  - Bruggen: **voormelding telt niet mee in de reistijd** (`passeerBrug`: opening vanaf aankomst bij de brug); het
+    aanvraagmoment staat in het brugkaartje en de tijdlijn, ook als het vóór het vertrek ligt. Brug te laag bij hoogwater:
+    **tijdsvenster van doorvaart zonder opening** (`passageVenster`) in het kaartje, de tijdlijn en de vensters.
+  - Diepte: vaarwegen met ≥ 1 m kielspeling niet vermeld (`KIELSPELING` in `brugRegel`).
+  - Bronnen alleen op het tabblad Bronnen & uitleg: bronnaam weg uit brugkaartjes, dieptekaartjes en windmelding.
+  - Tests `tests/versie13.test.mjs` (16–19): voormelding, speling, kielspeling, doorvaartvenster. 32/32.
 - 07-12-2026: **versie 1.2 gepubliceerd** via pull request #11 naar `main` (samengevoegd na 28/28 tests en `npm run controle`);
   live op https://arjen-geluk.github.io/navigation/rijnmond/ na de volgende Pages-run. Lokale controle tegen de officiële
   stroomatlas (alleen lokaal): rivieren voldoen (mediaan 0,21 kn, kentering mediaan +2 min). `npm run atlas:verzamel`

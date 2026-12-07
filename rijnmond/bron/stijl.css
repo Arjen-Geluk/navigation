@@ -78,7 +78,11 @@ input.kort{width:90px}
 .voortgang i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 
 /* ---- startscherm ---- */
-.startknoppen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 12px}
+.startknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.dagveld{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+.verschil{font-weight:600}
+.verschil.sneller{color:var(--accent)}
+.verschil.langzamer{color:var(--warn)}
 .uitkomst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
 .uitkomst div{background:var(--chip);border-radius:8px;padding:10px 12px}
 .uitkomst b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}
