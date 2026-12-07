@@ -16,7 +16,8 @@ const leafletMap = dirname(require.resolve('leaflet/dist/leaflet.js'));
 const controle = process.argv.includes('--controle');
 const stop = m => { console.error('\n✗ ' + m); process.exit(1); };
 
-const scripts = ['bron/kern', 'bron/ui'].flatMap(m => readdirSync(join(MAP, m)).filter(f => f.endsWith('.js')).sort().map(f => `${m}/${f}`));
+// 70_prive.js (eigen stroomgegevens, NLTides) zit niet meer in de pagina; alleen nog voor beheer en tests
+const scripts = ['bron/kern', 'bron/ui'].flatMap(m => readdirSync(join(MAP, m)).filter(f => f.endsWith('.js') && f !== '70_prive.js').sort().map(f => `${m}/${f}`));
 for (const f of scripts) { try { new vm.Script(lees(f), { filename: f }); } catch (e) { stop(`${f}: ${e.message}`); } }
 // samen ook één geldig script (dubbele namen tussen bestanden vallen hier op)
 try { new vm.Script(scripts.map(lees).join('\n;\n'), { filename: 'samen.js' }); } catch (e) { stop(`scripts samen: ${e.message}`); }

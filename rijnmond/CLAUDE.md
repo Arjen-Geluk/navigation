@@ -60,7 +60,7 @@ Alleen in deze gevallen:
   - geen scheepsnamen in openbare bestanden, **behalve** de bekende schepen in `gegevens/schepen.json` (besluit Arjen 07-12-2026): scheepsnamen en scheepsgegevens zijn vaak algemeen bekend en mogen in de lijst; **nooit eigenaren** aan schepen koppelen. Gegevens die een schipper via een deellink deelt, mogen in die lijst worden opgenomen;
   - eigen schepen staan in `lokaal/rijnmond/` in de root van de repo (`lokaal/` staat al in `.gitignore`); test met `schepen/testschip_*.json` (naamloos, verzonnen waarden);
   - de pagina bewaart scheepsgegevens alleen in de browser van de gebruiker en verstuurt niets;
-  - gegevens met licentie (HP33/NLTides, QuickTide) alleen in `lokaal/rijnmond/`, nooit committen, ook niet in tests of voorbeelden. De pagina laadt ze als privé-laag in de browser (ONTWERP §6b). Test de privé-laag met een verzonnen voorbeeldbestand in hetzelfde XML-formaat als de NLTides-export.
+  - gegevens met licentie (HP33/NLTides, QuickTide) alleen in `lokaal/rijnmond/`, nooit committen, ook niet in tests of voorbeelden. Sinds 08-12-2026 kan de pagina ze niet meer laden (besluit Arjen); de privé-laag (`bron/kern/70_prive.js`) is er alleen nog voor beheer en tests en zit niet in `index.html`. Test de privé-laag met een verzonnen voorbeeldbestand in hetzelfde XML-formaat als de NLTides-export.
 - **Bronvermelding** is een harde eis: zie ONTWERP §9. Elke bron met naam, eigenaar, link, licentie en tijdstempel, in de pagina én in `docs/BRONNEN.md`.
 - **Disclaimer** op de pagina: hulpmiddel; officiële berichten aan de scheepvaart gaan voor.
 - **Licentie:** sluit aan bij de rest van de repo (CC BY-NC-ND). Bronvermelding van RWS en andere bronnen op de pagina.

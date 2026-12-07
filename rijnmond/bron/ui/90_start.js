@@ -76,8 +76,6 @@ function koppel() {
   $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
-  $('priveBestand').onchange = e => laadPriveBestanden([...e.target.files]);
-  $('priveWeg').onclick = vergeetPrive;
   $('ververs').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
   addEventListener('online', () => ververs());
 }
@@ -115,7 +113,7 @@ async function start() {
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);
-  laadPriveUitOpslag();
+  opslag.weg('prive'); // eigen stroomgegevens laden is vervallen (08-12-2026): oude opslag opruimen
   await ververs();
   if (S.omg) {
     await bereken();

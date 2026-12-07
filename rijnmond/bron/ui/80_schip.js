@@ -1,4 +1,4 @@
-// Schip invoeren en bewaren (alleen in deze browser), deellink, stremmingen en de privé-laag (eigen stroomgegevens).
+// Schip invoeren en bewaren (alleen in deze browser), deellink en stremmingen.
 function toonSchip() {
   const optie = s => `<option value="${s.id}">${esc(s.naam)}${schipCompleet(s) ? '' : (TAAL === 'nl' ? ' (gegevens invullen)' : ' (enter details)')}</option>`;
   const eigen = SCHEPEN.lijst.filter(s => !s.bekend), bekend = SCHEPEN.lijst.filter(s => s.bekend);
@@ -68,16 +68,3 @@ function voegStremmingToe() {
   STREMMINGEN.push({ kunstwerk: $('stremKw').value, van, tot, tekst: TAAL === 'nl' ? 'handmatig ingevoerd' : 'entered manually' });
   zetStremmingen(); toonStremmingen(); S.vensters = null;
 }
-
-// ---- privé-laag: NLTides-export (XML) of het privé-bestand (JSON) inladen ----
-async function laadPriveBestanden(files) {
-  const invoer = [];
-  try {
-    for (const f of files) { const tekst = await f.text(); invoer.push(/^\s*[{[]/.test(tekst) ? JSON.parse(tekst) : tekst); }
-    const p = maakPrive(invoer);
-    zetPrive(p); S.vensters = null;
-    const bewaard = opslag.zet('prive', priveNaarJson(p));
-    melding($('priveMelding'), `${p.punten.length} ${TAAL === 'nl' ? 'punt(en) geladen' : 'point(s) loaded'}${p.van ? `, ${dk(p.van)} – ${dk(p.tot)}` : ''}. ${esc(p.bron)}. ${bewaard ? (TAAL === 'nl' ? 'Bewaard in deze browser.' : 'Saved in this browser.') : (TAAL === 'nl' ? 'Te groot om te bewaren: na herladen opnieuw kiezen.' : 'Too large to save.')}`, 'ok');
-  } catch (e) { melding($('priveMelding'), esc(e.message), 'fout'); }
-}
-function vergeetPrive() { opslag.weg('prive'); zetPrive(null); if (S.omg) S.omg.prive = null; S.vensters = null; melding($('priveMelding'), TAAL === 'nl' ? 'Eigen stroomgegevens verwijderd.' : 'Own current data removed.', 'ok'); }

@@ -859,7 +859,6 @@ footer{padding-bottom:24px}
     <div class="statusbalk">
       <button type="button" class="chip" id="kopSchip"></button>
       <span class="chip" id="kopData"></span>
-      <span class="chip" id="kopPrive" hidden></span>
     </div>
     <nav class="tabs" id="tabs" role="tablist">
       <button data-tab="reis" role="tab" data-t="tabReis">Reis</button>
@@ -989,14 +988,6 @@ footer{padding-bottom:24px}
       </div>
       <ul id="stremLijst"></ul>
       <p class="sub"><a href="https://www.vaarweginformatie.nl/frp/main/#/nts" target="_blank" rel="noopener">vaarweginformatie.nl – berichten aan de scheepvaart</a></p>
-    </div>
-    <div class="paneel">
-      <details><summary data-t="eigenStroom">Eigen stroomgegevens laden…</summary>
-        <p class="sub" data-t="eigenStroomUitleg">Voor wie een eigen licentie heeft op stroomgegevens (zoals NLTides van de Dienst der Hydrografie): laad de XML-export of het privé-bestand. De gegevens blijven alleen in deze browser en worden nergens heen gestuurd.</p>
-        <div class="rij"><label class="knop stil"><span data-t="bestandKiezen">Bestanden kiezen…</span><input type="file" id="priveBestand" accept=".xml,.json" multiple hidden></label>
-          <button type="button" class="knop stil klein" id="priveWeg" data-t="vergeet">Vergeten</button></div>
-        <div class="melding" id="priveMelding" hidden></div>
-      </details>
     </div>
   </section>
 
@@ -1865,118 +1856,6 @@ function havenPast(h, lengte) {
   return h.soort === 'jachthaven' ? lengte <= JACHTHAVEN_TOT : true;
 }
 
-// ---- bron/kern/70_prive.js ----
-// Privé-laag: stroomgegevens met licentie (NLTides / HP33D van de Dienst der Hydrografie), alleen voor thuisgebruik.
-// De pagina laadt ze in de browser van het toestel en bewaart ze daar; ze staan nooit in de openbare pagina of in git.
-//
-// Invoer:
-//  - NLTides-export (File → Export): XML per punt, <Speed> in m/s, <Bearing> in graden (waarheen), <Time> in MET (UTC+1, geen zomertijd);
-//  - of het privé-bestand van beheer/nltides.mjs (JSON, formaat 'rijnmond-prive/1'): per punt de reeks en/of een
-//    fasetabel t.o.v. HW Hoek van Holland (stroomatlas-methode, ONTWERP §6c) met schaling naar het getijverschil.
-
-function leesNltidesXml(tekst) {
-  const tag = (s, n) => { const m = s.match(new RegExp(`<${n}[^>]*>([^<]*)</${n}>`)); return m ? m[1].trim() : null; };
-  const id = tag(tekst, 'ID'), lat = +tag(tekst, 'Lat'), lon = +tag(tekst, 'Lon');
-  if (!id || !isFinite(lat) || !isFinite(lon)) throw new Error('geen NLTides-export (ID, Lat of Lon ontbreekt)');
-  const tz = tag(tekst, 'TimeZone') || 'MET';
-  const verschuiving = /UTC|GMT/i.test(tz) ? 0 : UUR;   // MET = UTC+1 het hele jaar
-  const tijden = [], kn = [], dir = [];
-  for (const m of tekst.matchAll(/<Rate>([\s\S]*?)<\/Rate>/g)) {
-    const t = tag(m[1], 'Time'), sp = +tag(m[1], 'Speed'), b = +tag(m[1], 'Bearing');
-    const d = t.match(/(\d+)-(\d+)-(\d+)\s+(\d+):(\d+)/); if (!d) continue;
-    tijden.push(Date.UTC(+d[3], +d[2] - 1, +d[1], +d[4], +d[5]) - verschuiving); kn.push(sp / KN); dir.push(b);
-  }
-  if (tijden.length < 2) throw new Error(`${id}: geen stroomwaarden`);
-  const dt = tijden[1] - tijden[0];
-  return { id, naam: tag(tekst, 'Name') || id, ll: [lon, lat], reeks: { t0: tijden[0], dt, kn: Float32Array.from(kn), dir: Float32Array.from(dir) } };
-}
-
-// privé-laag maken uit een lijst ingelezen bestanden (XML-teksten en/of JSON-objecten)
-function maakPrive(invoer, bronTekst) {
-  const punten = [];
-  let bron = bronTekst || 'Stroomgegevens: NLTides (HP33D), © Dienst der Hydrografie';
-  for (const x of invoer) {
-    if (typeof x === 'string') punten.push(leesNltidesXml(x));
-    else if (x?.formaat === 'rijnmond-prive/1') {
-      bron = x.bron || bron;
-      for (const p of x.punten) punten.push({ ...p, reeks: p.reeks ? { ...p.reeks, kn: Float32Array.from(p.reeks.kn), dir: Float32Array.from(p.reeks.dir) } : null });
-    } else throw new Error('onbekend bestand');
-  }
-  const map = new Map(punten.map(p => [p.id, p]));   // dubbele punten: laatste wint
-  const lijst = [...map.values()].map(p => ({ ...p, xy: naarXY(p.ll) }));
-  const tijden = lijst.filter(p => p.reeks).map(p => [p.reeks.t0, p.reeks.t0 + (p.reeks.kn.length - 1) * p.reeks.dt]);
-  return { formaat: 'rijnmond-prive/1', bron, punten: lijst, van: tijden.length ? Math.min(...tijden.map(x => x[0])) : null,
-    tot: tijden.length ? Math.max(...tijden.map(x => x[1])) : null, cache: new Map() };
-}
-function priveNaarJson(p) {
-  return { formaat: 'rijnmond-prive/1', bron: p.bron, punten: p.punten.map(q => ({ id: q.id, naam: q.naam, ll: q.ll, tabel: q.tabel || null,
-    reeks: q.reeks ? { t0: q.reeks.t0, dt: q.reeks.dt, kn: Array.from(q.reeks.kn, v => Math.round(v * 1000) / 1000), dir: Array.from(q.reeks.dir, v => Math.round(v)) } : null })) };
-}
-
-// HW-tijden en getijverschillen Hoek van Holland uit de astronomische reeks (stroomatlas-methode)
-function hwHoek(omg) {
-  if (omg._hw) return omg._hw;
-  const r = omg?.stations?.HOEK?.astro; const hw = [];
-  if (r) {
-    const a = r.a, ext = [];
-    for (let i = 2; i < a.length - 2; i++) {
-      if (isNaN(a[i])) continue;
-      if (a[i] >= a[i - 1] && a[i] > a[i + 1] && a[i] >= a[i - 2] && a[i] >= a[i + 2]) ext.push({ t: r.t0 + i * r.dt, h: a[i], hw: true });
-      else if (a[i] <= a[i - 1] && a[i] < a[i + 1] && a[i] <= a[i - 2] && a[i] <= a[i + 2]) ext.push({ t: r.t0 + i * r.dt, h: a[i], hw: false });
-    }
-    // dubbele laagwaters (agger) bij Hoek van Holland: de kleine bult tussen de twee LW's is geen HW (minder dan 0,3 m boven
-    // het hoogste van de twee LW's ernaast); daarna per getij alleen het laagste LW
-    for (let i = 1; i < ext.length - 1; i++) if (ext[i].hw && !ext[i - 1].hw && !ext[i + 1].hw && ext[i].h - Math.max(ext[i - 1].h, ext[i + 1].h) < 0.3) { ext.splice(i, 1); i--; }
-    const schoon = []; for (const e of ext) { const v = schoon[schoon.length - 1]; if (v && v.hw === e.hw) { if (e.hw ? e.h > v.h : e.h < v.h) schoon[schoon.length - 1] = e; } else schoon.push(e); }
-    for (let i = 0; i < schoon.length; i++) if (schoon[i].hw) {
-      const lw = [schoon[i - 1], schoon[i + 1]].filter(e => e && !e.hw).map(e => e.h);
-      const verschil = lw.length ? schoon[i].h - lw.reduce((s, x) => s + x) / lw.length : 0;
-      if (verschil >= 0.5) hw.push({ t: schoon[i].t, verschil });   // randgeval (bult aan het begin of eind van de reeks) overslaan
-    }
-  }
-  omg._hw = hw; return hw;
-}
-
-// stroom (kn, richting waarheen) op een privé-punt op tijdstip t; null als niet beschikbaar
-function privePuntStroom(omg, p, t) {
-  if (p.reeks) {
-    const x = (t - p.reeks.t0) / p.reeks.dt, i = Math.floor(x);
-    if (i >= 0 && i < p.reeks.kn.length - 1) {
-      const f = x - i, rad = b => b * D2R;
-      const u = (1 - f) * p.reeks.kn[i] * Math.sin(rad(p.reeks.dir[i])) + f * p.reeks.kn[i + 1] * Math.sin(rad(p.reeks.dir[i + 1]));
-      const v = (1 - f) * p.reeks.kn[i] * Math.cos(rad(p.reeks.dir[i])) + f * p.reeks.kn[i + 1] * Math.cos(rad(p.reeks.dir[i + 1]));
-      return { u, v, soort: 'astronomisch', methode: 'reeks' };
-    }
-  }
-  if (p.tabel) {   // fasetabel: { fasen: [min t.o.v. HW HvH], u: [kn], v: [kn], verschil: getijverschil HvH waarbij de tabel geldt }
-    const hw = hwHoek(omg); if (!hw.length) return null;
-    let lo = 0, hi = hw.length - 1; if (t < hw[0].t - 7 * UUR || t > hw[hi].t + 7 * UUR) return null;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (hw[m].t <= t) lo = m; else hi = m; }
-    const h = Math.abs(t - hw[lo].t) <= Math.abs(t - hw[hi].t) ? hw[lo] : hw[hi];
-    const fase = (t - h.t) / MIN, F = p.tabel.fasen;
-    if (fase < F[0] || fase > F[F.length - 1]) return null;
-    let k = 0; while (k < F.length - 2 && F[k + 1] < fase) k++;
-    const w = (fase - F[k]) / ((F[k + 1] - F[k]) || 1), sc = h.verschil / p.tabel.verschil;
-    return { u: (p.tabel.u[k] * (1 - w) + p.tabel.u[k + 1] * w) * sc, v: (p.tabel.v[k] * (1 - w) + p.tabel.v[k + 1] * w) * sc, soort: 'astronomisch', methode: 'stroomatlas' };
-  }
-  return null;
-}
-
-// stroom langs een tak uit de privé-laag (m/s, positief = richting a → b)
-function priveStroom(net, prive, tak, s, t) {
-  const n = Math.max(1, Math.round(tak.L / 250)), k = Math.min(n - 1, Math.floor(s / (tak.L / n))), sleutel = tak.i * 10000 + k;
-  let p = prive.cache.get(sleutel);
-  if (p === undefined) {
-    const m = puntOpTak(tak, (k + 0.5) * tak.L / n); let best = null, bd = 2500;
-    for (const q of prive.punten) { const d = afstand(q.xy, m); if (d < bd) { bd = d; best = q; } }
-    p = best; prive.cache.set(sleutel, p);
-  }
-  if (!p) return null;
-  const st = privePuntStroom(prive.omg || {}, p, t); if (!st) return null;
-  const r = richtingOpTak(tak, s);
-  return { v: (st.u * r[0] + st.v * r[1]) * KN, soort: 'astronomisch', bron: 'prive', methode: st.methode };
-}
-
 // ---- bron/ui/10_taal.js ----
 // Teksten van de pagina in het Nederlands en Engels. Meldingen uit de rekenkern zijn (nog) alleen Nederlands.
 const TEKSTEN = {
@@ -1993,14 +1872,14 @@ const TEKSTEN = {
     schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Doorvaarthoogte (m)',
     hoogteGestreken: 'Gestreken mast (m, leeg = n.v.t.)', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
-    tot: 'Tot', toevoegen: 'Toevoegen', eigenStroom: 'Eigen stroomgegevens laden…', bestandKiezen: 'Bestanden kiezen…', vergeet: 'Vergeten',
+    tot: 'Tot', toevoegen: 'Toevoegen',
     versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen',
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
     alternatieven: 'Andere routes', kies: 'kies', laatsteVertrek: 'Laatste vertrek', uiterlijk: 'aankomen uiterlijk', rekenen: 'Rekenen…',
     geenRoute: 'Geen route gevonden', mee: 'mee', tegen: 'tegen', past: 'past', getij: 'wachten op lager water', opening: 'opening nodig',
     bediend: 'bediend', wachten: 'wachten op bediening', onbekend: 'onbekend, zelf controleren', ruimte: 'ruimte', vrijeHoogte: 'vrije hoogte',
     water: 'waterstand', aanvragen: 'aanvragen om', donker: 'donker', geenStroom: 'zonder stroomgegevens', gegevensOud: 'gegevens van',
-    offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', priveAan: 'eigen stroomgegevens', kiesVertrek: 'kies deze vertrektijd'
+    offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
   en: {
     titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map',
@@ -2015,14 +1894,14 @@ const TEKSTEN = {
     schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft (m)',
     hoogteGestreken: 'Mast lowered (m, empty = n/a)', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
     bewaar: 'Save', rekenGestreken: 'Calculate with mast lowered', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
-    tot: 'Until', toevoegen: 'Add', eigenStroom: 'Load own current data…', bestandKiezen: 'Choose files…', vergeet: 'Forget',
+    tot: 'Until', toevoegen: 'Add',
     versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources',
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
     alternatieven: 'Other routes', kies: 'choose', laatsteVertrek: 'Latest departure', uiterlijk: 'arrive by', rekenen: 'Calculating…',
     geenRoute: 'No route found', mee: 'fair', tegen: 'foul', past: 'clear', getij: 'wait for lower water', opening: 'opening needed',
     bediend: 'operated', wachten: 'wait for operation', onbekend: 'unknown, check yourself', ruimte: 'clearance', vrijeHoogte: 'air gap',
     water: 'water level', aanvragen: 'request at', donker: 'dark', geenStroom: 'without current data', gegevensOud: 'data from',
-    offline: 'offline', gegevensVers: 'data', hier: 'My location', priveAan: 'own current data', kiesVertrek: 'choose this departure'
+    offline: 'offline', gegevensVers: 'data', hier: 'My location', kiesVertrek: 'choose this departure'
   }
 };
 let TAAL = localStorage.getItem('rijnmond.taal') || (navigator.language?.startsWith('nl') ? 'nl' : 'nl');
@@ -2035,14 +1914,14 @@ function zetTaal(taal) {
 }
 
 // ---- bron/ui/20_staat.js ----
-// Toestand van de pagina: netwerk, plaatsen, schepen, omgeving (waterstand en stroming), privé-laag en stremmingen.
+// Toestand van de pagina: netwerk, plaatsen, schepen, omgeving (waterstand en stroming) en stremmingen.
 // Alles wat bewaard wordt, staat alleen in deze browser (localStorage); er wordt niets verstuurd.
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const G = JSON.parse($('gegevens').textContent);
 const NET = maakNet(G.netwerk);
 if (G.atlas) zetAtlas(NET, G.atlas);   // open stroomatlas: stroom na de RWS-verwachting
-const S = { omg: null, prive: null, route: null, alternatieven: [], hier: null, online: true, bezig: false,
+const S = { omg: null, route: null, alternatieven: [], hier: null, online: true, bezig: false,
   vensters: null, gekozen: null, schuif: 0, snelDelta: 0, wijs: null };   // vensters: { sleutel, tijdvak, reeks, vensters }; gekozen: { basis, venster }
 
 const opslag = {
@@ -2127,20 +2006,9 @@ async function laadOmgeving({ voortgang } = {}) {
   }
   if (!omg) return { fout: fout || 'geen gegevens' };
   S.omg = omg; omg.stremmingen = STREMMINGEN;
-  if (S.prive) { omg.prive = S.prive; S.prive.omg = omg; }
   return { omg, fout };
 }
 
-// ---- privé-laag (eigen stroomgegevens met licentie): alleen in deze browser ----
-function laadPriveUitOpslag() {
-  const j = opslag.lees('prive', null); if (!j) return;
-  try { zetPrive(maakPrive([j])); } catch (e) { console.warn('privé-laag niet te lezen', e); }
-}
-function zetPrive(p) {
-  S.prive = p;
-  if (S.omg) { S.omg.prive = p; if (p) p.omg = S.omg; }
-  toonKop();
-}
 
 // ---- tijd in invoervelden (lokale tijd Europe/Amsterdam) ----
 const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
@@ -2150,7 +2018,7 @@ const dk = t => dagKlok(t, TAAL);
 const cm = m => Math.round(m * 100);
 const pauze = () => new Promise(r => setTimeout(r, 0));
 
-// ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
+// ---- kopbalk: schip, versheid van de gegevens ----
 function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
@@ -2164,7 +2032,6 @@ function toonKop() {
     const tekst = S.omg.uitCache ? `${tt('offline')} · ${tt('gegevensOud')} ${dk(Date.parse(S.omg.opgehaald))}` : `${tt('gegevensVers')} ${klok(Date.parse(S.omg.opgehaald))} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
     k.textContent = tekst; k.className = 'chip' + (S.omg.uitCache || oud > 6 * UUR || rmmOud > 18 * UUR ? ' let' : '');
   }
-  const p = $('kopPrive'); p.hidden = !S.prive; if (S.prive) p.textContent = `${tt('priveAan')} (${S.prive.punten.length})`;
 }
 
 // ---- bron/ui/30_reis.js ----
@@ -2206,7 +2073,7 @@ function toonModus() {
   const a = $('modus').value !== 'vensters';   // aankomen vóór of vertrek op: dag en tijd
   $('dagVeld').hidden = a; $('tijdVeld').hidden = !a;
 }
-const vensterSleutel = r => [r.vanId, r.naarId, middernacht(r.dag), SCHEPEN.actief, JSON.stringify(rekenSchip()), STREMMINGEN.length, !!S.prive, S.omg?.opgehaald].join('|');
+const vensterSleutel = r => [r.vanId, r.naarId, middernacht(r.dag), SCHEPEN.actief, JSON.stringify(rekenSchip()), STREMMINGEN.length, S.omg?.opgehaald].join('|');
 
 async function bereken() {
   if (S.bezig) return;
@@ -2439,7 +2306,7 @@ function toonUitkomst(h, laatste) {
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...extra];
   if (S.omg?.uitCache) w.unshift(TAAL === 'nl' ? `Geen internet: gerekend met gegevens van ${dk(Date.parse(S.omg.opgehaald))}.` : `Offline: using data from ${dk(Date.parse(S.omg.opgehaald))}.`);
-  if (h.aankomst > (S.omg.rmm.tot || 0) && !S.prive) w.push(h.soorten?.atlas
+  if (h.aankomst > (S.omg.rmm.tot || 0)) w.push(h.soorten?.atlas
     ? (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de RWS-stroomverwachting: daar is gerekend met de stroomatlas (astronomisch getij, zonder rivierafvoer en wind); buiten het atlasgebied zonder stroom.' : 'Part of the trip is beyond the RWS current forecast: the current atlas is used there (astronomical tide, no river discharge or wind).')
     : (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de stroomverwachting: daar is gerekend zonder stroom.' : 'Part of the trip is beyond the current forecast: no current used there.'));
   if (S.snelDelta) w.push(TAAL === 'nl' ? `Wat als: gerekend met ${snelheidTekst(rekenSchip().snelheid)} in plaats van ${snelheidTekst(actiefSchip().snelheid)}.` : `What if: computed with ${snelheidTekst(rekenSchip().snelheid)}.`);
@@ -2717,7 +2584,7 @@ function kaartKlik(ll) {
 }
 
 // ---- bron/ui/80_schip.js ----
-// Schip invoeren en bewaren (alleen in deze browser), deellink, stremmingen en de privé-laag (eigen stroomgegevens).
+// Schip invoeren en bewaren (alleen in deze browser), deellink en stremmingen.
 function toonSchip() {
   const optie = s => `<option value="${s.id}">${esc(s.naam)}${schipCompleet(s) ? '' : (TAAL === 'nl' ? ' (gegevens invullen)' : ' (enter details)')}</option>`;
   const eigen = SCHEPEN.lijst.filter(s => !s.bekend), bekend = SCHEPEN.lijst.filter(s => s.bekend);
@@ -2788,19 +2655,6 @@ function voegStremmingToe() {
   zetStremmingen(); toonStremmingen(); S.vensters = null;
 }
 
-// ---- privé-laag: NLTides-export (XML) of het privé-bestand (JSON) inladen ----
-async function laadPriveBestanden(files) {
-  const invoer = [];
-  try {
-    for (const f of files) { const tekst = await f.text(); invoer.push(/^\s*[{[]/.test(tekst) ? JSON.parse(tekst) : tekst); }
-    const p = maakPrive(invoer);
-    zetPrive(p); S.vensters = null;
-    const bewaard = opslag.zet('prive', priveNaarJson(p));
-    melding($('priveMelding'), `${p.punten.length} ${TAAL === 'nl' ? 'punt(en) geladen' : 'point(s) loaded'}${p.van ? `, ${dk(p.van)} – ${dk(p.tot)}` : ''}. ${esc(p.bron)}. ${bewaard ? (TAAL === 'nl' ? 'Bewaard in deze browser.' : 'Saved in this browser.') : (TAAL === 'nl' ? 'Te groot om te bewaren: na herladen opnieuw kiezen.' : 'Too large to save.')}`, 'ok');
-  } catch (e) { melding($('priveMelding'), esc(e.message), 'fout'); }
-}
-function vergeetPrive() { opslag.weg('prive'); zetPrive(null); if (S.omg) S.omg.prive = null; S.vensters = null; melding($('priveMelding'), TAAL === 'nl' ? 'Eigen stroomgegevens verwijderd.' : 'Own current data removed.', 'ok'); }
-
 // ---- bron/ui/85_bronnen.js ----
 // Versheid van de gegevens en bronvermelding (harde eis, ONTWERP §9).
 function toonVersheid() {
@@ -2818,7 +2672,6 @@ function toonVersheid() {
       <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
       ${b.osm ? `<dt>${TAAL === 'nl' ? 'Havens (maximale lengte)' : 'Harbours (maximum length)'}</dt><dd>VIN + © OpenStreetMap-bijdragers (ODbL), ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(b.osm.opgehaald))}</dd>` : ''}
       ${G.atlas ? `<dt>${TAAL === 'nl' ? 'Stroom na de verwachting' : 'Current after the forecast'}</dt><dd>${TAAL === 'nl' ? 'stroomatlas uit RWS-modelruns' : 'current atlas from RWS model runs'} ${dagTekst(G.atlas.periode.van)} – ${dagTekst(G.atlas.periode.tot)}, ${G.atlas.punten.length} ${TAAL === 'nl' ? 'rekenpunten' : 'points'}</dd>` : ''}
-      ${S.prive ? `<dt>${TAAL === 'nl' ? 'Eigen stroomgegevens' : 'Own current data'}</dt><dd>${S.prive.punten.length} ${TAAL === 'nl' ? 'punten' : 'points'}${S.prive.van ? `, ${dk(S.prive.van)} – ${dk(S.prive.tot)}` : ''} · ${esc(S.prive.bron)}</dd>` : ''}
       ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}
     </dl>
     ${o.fouten.length ? `<div class="melding let">${o.fouten.length} ${TAAL === 'nl' ? 'reeks(en) niet opgehaald' : 'series not fetched'}</div>` : ''}
@@ -2840,8 +2693,7 @@ function dagTekst(iso) { const l = lokaal(Date.parse(iso)); return `${l.d}-${l.m
 function toonBronnen() {
   const b = G.netwerk.bron;
   const stempel = { 0: S.omg ? dk(Date.parse(S.omg.opgehaald)) : '–', 1: S.omg?.rmm.analyse ? 'run ' + dk(Date.parse(S.omg.rmm.analyse)) : (b.rmm?.run ? 'run ' + dk(Date.parse(b.rmm.run)) : '–'), 2: dk(Date.parse(b.vin.opgehaald)), 3: S.wind ? dk(S.wind.opgehaald) : '–' };
-  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.${stempel[i] ? ` ${TAAL === 'nl' ? 'Tijdstempel' : 'Timestamp'}: ${stempel[i]}.` : ''}</li>`).join('')}
-    ${S.prive ? `<li><b>${TAAL === 'nl' ? 'Eigen stroomgegevens (privé-laag)' : 'Own current data (private layer)'}</b>: ${esc(S.prive.bron)}. ${TAAL === 'nl' ? 'Alleen in deze browser, voor eigen gebruik.' : 'Only in this browser, for own use.'}</li>` : ''}</ul>`;
+  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.${stempel[i] ? ` ${TAAL === 'nl' ? 'Tijdstempel' : 'Timestamp'}: ${stempel[i]}.` : ''}</li>`).join('')}</ul>`;
   $('uitleg').innerHTML = TAAL === 'nl' ? `<h2>Uitleg</h2>
     <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
     <ul><li><b>Bruggen</b>: vrije hoogte = onderkant brug (m NAP) − waterstand ter plekke (m NAP). De brug past als de vrije hoogte minstens de doorvaarthoogte is. Standaard zit er <b>geen marge</b> in; op het tabblad Reis kun je een gewenste speling (cm) opgeven: dan past de brug pas als er minstens die speling overblijft. De getoonde ruimte in cm is wat er boven de doorvaarthoogte overblijft; de schipper beslist. Past de brug niet, dan kiest de tool het snelste van: wachten op lager water of een opening binnen de bedientijd. De voormelding telt niet mee in de reistijd: het reisplan toont wanneer je de opening moet aanvragen. Is een brug bij hoogwater te laag, dan staat erbij in welk tijdsvenster hij zonder opening te passeren is. Vaarwegen met minstens 1 m kielspeling worden niet apart vermeld.</li>
@@ -2935,8 +2787,6 @@ function koppel() {
   $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
-  $('priveBestand').onchange = e => laadPriveBestanden([...e.target.files]);
-  $('priveWeg').onclick = vergeetPrive;
   $('ververs').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
   addEventListener('online', () => ververs());
 }
@@ -2974,7 +2824,7 @@ async function start() {
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);
-  laadPriveUitOpslag();
+  opslag.weg('prive'); // eigen stroomgegevens laden is vervallen (08-12-2026): oude opslag opruimen
   await ververs();
   if (S.omg) {
     await bereken();
