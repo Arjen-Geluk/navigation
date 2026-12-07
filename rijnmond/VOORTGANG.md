@@ -20,6 +20,12 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **kaart, reis en stroomatlas samen** (verzoek Arjen, 1.4): het tabblad Stroomatlas is opgegaan in Kaart.
+  Knop *Reis weergeven* (alleen met een geplande reis): aan = route (stroom mee/tegen), bruggen en sluizen, bootje met de
+  stroom ter plekke en de stroompijlen; −30/+30 min en de schuif verplaatsen het bootje per half uur over de route
+  (vertrek … aankomst), kaart niet begrensd. Uit = alleen de stroomatlas, kaart begrensd tot het atlasgebied, per half uur
+  van HW−6 tot HW+6 HvH (−/+30 min lopen door naar het vorige of volgende HW), knop Nu. Aanwijzen op de kaart laat de
+  kaart tijdelijk vrij. Uitleg bijgewerkt.
 - 08-12-2026: **versie 1.4, vensterlijst per dag en dagdeel** (verzoek Arjen, eerst als schets, daarna akkoord): voor de
   snelle check "donderdagavond of vrijdagochtend?". Per dag en dagdeel (nacht 00–04 hoort bij de dag ervoor, vroeg,
   ochtend, middag, avond) één regel per venster: één vertrektijd (± 15 min), aankomst en reisduur, "HW HvH 17h45 (vertrek

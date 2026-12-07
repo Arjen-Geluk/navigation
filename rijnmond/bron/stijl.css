@@ -166,7 +166,6 @@ input.kort{width:90px}
 
 /* ---- kaart ---- */
 #kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
-#atlasKaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
 .atlasgetal{font:600 11px/14px system-ui,sans-serif;color:#0b2545;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}

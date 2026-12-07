@@ -45,7 +45,7 @@ function toonBronnen() {
     <li>Tik op een venster om het te kiezen: het klapt open met de route en alle bruggen en sluizen. Daarna naar het <b>Reisplan</b>: de route, de stroming per stuk en elke brug en sluis met de ruimte. Met de schuif zie je wat eerder of later vertrekken (per 30 minuten, tot 4 uur) of sneller of langzamer varen oplevert.</li></ol>
     <h3>Goed om te weten</h3>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding.</li>
-    <li><b>Stroomatlas</b>: de stroom per uur ten opzichte van HW Hoek van Holland. Met een geplande reis toont <i>Vertrek</i> waar je schip op dat uur is en welke stroom het daar heeft; met +1 u volg je de reis.</li>
+    <li><b>Kaart</b>: de stroompijlen uit de stroomatlas, per half uur. Met <i>Reis weergeven</i> aan zie je ook de route en het bootje: met −30 en +30 min schuift het bootje over de route, met de stroom ter plekke. Zet je het uit, dan zie je alleen de stroomatlas rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland.</li>
     <li><b>Speling bruggen</b> (tabblad Reis): extra marge onder bruggen.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> een hele reis.</li>
     <li><b>Stremmingen</b> staan er niet automatisch in: lees de berichten aan de scheepvaart op vaarweginformatie.nl (link onder Schip) en voer een stremming daar zelf in; de tool wacht dan of kiest een andere route.</li>

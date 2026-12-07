@@ -845,7 +845,6 @@ input.kort{width:90px}
 
 /* ---- kaart ---- */
 #kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
-#atlasKaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
 .atlasgetal{font:600 11px/14px system-ui,sans-serif;color:#0b2545;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
@@ -891,7 +890,6 @@ footer{padding-bottom:24px}
       <button data-tab="reis" role="tab" data-t="tabReis">Reis</button>
       <button data-tab="plan" role="tab" data-t="tabPlan">Reisplan</button>
       <button data-tab="kaart" role="tab" data-t="tabKaart">Kaart</button>
-      <button data-tab="atlas" role="tab" data-t="tabAtlas">Stroomatlas</button>
       <button data-tab="schip" role="tab" data-t="tabSchip">Schip</button>
       <button data-tab="bronnen" role="tab" data-t="tabBronnen">Bronnen &amp; uitleg</button>
     </nav>
@@ -969,24 +967,15 @@ footer{padding-bottom:24px}
     </div>
   </section>
 
-  <!-- ======== kaart ======== -->
+  <!-- ======== kaart: reis en stroomatlas (08-12-2026) ======== -->
   <section class="tab" id="tab-kaart" hidden>
     <div class="paneel">
       <div class="melding let" id="wijsMelding" hidden></div>
+      <div class="tijdschuif"><button type="button" class="knop klein" id="reisKnop" aria-pressed="true" hidden>Reis weergeven: aan</button><button type="button" class="knop stil klein" id="kaartNu">Nu</button><button type="button" class="knop stil klein" id="kaartMin" aria-label="een half uur eerder">−30 min</button><input type="range" id="schuif" min="-12" max="12" step="1" value="0" aria-label="tijd per half uur"><button type="button" class="knop stil klein" id="kaartPlus" aria-label="een half uur later">+30 min</button><b id="schuiftijd" class="num"></b></div>
       <div id="kaart"></div>
-      <div class="tijdschuif"><input type="range" id="schuif" min="0" max="1000" value="0" aria-label="tijd"><span id="schuiftijd" class="num"></span></div>
-      <div class="legenda"><span><i style="background:var(--stroom-mee)"></i> <span data-t="stroomMee">stroom mee</span></span><span><i style="background:var(--stroom-tegen)"></i> <span data-t="stroomTegen">stroom tegen</span></span><span><i style="background:var(--stroom-geen)"></i> <span data-t="stroomGeen">geen of onbekende stroom</span></span>
-        <span><span class="st groen"></span><span data-t="kwGroen">brug/sluis: vrij</span></span><span><span class="st oranje"></span><span data-t="kwOranje">opening of wachten</span></span><span><span class="st rood"></span><span data-t="kwRood">onbekend of niet te passeren</span></span></div>
-      <p class="sub" id="kaartInfo"></p>
-    </div>
-  </section>
-
-  <section class="tab" id="tab-atlas" hidden>
-    <div class="paneel">
-      <div class="tijdschuif"><button type="button" class="knop stil klein" id="atlasNu" data-t="nu">Nu</button><button type="button" class="knop stil klein" id="atlasVertrek" data-t="vertrek" hidden>Vertrek</button><button type="button" class="knop stil klein" id="atlasMin" aria-label="een uur eerder">−1 u</button><input type="range" id="atlasUur" min="-6" max="6" step="1" value="0" aria-label="uur t.o.v. HW Hoek van Holland"><button type="button" class="knop stil klein" id="atlasPlus" aria-label="een uur later">+1 u</button><b id="atlasUurTekst" class="num"></b></div>
-      <div id="atlasKaart"></div>
-      <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge</span></span></div>
-      <p class="sub" id="atlasInfo"></p>
+      <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge</span></span>
+        <span class="alleenReis"><i style="background:var(--stroom-mee)"></i> <span data-t="stroomMee">stroom mee</span></span><span class="alleenReis"><i style="background:var(--stroom-tegen)"></i> <span data-t="stroomTegen">stroom tegen</span></span>
+        <span class="alleenReis"><span class="st groen"></span><span data-t="kwGroen">brug/sluis: vrij</span></span><span class="alleenReis"><span class="st oranje"></span><span data-t="kwOranje">opening of wachten</span></span><span class="alleenReis"><span class="st rood"></span><span data-t="kwRood">onbekend of niet te passeren</span></span></div>
     </div>
   </section>
 
@@ -2698,65 +2687,61 @@ function maakIcs() {
 }
 
 // ---- bron/ui/60_kaart.js ----
-// Kaart (Leaflet, zoals de getijkaart): route gekleurd naar stroom mee/tegen, bruggen en sluizen, tijdschuif met bootje.
+// Kaart (Leaflet, zoals de getijkaart) met reis en stroomatlas (08-12-2026, zie 62_atlaskaart.js): route gekleurd naar
+// stroom mee/tegen, bruggen en sluizen, bootje per half uur, en de stroompijlen van dat moment.
 const K = { kaart: null, route: null, kw: null, boot: null, hier: null, wijs: null };
 function maakKaart() {
   if (K.kaart) { K.kaart.invalidateSize(); return; }
-  K.kaart = L.map('kaart', { zoomControl: true, attributionControl: true }).setView([51.88, 4.55], 10);
+  K.kaart = L.map('kaart', { zoomControl: true, attributionControl: true, zoomSnap: 0.25 }).setView([51.88, 4.55], 10);
   const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(K.kaart);
   const lucht = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' });
   const zee = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenSeaMap' }).addTo(K.kaart);
   L.control.layers({ Kaart: topo, Luchtfoto: lucht }, { OpenSeaMap: zee }).addTo(K.kaart);
+  A.laag = L.layerGroup().addTo(K.kaart);   // stroompijlen onder de route
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
+  K.kaart.on('zoomend', tekenAtlas);
   kaartRoute(); kaartHier(); toonWijs();
 }
 const kleurVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// route, bruggen en sluizen (alleen met Reis weergeven aan); daarna de kaart begrenzen of op de route zetten, tijd op het vertrek
 function kaartRoute() {
   if (!K.kaart) return;
-  K.route?.remove(); K.kw?.remove(); K.boot?.remove(); K.route = K.kw = K.boot = null;
-  const h = S.route; if (!h) return;
-  K.route = L.layerGroup().addTo(K.kaart); K.kw = L.layerGroup().addTo(K.kaart);
-  const kl = { mee: kleurVar('--stroom-mee'), tegen: kleurVar('--stroom-tegen'), geen: kleurVar('--stroom-geen') };
-  const cat = c => c > 0.1 ? 'mee' : c < -0.1 ? 'tegen' : 'geen';
-  let stuk = [], huidig = null;
-  const sluit = () => { if (stuk.length > 1) L.polyline(stuk, { color: kl[huidig], weight: 6, opacity: 0.9 }).addTo(K.route); };
-  let vorig = null;
-  for (let i = 0; i < h.spoor.length; i++) {
-    const [, xy, c] = h.spoor[i], ll = naarLL(xy).reverse();
-    if (i === 0) stuk = [ll];
-    else {
-      const k = cat(c);
-      if (huidig && k !== huidig) { sluit(); stuk = [vorig]; }
-      huidig = k; stuk.push(ll);
+  K.route?.remove(); K.kw?.remove(); K.route = K.kw = null;
+  const h = S.route;
+  if (h && A.reis) {
+    K.route = L.layerGroup().addTo(K.kaart); K.kw = L.layerGroup().addTo(K.kaart);
+    const kl = { mee: kleurVar('--stroom-mee'), tegen: kleurVar('--stroom-tegen'), geen: kleurVar('--stroom-geen') };
+    const cat = c => c > 0.1 ? 'mee' : c < -0.1 ? 'tegen' : 'geen';
+    let stuk = [], huidig = null, vorig = null;
+    const sluit = () => { if (stuk.length > 1) L.polyline(stuk, { color: kl[huidig], weight: 6, opacity: 0.85 }).addTo(K.route); };
+    for (let i = 0; i < h.spoor.length; i++) {
+      const [, xy, c] = h.spoor[i], ll = naarLL(xy).reverse();
+      if (i === 0) stuk = [ll];
+      else {
+        const k = cat(c);
+        if (huidig && k !== huidig) { sluit(); stuk = [vorig]; }
+        huidig = k; stuk.push(ll);
+      }
+      vorig = ll;
     }
-    vorig = ll;
+    sluit();
+    for (const g of (S.relevant?.tonen || h.gebeurtenissen)) {
+      if (!g.ll) continue;
+      const [k, woord] = kaartStatus(g);
+      L.circleMarker([g.ll[1], g.ll[0]], { radius: 8, color: '#fff', weight: 2, fillColor: kleurVar('--band-' + (k === 'grijs' ? 'oranje' : k)), fillOpacity: 1 })
+        .bindPopup(`<b>${esc(g.naam)}</b><br>${esc(woord)}${g.ruimte != null ? `<br>${tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.regel?.spelingHW != null ? `<br>${esc(regelTekst(g))}` : ''}<br>${dk(g.tAan)}`).addTo(K.kw);
+    }
   }
-  sluit();
-  for (const g of (S.relevant?.tonen || h.gebeurtenissen)) {
-    if (!g.ll) continue;
-    const [k, woord] = kaartStatus(g);
-    L.circleMarker([g.ll[1], g.ll[0]], { radius: 8, color: '#fff', weight: 2, fillColor: kleurVar('--band-' + (k === 'grijs' ? 'oranje' : k)), fillOpacity: 1 })
-      .bindPopup(`<b>${esc(g.naam)}</b><br>${esc(woord)}${g.ruimte != null ? `<br>${tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.regel?.spelingHW != null ? `<br>${esc(regelTekst(g))}` : ''}<br>${dk(g.tAan)}`).addTo(K.kw);
-  }
-  K.boot = L.marker(naarLL(h.spoor[0][1]).reverse(), { icon: L.divIcon({ className: 'bootje', iconSize: [16, 16] }) }).addTo(K.kaart);
-  K.kaart.fitBounds(L.latLngBounds(h.spoor.map(p => naarLL(p[1]).reverse())).pad(0.1));
-  $('schuif').value = 0; schuif();
+  // nieuwe reis of Reis weergeven omgezet: kaart opnieuw begrenzen of op de route zetten en de tijd op het vertrek (of nu);
+  // anders (bijv. ander thema) alleen opnieuw tekenen op het gekozen tijdstip
+  const nieuw = h !== K.getoond || A.reis !== K.reisGetoond || A.t == null;
+  K.getoond = h; K.reisGetoond = A.reis;
+  if (nieuw) { kaartGrens(); kaartNu(); } else tekenKaartTijd();
 }
 function kaartHier() {
   if (!K.kaart || !S.hier) return;
   K.hier?.remove();
   K.hier = L.circleMarker([S.hier.ll[1], S.hier.ll[0]], { radius: 7, color: kleurVar('--accent'), weight: 3, fillOpacity: 0.3 }).bindPopup(esc(S.hier.naam)).addTo(K.kaart);
-}
-function schuif() {
-  const h = S.route; if (!h) { $('schuiftijd').textContent = ''; return; }
-  const t = h.vertrek + (+$('schuif').value / 1000) * h.reistijd, sp = h.spoor;
-  let i = 0; while (i < sp.length - 2 && sp[i + 1][0] < t) i++;
-  const a = sp[i], b = sp[i + 1] || a, f = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0;
-  const xy = [a[1][0] + f * (b[1][0] - a[1][0]), a[1][1] + f * (b[1][1] - a[1][1])];
-  K.boot?.setLatLng(naarLL(xy).reverse());
-  const tr = h.trajecten.find(x => t >= x.t0 && t <= x.t1), c = b[2] / KN;
-  $('schuiftijd').textContent = `${dk(t)}${tr ? ' · ' + tr.naam : ''} · ${Math.abs(c) < 0.05 ? '0 kn' : `${komma(Math.abs(c), 1)} kn ${c > 0 ? tt('mee') : tt('tegen')}`}`;
-  $('kaartInfo').textContent = TAAL === 'nl' ? 'Schuif door de tijd: het bootje volgt de route met de berekende snelheid over de grond.' : 'Slide through time: the boat follows the route at the computed speed over ground.';
 }
 
 // ---- aanwijzen op de kaart (1.1): vertrekpunt, bestemming of thuishaven; springt naar een haven (≤ 500 m) of naar de vaarweg ----
@@ -2770,7 +2755,7 @@ function toonWijs() {
   m.hidden = !S.wijs;
   m.innerHTML = S.wijs ? `${TAAL === 'nl' ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${TAAL === 'nl' ? 'De keuze springt naar de dichtstbijzijnde haven (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest harbour (within 500 m) or else to the fairway.'} <button type="button" class="knop stil klein" id="wijsStop">${TAAL === 'nl' ? 'annuleren' : 'cancel'}</button>` : '';
   if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; toonWijs(); };
-  if (K.kaart) K.kaart.getContainer().style.cursor = S.wijs ? 'crosshair' : '';
+  if (K.kaart) { K.kaart.getContainer().style.cursor = S.wijs ? 'crosshair' : ''; kaartGrens(); }
 }
 function kaartKlik(ll) {
   if (!S.wijs) return;
@@ -2791,11 +2776,17 @@ function kaartKlik(ll) {
 }
 
 // ---- bron/ui/62_atlaskaart.js ----
-// Tabblad Stroomatlas (verzoek Arjen 08-12-2026, eerst als opzet): per uur t.o.v. HW Hoek van Holland een kaart met de stroom
-// uit de open stroomatlas (gegevens/atlas.json), met de spring/doodtij-weging van dat tijdstip. Pijlen langs de rivieras:
-// lengte en kleur naar de snelheid, het getal in knopen. Gestippeld = grote foutmarge. Dezelfde correctie als in het rekenen
-// (factor en verschuiving per groep).
-const A = { kaart: null, laag: null, uur: 0, t: null, hw: null };
+// Kaart met reis en stroomatlas (verzoek Arjen 08-12-2026: kaart, reis en stroomatlas samen op één tabblad).
+// Eén Leaflet-kaart (60_kaart.js) met de stroompijlen uit de open stroomatlas (gegevens/atlas.json) erop, per half uur.
+//  - Reis weergeven (aan, alleen met een geplande reis): de route (stroom mee/tegen), bruggen en sluizen, en het bootje; de
+//    schuif loopt in stappen van een half uur van vertrek tot aankomst, het bootje schuift over de route mee, de pijlen
+//    tonen de stroom op dat moment. De kaart is niet begrensd (de route kan buiten het atlasgebied lopen).
+//  - Reis weergeven uit: alleen de stroomatlas; de kaart is begrensd tot het atlasgebied en de schuif loopt per half uur
+//    van HW−6 tot HW+6 Hoek van Holland; −/+ 30 min lopen door naar het vorige of volgende HW.
+// Pijlen langs de rivieras: lengte en dikte naar de snelheid, gestippeld = grote foutmarge; dezelfde correctie als in het
+// rekenen (factor en verschuiving per groep).
+const HALF = 30 * MIN;
+const A = { laag: null, t: null, hw: null, reis: true, gebied: null, richting: null };
 
 // richting van oplopende km per rekenpunt: naar het volgende punt van dezelfde tak (of weg van het vorige)
 function atlasRichtingen() {
@@ -2819,34 +2810,59 @@ function atlasKn(p, u, w) {
   const x = Math.max(0, Math.min(12, u + 6 - (p.g?.verschuiving_min || 0) / 60)), k = Math.min(11, Math.floor(x));
   return (p.g?.factor ?? 1) * atlasWaarde(p, { k, f: x - k, w }) / KN;
 }
-const atlasWeging = () => getijWeging(A.t ?? Date.now());
 
-function maakAtlasKaart() {
-  if (!NET.atlas) { $('atlasInfo').textContent = TAAL === 'nl' ? 'De stroomatlas is niet geladen.' : 'The current atlas is not loaded.'; return; }
-  if (A.kaart) { A.kaart.invalidateSize(); tekenAtlas(); return; }
-  // kaart begrensd tot het atlasgebied (met wat rand): niet weg te schuiven, niet verder uit te zoomen dan het hele gebied
-  const ll = [...NET.atlas.punten.values()].map(p => [p.ll[1], p.ll[0]]), gebied = L.latLngBounds(ll).pad(0.08);
-  A.kaart = L.map('atlasKaart', { zoomControl: true, maxBounds: gebied, maxBoundsViscosity: 1, zoomSnap: 0.25 });
-  A.kaart.fitBounds(gebied); A.kaart.setMinZoom(A.kaart.getBoundsZoom(gebied));
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri' }).addTo(A.kaart);
-  A.laag = L.layerGroup().addTo(A.kaart);
-  A.kaart.on('zoomend', tekenAtlas);
-  atlasNu(); tekenAtlas();
+// het atlasgebied (met wat rand); null zonder atlas
+function atlasGebied() {
+  if (!A.gebied && NET.atlas) A.gebied = L.latLngBounds([...NET.atlas.punten.values()].map(p => [p.ll[1], p.ll[0]])).pad(0.08);
+  return A.gebied;
+}
+const reisAan = () => !!S.route && A.reis;
+
+// kaart begrenzen (alleen stroomatlas) of vrijlaten (reis, of aanwijzen op de kaart)
+function kaartGrens() {
+  const k = K.kaart, g = atlasGebied(); if (!k) return;
+  if (!reisAan() && g && !S.wijs) {
+    k.setMinZoom(0); k.options.maxBoundsViscosity = 1; k.setMaxBounds(g);
+    k.fitBounds(g); k.setMinZoom(k.getBoundsZoom(g));
+  } else {
+    k.setMaxBounds(null); k.setMinZoom(7);
+    if (reisAan()) k.fitBounds(L.latLngBounds(S.route.spoor.map(p => naarLL(p[1]).reverse())).pad(0.1));
+  }
 }
 
-// A.t: het tijdstip; A.hw = het dichtstbijzijnde HW Hoek van Holland (astronomisch); A.uur = heel uur t.o.v. dat HW (schuif)
-function atlasZet(t) {
-  const hw = naasteHW(hwAstro(S.omg), t);
-  A.hw = hw; A.t = t; A.uur = hw ? Math.max(-6, Math.min(6, Math.round((t - hw.t) / UUR))) : 0;
-  $('atlasUur').value = A.uur;
+// ---- tijd: A.t, met het dichtstbijzijnde HW Hoek van Holland (astronomisch) in A.hw ----
+function kaartTijd(t) {
+  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null;
+  const h = S.route, s = $('schuif');
+  if (reisAan()) {   // per half uur vanaf het vertrek; de laatste stap is de aankomst
+    s.min = 0; s.max = Math.ceil(h.reistijd / HALF);
+    s.value = t >= h.aankomst ? s.max : Math.round((t - h.vertrek) / HALF);
+  } else {           // per half uur t.o.v. HW
+    s.min = -12; s.max = 12;
+    s.value = A.hw ? Math.max(-12, Math.min(12, Math.round((t - A.hw.t) / HALF))) : 0;
+  }
+  tekenKaartTijd();
 }
-// Nu: het hele uur t.o.v. HW rond dit moment
-function atlasNu() { atlasZet(Date.now()); if (A.hw) A.t = A.hw.t + A.uur * UUR; }
-// Vertrek: het vertrek van de geplande reis; +1/−1 u volgen dan de reis uur voor uur
-function atlasVertrek() { if (S.route) { atlasZet(S.route.vertrek); tekenAtlas(); } }
-// een uur verder of terug; voorbij HW±6 gaat het door naar het vorige of volgende HW
-function atlasStap(d) { atlasZet((A.t ?? Date.now()) + d * UUR); tekenAtlas(); }
-function atlasSchuif(u) { if (A.hw) { A.uur = u; A.t = A.hw.t + u * UUR; } else A.uur = u; tekenAtlas(); }
+// Vertrek (met reis) of Nu: het halve uur rond dit moment (zonder reis)
+function kaartNu() {
+  if (reisAan()) return kaartTijd(S.route.vertrek);
+  kaartTijd(Math.round(Date.now() / HALF) * HALF);
+}
+// een half uur verder of terug; met reis binnen vertrek … aankomst, zonder reis voorbij HW±6 door naar het vorige of volgende HW
+function kaartStap(d) {
+  const h = S.route;
+  if (reisAan()) return kaartTijd(Math.max(h.vertrek, Math.min(h.aankomst, (A.t ?? h.vertrek) + d * HALF)));
+  kaartTijd((A.t ?? Date.now()) + d * HALF);
+}
+function kaartSchuif(v) {
+  const h = S.route;
+  if (reisAan()) return kaartTijd(Math.min(h.aankomst, h.vertrek + v * HALF));
+  kaartTijd(A.hw ? A.hw.t + v * HALF : Date.now());
+}
+// knop Reis weergeven: aan = route, bootje en stroompijlen; uit = alleen de stroomatlas, kaart begrensd
+function zetReis(aan) {
+  A.reis = aan; kaartRoute(); kaartGrens(); kaartNu();
+}
 
 // plek op de geplande reis op tijdstip t: { xy, c (m/s, + = mee), traject } of null buiten de reis
 function reisPlek(h, t) {
@@ -2855,29 +2871,44 @@ function reisPlek(h, t) {
   const a = sp[i], b = sp[i + 1] || a, f = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0;
   return { xy: [a[1][0] + f * (b[1][0] - a[1][0]), a[1][1] + f * (b[1][1] - a[1][1])], c: b[2], traject: h.trajecten.find(x => t >= x.t0 && t <= x.t1) };
 }
-function tekenAtlasReis() {
-  const h = S.route, nl = TAAL === 'nl';
-  $('atlasVertrek').hidden = !h;
-  if (S.hier) L.circleMarker([S.hier.ll[1], S.hier.ll[0]], { radius: 7, color: '#0b4f8a', weight: 3, fillOpacity: 0.3 }).bindTooltip(S.hier.naam).addTo(A.laag);
-  if (!h) return '';
-  L.polyline(h.spoor.map(p => naarLL(p[1]).reverse()), { color: '#d9861c', weight: 3, opacity: 0.8, interactive: false }).addTo(A.laag);
-  const p = reisPlek(h, A.t);
-  if (!p) return nl ? `Reis: vertrek ${dk(h.vertrek)}, aankomst ${dk(h.aankomst)}` : `Trip: departure ${dk(h.vertrek)}, arrival ${dk(h.aankomst)}`;
-  const kn = p.c / KN, stroom = Math.abs(kn) < 0.05 ? (nl ? 'geen stroom' : 'no current') : `${komma(Math.abs(kn), 1)} kn ${kn > 0 ? tt('mee') : tt('tegen')}`;
-  L.marker(naarLL(p.xy).reverse(), { icon: L.divIcon({ className: 'bootje', iconSize: [16, 16] }) })
-    .bindTooltip(`${p.traject ? esc(p.traject.naam) + ': ' : ''}${stroom}`, { permanent: true, direction: 'top', offset: [0, -10] }).addTo(A.laag);
-  return '';   // het label bij het bootje zegt het al
+
+// bootje op de route met de stroom ter plekke (uit de reisberekening) als label erboven
+function tekenBoot() {
+  K.boot?.remove(); K.boot = null;
+  if (!reisAan()) return;
+  const p = reisPlek(S.route, A.t); if (!p) return;
+  const nl = TAAL === 'nl', kn = p.c / KN, stroom = Math.abs(kn) < 0.05 ? (nl ? 'geen stroom' : 'no current') : `${komma(Math.abs(kn), 1)} kn ${kn > 0 ? tt('mee') : tt('tegen')}`;
+  K.boot = L.marker(naarLL(p.xy).reverse(), { icon: L.divIcon({ className: 'bootje', iconSize: [16, 16] }), zIndexOffset: 1000 })
+    .bindTooltip(`${p.traject ? esc(p.traject.naam) + ': ' : ''}${stroom}`, { permanent: true, direction: 'top', offset: [0, -10] }).addTo(K.kaart);
+}
+
+function tekenKaartTijd() {
+  if (!K.kaart) return;
+  tekenAtlas(); tekenBoot();
+  const nl = TAAL === 'nl', d = A.hw ? A.t - A.hw.t : null, h = S.route;
+  // met reis: "+1 u 30 · do 10-12 17:30 · HW+2:25 HvH (HW 15:05)"; zonder reis: "do 10-12 16:30 · HW+1:30 HvH (HW 15:05)"
+  const hw = d == null ? '' : ` · ${d === 0 ? 'HW' : `HW${hwKort(d).replace('-', '−')}`} HvH (HW ${klok(A.hw.t)})`;
+  const sinds = reisAan() ? `${A.t >= h.aankomst ? (nl ? 'aankomst' : 'arrival') : A.t <= h.vertrek ? (nl ? 'vertrek' : 'departure') : '+' + duurTekst(A.t - h.vertrek)} · ` : '';
+  $('schuiftijd').textContent = `${sinds}${dk(A.t)}${hw}`;
+  const knop = $('reisKnop');
+  knop.hidden = !h;
+  knop.textContent = A.reis ? (nl ? 'Reis weergeven: aan' : 'Show trip: on') : (nl ? 'Reis weergeven: uit' : 'Show trip: off');
+  knop.setAttribute('aria-pressed', A.reis);
+  knop.classList.toggle('stil', !A.reis);
+  $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
+  for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
 
 function tekenAtlas() {
-  if (!A.kaart) return;
+  if (!K.kaart || !A.laag) return;
   A.laag.clearLayers();
-  const w = atlasWeging(), r = atlasRichtingen(), z = A.kaart.getZoom();
-  // stroom op het precieze tijdstip (ook tussen hele uren, bv. bij het vertrek van de reis)
-  const uur = A.hw ? Math.max(-6, Math.min(6, (A.t - A.hw.t) / UUR)) : A.uur;
+  if (!NET.atlas || A.t == null) return;
+  const w = getijWeging(A.t), r = atlasRichtingen(), z = K.kaart.getZoom();
+  // stroom op het precieze tijdstip (ook tussen hele uren)
+  const uur = A.hw ? Math.max(-6, Math.min(6, (A.t - A.hw.t) / UUR)) : 0;
   // uitdunnen naar zoom: om de 4, 2 of elke km een pijl; pijllengte (m per knoop) past bij die afstand
   const stap = z < 10.5 ? 4 : z < 11.5 ? 2 : 1, schaal = 450 * stap;
-  // de ondergrond is altijd licht: vaste kaartkleuren uit het lichte thema (navy, accent), dikte naar de snelheid
+  // de ondergrond is altijd licht: vaste kaartkleuren (tokens atlas-pijl, atlas-pijl-licht, atlas-stil), dikte naar de snelheid
   const kleur = kn => Math.abs(kn) < 1 ? '#0b4f8a' : '#0b2545', dikte = kn => Math.abs(kn) < 1 ? 2 : Math.abs(kn) < 2 ? 3 : 4;
   for (const p of NET.atlas.punten.values()) {
     if (Math.round(parseFloat(p.id.split('_')[1])) % stap) continue;
@@ -2893,10 +2924,6 @@ function tekenAtlas() {
     L.polygon([ll(kop), ll(v1), ll(v2)], { color: c, weight: 1, fillColor: c, fillOpacity: 1 }).bindTooltip(tip).addTo(A.laag);
     if (z >= 11.75) L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
   }
-  // HW+2 HvH · di 8-12 14:20 (HW 12:20); tussen hele uren als HW+2:20
-  const d = A.hw ? A.t - A.hw.t : A.uur * UUR, u = d === 0 ? 'HW' : d % UUR === 0 ? `HW${d > 0 ? '+' : '−'}${Math.abs(d / UUR)}` : `HW${hwKort(d).replace('-', '−')}`;
-  $('atlasUurTekst').textContent = A.hw ? `${u} HvH · ${dk(A.t)} (HW ${klok(A.hw.t)})` : `${u} HvH`;
-  $('atlasInfo').textContent = tekenAtlasReis();
 }
 
 // ---- bron/ui/80_schip.js ----
@@ -3022,7 +3049,7 @@ function toonBronnen() {
     <li>Tik op een venster om het te kiezen: het klapt open met de route en alle bruggen en sluizen. Daarna naar het <b>Reisplan</b>: de route, de stroming per stuk en elke brug en sluis met de ruimte. Met de schuif zie je wat eerder of later vertrekken (per 30 minuten, tot 4 uur) of sneller of langzamer varen oplevert.</li></ol>
     <h3>Goed om te weten</h3>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding.</li>
-    <li><b>Stroomatlas</b>: de stroom per uur ten opzichte van HW Hoek van Holland. Met een geplande reis toont <i>Vertrek</i> waar je schip op dat uur is en welke stroom het daar heeft; met +1 u volg je de reis.</li>
+    <li><b>Kaart</b>: de stroompijlen uit de stroomatlas, per half uur. Met <i>Reis weergeven</i> aan zie je ook de route en het bootje: met −30 en +30 min schuift het bootje over de route, met de stroom ter plekke. Zet je het uit, dan zie je alleen de stroomatlas rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland.</li>
     <li><b>Speling bruggen</b> (tabblad Reis): extra marge onder bruggen.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> een hele reis.</li>
     <li><b>Stremmingen</b> staan er niet automatisch in: lees de berichten aan de scheepvaart op vaarweginformatie.nl (link onder Schip) en voer een stremming daar zelf in; de tool wacht dan of kiest een andere route.</li>
@@ -3048,7 +3075,6 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0);
-  if (naam === 'atlas') setTimeout(maakAtlasKaart, 0);
   if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
@@ -3082,12 +3108,12 @@ function koppel() {
   $('naarPlan').onclick = () => { toonTab('plan'); scrollTo(0, 0); };
   // ±1 dag: direct de vertrekvensters van die dag; −1 dag alleen als de dag niet vandaag (of eerder) is
   const zetDag = d => { $('dag').value = naarInvoer(d).slice(0, 10); toonDagKnoppen(); bereken(); };
-  // stroomatlas: schuif per uur t.o.v. HW HvH; −1/+1 u lopen door naar het vorige of volgende HW
-  $('atlasUur').oninput = e => atlasSchuif(+e.target.value);
-  $('atlasMin').onclick = () => atlasStap(-1);
-  $('atlasPlus').onclick = () => atlasStap(1);
-  $('atlasNu').onclick = () => { atlasNu(); tekenAtlas(); };
-  $('atlasVertrek').onclick = atlasVertrek;
+  // kaart met reis en stroomatlas: per half uur; Reis weergeven aan/uit
+  $('schuif').oninput = e => kaartSchuif(+e.target.value);
+  $('kaartMin').onclick = () => kaartStap(-1);
+  $('kaartPlus').onclick = () => kaartStap(1);
+  $('kaartNu').onclick = kaartNu;
+  $('reisKnop').onclick = () => zetReis(!A.reis);
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
@@ -3110,7 +3136,6 @@ function koppel() {
   };
   $('agenda').onclick = maakIcs;
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
-  $('schuif').oninput = schuif;
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
   $('schipWeg').onclick = () => {
