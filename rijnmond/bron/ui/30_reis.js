@@ -112,6 +112,7 @@ function toonVensters() {
     const voorbij = v.tot < Date.now();
     return `<button type="button" class="venster ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-pressed="${gekozen}">
       <span class="tijd">${dk(v.van)}–${klok(v.tot)}${voorbij ? ` <span class="sub">(${TAAL === 'nl' ? 'voorbij' : 'past'})</span>` : ''}</span>
+      ${hwHvH(v.van) ? `<span class="sub">${esc(hwHvH(v.van))}</span>` : ''}
       <span>${esc(tt('aankomst'))} <b>${dk(v.aankomst)}</b> · ${duurTekst(v.reistijd)}</span>
       <span><span class="st ${v.band}"></span>${esc(bandWoord(v.band))}${v.beste ? ` · <b>${TAAL === 'nl' ? 'snelst' : 'fastest'}</b>` : ''}${v.donker ? ' · ' + esc(tt('donker')) : ''}${v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${TAAL === 'nl' ? 'wachten' : 'waiting'}` : ''}</span>
       <span class="sub">${esc(tt('via'))} ${esc(v.via.join(' → '))}</span>
@@ -122,6 +123,12 @@ function toonVensters() {
     <div class="vensterlijst">${R.vensters.map(kaart).join('')}</div>
     <p class="sub">${TAAL === 'nl' ? 'Per getij het vertrek met de kortste reistijd; vensters die meer dan 1,5 × zo lang duren als het snelste zijn weggelaten. Kies een venster: de kaart en het reisplan tonen de route van dat venster.' : 'Per tide the departure with the shortest passage time. Choose a window: the map and passage plan show its route.'}</p>`;
   el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => kiesVenster(+b.dataset.v));
+}
+
+// vertrek t.o.v. het dichtstbijzijnde HW Hoek van Holland, met de tijd van dat HW (astronomisch, en de RWS-verwachting als die er is)
+function hwHvH(t) {
+  const r = S.omg ? hwRelatief(S.omg, t) : null; if (!r) return '';
+  return `${hwTekst(r.delta)} (HW ${klok(r.hw.t)} ${TAAL === 'nl' ? 'astronomisch' : 'astronomical'}${r.verw ? `; ${TAAL === 'nl' ? 'RWS-verwachting' : 'RWS forecast'} ${klok(r.verw.t)}` : ''})`;
 }
 
 function kiesVenster(i) {
@@ -147,7 +154,7 @@ function rekenGekozen() {
   $('gekozenPaneel').hidden = false;
   $('vertrekSchuif').value = S.schuif;
   const v = G0.venster != null ? S.vensters?.vensters[G0.venster] : null;
-  $('schuifTekst').textContent = `${tt('vertrek')} ${dk(t)}` + (S.schuif ? ` (${S.schuif > 0 ? '+' : '−'}${Math.abs(S.schuif) * 15} min ${v ? (TAAL === 'nl' ? 't.o.v. het venster' : 'from the window') : ''})` : v ? ` (${TAAL === 'nl' ? 'venster' : 'window'})` : '');
+  $('schuifTekst').textContent = `${tt('vertrek')} ${dk(t)}` + (S.schuif ? ` (${S.schuif > 0 ? '+' : '−'}${Math.abs(S.schuif) * 15} min ${v ? (TAAL === 'nl' ? 't.o.v. het venster' : 'from the window') : ''})` : v ? ` (${TAAL === 'nl' ? 'venster' : 'window'})` : '') + (hwHvH(t) ? ' · ' + hwHvH(t) : '');
   $('schuifTerug').hidden = !S.schuif;
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
@@ -181,7 +188,7 @@ function toonUitkomst(h, laatste) {
   const stroomKn = h.afstand ? h.trajecten.reduce((s, x) => s + x.stroomSom, 0) / h.afstand / KN : 0;
   const pijl = stroomKn >= 0.05 ? `<span class="stroompijl mee">${komma(stroomKn, 1)} kn ${tt('mee')}</span>` : stroomKn <= -0.05 ? `<span class="stroompijl tegen">${komma(-stroomKn, 1)} kn ${tt('tegen')}</span>` : '0 kn';
   u.innerHTML = `<div class="uitkomst">
-      <div><span>${esc(laatste && !S.schuif ? tt('laatsteVertrek') : tt('vertrek'))}</span><b>${dk(h.vertrek)}</b></div>
+      <div><span>${esc(laatste && !S.schuif ? tt('laatsteVertrek') : tt('vertrek'))}</span><b>${dk(h.vertrek)}</b>${hwHvH(h.vertrek) ? `<span>${esc(hwHvH(h.vertrek))}</span>` : ''}</div>
       <div><span>${esc(tt('aankomst'))}</span><b>${dk(h.aankomst)}</b>${laatste ? `<span>${tt('uiterlijk')} ${dk(laatste.uiterlijk)}</span>` : ''}</div>
       <div><span>${esc(tt('reistijd'))}</span><b>${duurTekst(h.reistijd)}</b>${h.wacht > 0 ? `<span>${TAAL === 'nl' ? 'waarvan wachten' : 'incl. waiting'} ${duurTekst(h.wacht)}</span>` : ''}</div>
       <div><span>${esc(tt('afstand'))}</span><b>${komma(h.afstand / 1000, 1)} km</b><span>${komma(h.afstand / 1852, 1)} NM</span></div>
@@ -205,7 +212,9 @@ function toonUitkomst(h, laatste) {
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...extra];
   if (S.omg?.uitCache) w.unshift(TAAL === 'nl' ? `Geen internet: gerekend met gegevens van ${dk(Date.parse(S.omg.opgehaald))}.` : `Offline: using data from ${dk(Date.parse(S.omg.opgehaald))}.`);
-  if (h.aankomst > (S.omg.rmm.tot || 0) && !S.prive) w.push(TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de stroomverwachting: daar is gerekend zonder stroom.' : 'Part of the trip is beyond the current forecast: no current used there.');
+  if (h.aankomst > (S.omg.rmm.tot || 0) && !S.prive) w.push(h.soorten?.atlas
+    ? (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de RWS-stroomverwachting: daar is gerekend met de stroomatlas (astronomisch getij, zonder rivierafvoer en wind); buiten het atlasgebied zonder stroom.' : 'Part of the trip is beyond the RWS current forecast: the current atlas is used there (astronomical tide, no river discharge or wind).')
+    : (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de stroomverwachting: daar is gerekend zonder stroom.' : 'Part of the trip is beyond the current forecast: no current used there.'));
   if (S.snelDelta) w.push(TAAL === 'nl' ? `Wat als: gerekend met ${snelheidTekst(rekenSchip().snelheid)} in plaats van ${snelheidTekst(actiefSchip().snelheid)}.` : `What if: computed with ${snelheidTekst(rekenSchip().snelheid)}.`);
   $('waarschuwingPaneel').hidden = !w.length;
   $('waarschuwingen').innerHTML = w.map(x => `<li>${esc(x)}</li>`).join('');
@@ -237,12 +246,20 @@ function deelReisLink() {
   const p = { van: r.vanId, naar: r.naarId, modus: r.modus };
   if (r.modus === 'aankomst') p.t = naarInvoer(r.t); else p.dag = $('dag').value;
   if (S.route && r.modus !== 'aankomst') p.vertrek = naarInvoer(S.route.vertrek);
+  if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwTekst(hw.delta).replace('HW HvH', '').trim() || '0:00'; }   // ter informatie
   u.hash = new URLSearchParams(p).toString();
   return u.toString();
 }
-async function deel(url, titel) {
-  if (navigator.share) { try { await navigator.share({ title: titel, url }); return; } catch { /* geannuleerd */ } }
-  try { await navigator.clipboard.writeText(url); alert(TAAL === 'nl' ? 'Link gekopieerd.' : 'Link copied.'); } catch { prompt('Link', url); }
+// tekst bij een gedeelde reis: vertrek (met HW Hoek van Holland), aankomst, route
+function reisTekst() {
+  const h = S.route; if (!h) return '';
+  const hw = hwHvH(h.vertrek);
+  return `${plaatsBijId($('van').value)?.naam || ''} → ${plaatsBijId($('naar').value)?.naam || ''}: ${tt('vertrek').toLowerCase()} ${dk(h.vertrek)}${hw ? `, ${hw}` : ''}, ${tt('aankomst').toLowerCase()} ${dk(h.aankomst)}, ${duurTekst(h.reistijd)}, ${tt('via').toLowerCase()} ${h.via.join(' → ')}`;
+}
+async function deel(url, titel, tekst = '') {
+  if (navigator.share) { try { await navigator.share({ title: titel, text: tekst || undefined, url }); return; } catch { /* geannuleerd */ } }
+  const alles = tekst ? `${tekst}\n${url}` : url;
+  try { await navigator.clipboard.writeText(alles); alert(TAAL === 'nl' ? (tekst ? 'Reis en link gekopieerd.' : 'Link gekopieerd.') : 'Copied.'); } catch { prompt('Link', alles); }
 }
 
 // ---- locatie van de telefoon ----

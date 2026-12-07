@@ -54,7 +54,8 @@ function toonReisplan() {
   for (const tr of h.trajecten) {
     const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${komma(s, 1)} kn ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${komma(-s, 1)} kn ${tt('tegen')}</span>` : '';
     const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · km ${esc(tr.kmVan.replace(/^.*_/, ''))} → ${esc(tr.kmTot.replace(/^.*_/, ''))}` : '';
-    const soort = tr.soorten.geen > tr.afst / 2 ? ` · <span class="sub">${tt('geenStroom')}</span>` : tr.soorten.astronomisch > tr.afst / 2 ? ` · <span class="sub">${TAAL === 'nl' ? 'stroom: eigen gegevens (astronomisch)' : 'current: own data (astronomical)'}</span>` : '';
+    const soort = tr.soorten.geen > tr.afst / 2 ? ` · <span class="sub">${tt('geenStroom')}</span>` : tr.soorten.astronomisch > tr.afst / 2 ? ` · <span class="sub">${TAAL === 'nl' ? 'stroom: eigen gegevens (astronomisch)' : 'current: own data (astronomical)'}</span>`
+      : tr.soorten.atlas > tr.afst / 2 ? ` · <span class="sub">${TAAL === 'nl' ? `stroom: stroomatlas${Object.keys(tr.soorten).some(k => k.startsWith('grof:')) ? ', grove schatting' : ''}` : 'current: current atlas'}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });
   }
   for (const g of rel.tonen) { const [kl, woord] = kaartStatus(g); regels.push({ t: g.tAan, kw: true, html: `<span class="st ${kl}"></span><b>${esc(g.naam)}</b>: ${esc(woord)}${g.ruimte != null ? `, ${tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.wacht > 0 ? `, ${TAAL === 'nl' ? 'verder om' : 'continue at'} ${klok(g.tAf)}` : ''}` }); }
@@ -69,7 +70,7 @@ function maakIcs() {
   const f = t => new Date(t).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const ev = (t, titel, tekst) => ['BEGIN:VEVENT', `UID:${t}-${Math.random().toString(36).slice(2)}@rijnmond`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(t)}`, `DTEND:${f(t + 15 * MIN)}`,
     `SUMMARY:${titel.replace(/[,;]/g, ' ')}`, `DESCRIPTION:${(tekst || '').replace(/[,;]/g, ' ').replace(/\n/g, '\\n')}`, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${titel.replace(/[,;]/g, ' ')}`, 'END:VALARM', 'END:VEVENT'];
-  const regels = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vertrektool Rijnmond//NL', ...ev(h.vertrek, `${tt('vertrek')} ${plaatsBijId($('van').value)?.naam || ''}`, h.via.join(' - '))];
+  const regels = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vertrektool Rijnmond//NL', ...ev(h.vertrek, `${tt('vertrek')} ${plaatsBijId($('van').value)?.naam || ''}`, [hwHvH(h.vertrek), h.via.join(' - ')].filter(Boolean).join('\n'))];
   for (const g of h.gebeurtenissen) if (g.status === 'opening') regels.push(...ev(g.aanvragen ?? g.tOpen, `${TAAL === 'nl' ? 'Opening aanvragen' : 'Request opening'}: ${g.naam}`, `${contact(g).replace(/<[^>]+>/g, '')}`));
   regels.push(...ev(h.aankomst, `${tt('aankomst')} ${plaatsBijId($('naar').value)?.naam || ''}`, ''), 'END:VCALENDAR');
   const a = document.createElement('a');
