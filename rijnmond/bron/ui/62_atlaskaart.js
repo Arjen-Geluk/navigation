@@ -102,10 +102,10 @@ function tekenKaartTijd() {
   if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
-  // de reis is de standaard; knop Alleen stroomatlas aan/uit (gevuld = aan). Zonder reis geen knop: dan altijd alleen de atlas.
+  // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
+  // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
-  knop.hidden = !h; knop.textContent = nl ? 'Alleen stroomatlas' : 'Current atlas only';
-  knop.setAttribute('aria-pressed', !A.reis); knop.classList.toggle('stil', A.reis);
+  if (knop) { knop.hidden = !h; knop.textContent = A.reis ? (nl ? 'Stroomatlas' : 'Current atlas') : (nl ? '+ Reis' : '+ Trip'); }
   $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }

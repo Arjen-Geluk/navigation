@@ -849,7 +849,9 @@ input.kort{width:90px}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
 .kaartknop{font:600 13px system-ui,sans-serif;padding:6px 10px;border-radius:4px;border:2px solid #0003;background:#fff;color:#0b2545;cursor:pointer;background-clip:padding-box}
-.kaartknop[aria-pressed="true"]{background:#0b2545;color:#fff}
+#kaart .leaflet-top.leaflet-right{display:flex;flex-direction:row-reverse;align-items:flex-start}
+#kaart .leaflet-top.leaflet-right .leaflet-control{float:none;clear:none;margin-left:0}
+#kaart .kaartknop{margin-right:8px;height:44px}
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
@@ -2879,10 +2881,10 @@ function tekenKaartTijd() {
   if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
-  // de reis is de standaard; knop Alleen stroomatlas aan/uit (gevuld = aan). Zonder reis geen knop: dan altijd alleen de atlas.
+  // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
+  // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
-  knop.hidden = !h; knop.textContent = nl ? 'Alleen stroomatlas' : 'Current atlas only';
-  knop.setAttribute('aria-pressed', !A.reis); knop.classList.toggle('stil', A.reis);
+  if (knop) { knop.hidden = !h; knop.textContent = A.reis ? (nl ? 'Stroomatlas' : 'Current atlas') : (nl ? '+ Reis' : '+ Trip'); }
   $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
@@ -3037,7 +3039,7 @@ function toonBronnen() {
     <li>Tik op een venster om het te kiezen: het klapt open met de route en alle bruggen en sluizen. Daarna naar het <b>Reisplan</b>: de route, de stroming per stuk en elke brug en sluis met de ruimte. Met de schuif zie je wat eerder of later vertrekken (per 30 minuten, tot 4 uur) of sneller of langzamer varen oplevert.</li></ol>
     <h3>Goed om te weten</h3>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding.</li>
-    <li><b>Kaart</b>: de stroompijlen uit de stroomatlas, per half uur. Met een geplande reis zie je ook de route (rode lijn) en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met <i>Alleen stroomatlas</i> zie je alleen de stroompijlen rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland.</li>
+    <li><b>Kaart</b>: de stroompijlen uit de stroomatlas, per half uur. Met een geplande reis zie je ook de route (rode lijn) en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> op de kaart zie je alleen de stroompijlen rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
     <li><b>Speling bruggen</b> (tabblad Reis): extra marge onder bruggen.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> een hele reis.</li>
     <li><b>Stremmingen</b> staan er niet automatisch in: lees de berichten aan de scheepvaart op vaarweginformatie.nl (link onder Schip) en voer een stremming daar zelf in; de tool wacht dan of kiest een andere route.</li>
