@@ -93,3 +93,21 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 | Dekking | 418 havens, waarvan 19 met bekende maximale lengte (11 uit VIN, 8 uit OSM). Overpass gaf 1621 objecten, 6 met `maxlength` |
 | Betrouwbaarheid | dun: de meeste havens hebben geen bekende maximale lengte. Aanname (VOORTGANG): onbekend = jachthaven tot 20 m; overige havens en ligplaatsen altijd tonen ("zelf controleren") |
 | Voorbeeld | Overpass opgehaald 2026-12-06T10:34:56Z; netwerk gemaakt 2026-12-06T10:35:18Z |
+
+## 8. Stroomatlas Rijnmond (eigen bewerking van RWS-gegevens, versie 1.2)
+
+Stroomatlas Rijnmond: afgeleid uit RWS-modelruns Rijn-Maasmonding (Matroos, `fews_rmm_km`, periode 15-11-2026 – 6-12-2026),
+met het astronomisch getij van Hoek van Holland (RWS, RWsOS S_4). Rekenwijze als de getijstroomatlas HP33 (Dienst der
+Hydrografie); correcties bepaald door vergelijking met HP33D. Geen gegevens uit HP33/HP33D opgenomen.
+
+| | |
+|---|---|
+| Doel | stroom na het einde van de RWS-verwachting (ongeveer 7 dagen vooruit): vertrekvensters weken vooruit |
+| Bronnen | alle runs van `fews_rmm_km` in de periode via `get_anal_times.php?database=maps1d&source=fews_rmm_km&tstart=…&tstop=…` en `get_netcdf.php?database=maps1d&source=fews_rmm_km&analysis=<JJJJMMDDuumm>&zip=1` (Matroos levert soms een eerdere run dan gevraagd; de echte `analysis_time` staat in het bestand); HW Hoek van Holland uit RWsOS `HOEK`, `S_4`, `WT` |
+| Maken | `npm run atlas:maak` (`atlas/verzamel.mjs`: runs naar de lokale map `lokaal/rijnmond/atlas/runs/`, per run de eerste 12 uur; `atlas/maak.mjs`: doorlopende reeks, jongste run wint, alleen het analysedeel; kleinste-kwadratenfit per rekenpunt) → `gegevens/atlas.json` (~30 kB, statisch in de pagina) |
+| Inhoud | 125 rekenpunten: Nieuwe Maas km 990–1013, Oude Maas 977–1006, Noord 977–984, Dordtsche Kil 980–988, Hollandsche IJssel 15–19 (rivieren); Nieuwe Waterweg 1014–1033 en Maasmond 1034–1035; Hartelkanaal 1–20; Spui 997–1003. Per punt 13 uren (HW−6 … HW+6 Hoek van Holland) × doodtij en springtij, cm/s langs de as (+ = richting oplopende km) |
+| Regels | uren t.o.v. het dichtstbijzijnde HW Hoek van Holland (astronomisch; maximum per getij, parabool door 3 punten), afgekapt op ±6 h; lineair tussen de uren; weging spring/doodtij naar de ouderdom van het getij (springtij 2,35 d na nieuwe/volle maan, lineair); zie `bron/kern/45_atlas.js` |
+| Correctie | per groep, bij het gebruik: stroom = factor × tabel(t − verschuiving). Rivieren +30 min, ×1,2; Nieuwe Waterweg/Maasmond +45 min, ×1,4; Hartelkanaal +45 min, ×1,2; Spui +45 min, ×1,4 (besluit Arjen 07-12-2026) |
+| Licentie | RWS open data (CC0); de bewerking valt onder de licentie van deze repo |
+| Betrouwbaarheid | rivieren goed: vergeleken met de officiële stroomatlas ongeveer 0,2 kn (mediaan), kentering binnen enkele minuten (mediaan); Nieuwe Waterweg/Maasmond, Hartelkanaal en Spui grove schatting (0,5–1 kn, kentering tot een uur): de pagina meldt dat. Geen rivierafvoer en geen wind (afvoer is een open punt) |
+| Voorbeeld | `NM_1000.00` (Nieuwe Maas km 1000), atlas gemaakt 2026-12-07 uit 95 runs 2026-11-15T07:00Z – 2026-12-06T18:00Z |
