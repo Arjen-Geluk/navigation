@@ -45,9 +45,20 @@ function standaardSchip() {
 }
 let SCHEPEN = opslag.lees('schepen', null);
 if (!SCHEPEN?.lijst?.length) SCHEPEN = { actief: null, lijst: [standaardSchip()] };
-if (!SCHEPEN.lijst.some(s => s.id === SCHEPEN.actief)) SCHEPEN.actief = SCHEPEN.lijst[0].id;
+// bekende schepen (gegevens/schepen.json, 07-12-2026): staan al in de lijst; ontbrekende gegevens vult de schipper zelf in
+// (alleen in deze browser). Eigen invoer gaat voor; lege velden worden aangevuld uit de lijst.
+const zelfdeNaam = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+for (const b of G.bekendeSchepen || []) {
+  let s = SCHEPEN.lijst.find(x => zelfdeNaam(x.naam, b.naam));
+  if (!s) { s = { id: 'b:' + b.naam, naam: b.naam, hoogte: null, gestreken: null, diepgang: null, snelheid: null, eenheid: 'kn', lengte: null, breedte: null, thuis: 'p:leuvehaven', metGestreken: false }; SCHEPEN.lijst.push(s); }
+  s.bekend = true;
+  for (const k of ['hoogte', 'gestreken', 'diepgang', 'snelheid', 'lengte', 'breedte']) if (s[k] == null && b[k] != null) s[k] = b[k];
+}
+if (!SCHEPEN.lijst.some(s => s.id === SCHEPEN.actief)) SCHEPEN.actief = SCHEPEN.lijst[0].id;   // het laatst gekozen schip blijft gekozen
 const actiefSchip = () => SCHEPEN.lijst.find(s => s.id === SCHEPEN.actief);
 const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
+// genoeg gegevens om te rekenen: doorvaarthoogte, diepgang en snelheid
+const schipCompleet = s => s?.hoogte > 0 && s?.diepgang > 0 && s?.snelheid > 0;
 // gewenste speling onder bruggen (m), op te geven op het tabblad Reis; standaard 0 (alleen in deze browser bewaard)
 function brugSpeling() { const v = parseFloat(String(document.getElementById('speling')?.value ?? '').replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(v, 200) / 100 : 0; }
 function rekenSchip() {   // wat de rekenkern nodig heeft
@@ -105,7 +116,8 @@ const pauze = () => new Promise(r => setTimeout(r, 0));
 // ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
 function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
-  $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
+  if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
+  else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
   const k = $('kopData');
   if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; }
   else {

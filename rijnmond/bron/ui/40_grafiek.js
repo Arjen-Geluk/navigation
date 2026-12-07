@@ -1,14 +1,9 @@
-// Vertrekgrafiek (ONTWERP §8): over het tijdvak (dag ± 1 dag) per half uur de reistijd (balkhoogte) en de kleur
+// Vertrekgrafiek (ONTWERP §8), sinds 1.3 klein op het tabblad Reisplan boven de schuif (tabblad Vertrektijden vervallen): over het tijdvak (dag ± 1 dag) per half uur de reistijd (balkhoogte) en de kleur
 // groen / oranje / rood; de gunstige vertrekvensters zijn gemarkeerd. Gebruikt de reeks die het startscherm al heeft gerekend.
-async function rekenGrafiek() {
-  if (!S.vensters && S.omg && $('modus').value !== 'aankomst') await bereken();
-  tekenGrafiek();
-}
-
 function tekenGrafiek() {
   const R = S.vensters;
   if (!R) { $('grafiek').innerHTML = `<p class="sub">${TAAL === 'nl' ? 'Kies op het startscherm een dag, van en naar.' : 'Choose a day, from and to on the start screen.'}</p>`; $('grafiekInfo').textContent = ''; return; }
-  const W = Math.max(320, Math.min(1100, $('grafiek').clientWidth || 900)), H = W < 600 ? 240 : 300, L = 40, B = 34, T = 14, uit = R.reeks, n = uit.length;
+  const W = Math.max(320, Math.min(1100, $('grafiek').clientWidth || 900)), H = W < 600 ? 130 : 160, L = 40, B = 34, T = 14, uit = R.reeks, n = uit.length;
   const maxR = Math.max(...uit.filter(x => x.reistijd).map(x => x.reistijd), UUR), schaalUur = Math.ceil(maxR / UUR);
   const bx = (W - L - 8) / n, y = ms => H - B - (ms / (schaalUur * UUR)) * (H - B - T);
   const xT = t => L + ((t - R.tijdvak.van) / (R.tijdvak.tot - R.tijdvak.van)) * (W - L - 8);

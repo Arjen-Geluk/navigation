@@ -61,3 +61,12 @@ test('19. Brug te laag bij hoogwater: tijdsvenster waarin doorvaart zonder openi
   assert.ok(hRef - K.waterOp(net, omg, k, tot + K.STAP).h < hoog.hoogte, 'na het venster past hij niet');
   console.log(`    Nieuwe Leuvebrug, passage ${K.dagKlok(nl.tAan)}: doorvaart zonder opening ${K.dagKlok(van)}–${K.klok(tot)}`);
 });
+
+test('20. Bekende schepen: lijst met namen (en gegevens als bekend), geen eigenaren', () => {
+  const o = JSON.parse(lees('gegevens/schepen.json'));
+  assert.equal(o.formaat, 'rijnmond-schepen/1');
+  assert.ok(o.schepen.length >= 13);
+  assert.equal(new Set(o.schepen.map(s => s.naam.toLowerCase())).size, o.schepen.length, 'geen dubbele namen');
+  const velden = new Set(['naam', 'doorvaarthoogte_m', 'doorvaarthoogte_gestreken_m', 'diepgang_m', 'lengte_m', 'breedte_m', 'snelheid_kn']);
+  for (const s of o.schepen) for (const k of Object.keys(s)) assert.ok(velden.has(k), `${s.naam}: onbekend veld ${k} (geen eigenaren)`);
+});
