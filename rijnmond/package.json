@@ -12,7 +12,9 @@
     "test": "node --test tests/",
     "nltides": "node beheer/nltides.mjs",
     "controle": "node beheer/bouw.mjs --controle",
-    "toon": "node ../wedstrijden/beheer/toon.mjs"
+    "atlas:verzamel": "node atlas/verzamel.mjs",
+    "atlas:maak": "node atlas/verzamel.mjs && node atlas/maak.mjs",
+    "toon":"node ../wedstrijden/beheer/toon.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4"

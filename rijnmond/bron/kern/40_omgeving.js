@@ -80,7 +80,7 @@ async function haalOmgeving(net, { nu = Date.now(), rmmJson = null, rmmUrl = 'da
 async function haalAstroVooruit(omg, codes, dagen, fetchFn = fetch) {
   const n0 = Math.floor(omg.nu / STAP) * STAP;
   await parallel(codes.map(c => async () => { (omg.stations[c] ||= {}).astro = await haalReeks(c, 'S_4', 'WT', n0 - DAG, n0 + dagen * DAG, fetchFn); }), 4);
-  delete omg._hw; delete omg._hwBrug;
+  delete omg._hw; delete omg._hwBrug; delete omg._hwAtlas;
 }
 
 // ---- opslaan en terughalen (localStorage / bestand): reeksen als Int16 (cm of cm/s) in base64 ----
@@ -139,6 +139,12 @@ function stroomOp(net, omg, tak, s, t) {
     if (e) { const v = reeksWaarde(omg?.rmm?.v[e[0]], t); if (!isNaN(v)) return { v: v * e[1], soort: 'verwachting', bron: 'rmm' }; }
   }
   if (omg?.prive) { const p = priveStroom(net, omg.prive, tak, s, t); if (p) return p; }
+  // na de RWS-verwachting: de open stroomatlas (45_atlas.js), alleen in het atlasgebied
+  const e = n ? tak.stroom[Math.min(n - 1, Math.max(0, Math.floor(s / (tak.L / n))))] : null;
+  if (e && net.atlas) {
+    const a = stroomAtlas(net.rmm[e[0]].id, t, { atlas: net.atlas, hw: hwAstro(omg) });
+    if (a) return { v: a.v * e[1], soort: 'atlas', bron: 'atlas', kwaliteit: a.kwaliteit, groep: a.groep };
+  }
   if (!n && !RIVIER_ZONDER_MODEL.test(tak.naam)) return { v: 0, soort: 'stil', bron: null };   // haven, kanaal of pand: stilstaand water (aanname)
   return { v: 0, soort: 'geen', bron: null };
 }

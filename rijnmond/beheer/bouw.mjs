@@ -26,7 +26,9 @@ if (netwerk.formaat !== 'rijnmond-netwerk/1') stop('netwerk.json: onbekend forma
 const plaatsen = JSON.parse(lees('gegevens/plaatsen.json')).plaatsen;
 const voorbeeldschepen = readdirSync(join(MAP, 'schepen')).filter(f => /^testschip_.*\.json$/.test(f)).sort().map(f => JSON.parse(lees('schepen/' + f)));
 const tool = vm.runInNewContext(lees('bron/kern/00_versie.js') + ';TOOL');
-const gegevens = JSON.stringify({ bouw: { tool: tool.versie, netwerk: netwerk.gemaakt }, netwerk, plaatsen, voorbeeldschepen }).replace(/<\//g, '<\\/');
+const atlas = existsSync(join(MAP, 'gegevens', 'atlas.json')) ? JSON.parse(lees('gegevens/atlas.json')) : null;
+if (atlas && atlas.formaat !== 'rijnmond-atlas/1') stop('atlas.json: onbekend formaat ' + atlas.formaat);
+const gegevens = JSON.stringify({ bouw: { tool: tool.versie, netwerk: netwerk.gemaakt }, netwerk, plaatsen, voorbeeldschepen, atlas }).replace(/<\//g, '<\\/');
 
 const leafletCss = readFileSync(join(leafletMap, 'leaflet.css'), 'utf8').replace(/url\(images\/([\w-]+\.png)\)/g,
   (_, f) => `url(data:image/png;base64,${readFileSync(join(leafletMap, 'images', f)).toString('base64')})`);

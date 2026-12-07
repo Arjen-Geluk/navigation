@@ -1,6 +1,9 @@
 # Voortgang – Vertrektool Rijnmond
 
 ## Stand
+07-12-2026: **versie 1.2**: open stroomatlas na de RWS-verwachting en vertrek t.o.v. HW Hoek van Holland (zie *Gedaan*);
+28 tests slagen, `npm run controle` slaagt.
+
 06-12-2026: **versie 1.1 af** (branch `rijnmond-1.1`): vertrekvensters op dag ± 1 dag, schuif per 15 min, brugregel,
 lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, aanwijzen op de kaart. 19 tests slagen
 (8 testreizen, 4 privé-laag, 7 voor 1.1), `npm run controle` slaagt; op telefoonformaat gecontroleerd. Publicatie: zie *Gedaan*.
@@ -13,6 +16,17 @@ lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, a
 Arjens oordeel over 1.1 (zie `RAPPORT.md` §7). Lijn 2 (fase 4, eigen open stroomatlas) loopt in een aparte sessie/worktree (`navigation-atlas`, branch `rijnmond-atlas`).
 
 ## Gedaan
+- 07-12-2026: **versie 1.2** (branch `rijnmond-atlas`, sessie lijn 2; details in `atlas/VOORTGANG_ATLAS.md`):
+  - **Stroomatlas** na de RWS-verwachting: `bron/kern/45_atlas.js` + `gegevens/atlas.json`; volgorde in `stroomOp`:
+    RWS-verwachting → privé-laag (als geladen) → stroomatlas (alleen atlasgebied) → 0 met de bestaande melding. Bij Nieuwe
+    Waterweg/Maasmond, Hartelkanaal en Spui de waarschuwing "grove schatting, kan 0,5–1 kn en tot een uur afwijken".
+  - **Vertrek t.o.v. HW Hoek van Holland** (verzoek Arjen 07-12-2026), kleine wijziging in de passagetool: `hwRelatief` en
+    `hwTekst` in `45_atlas.js`; in `bron/ui/30_reis.js` (`hwHvH`) bij elk vertrekvenster, bij de schuif en bij het vertrek in de
+    uitkomst: "HW HvH −1:05 (HW 13:45 astronomisch; RWS-verwachting 13:32)". Ook in de gedeelde reis (tekst + `hw=` in de
+    link) en in de agenda (.ics). Het HW is het dichtstbijzijnde astronomische HW; de RWS-verwachting van hetzelfde HW staat
+    erbij als die er is (tot ~4 dagen vooruit).
+  - Tests `tests/atlas.test.mjs` (9): weging, interpolatie, dichtstbijzijnde HW, afkappen, correctie, buiten het gebied,
+    HW uit een reeks, HW HvH-tekst, route na de verwachting. Alle 28 tests slagen.
 - 06-12-2026: **versie 1.1 gepubliceerd** via een pull request naar `main` (samengevoegd na 19/19 tests en `npm run controle`); live op https://arjen-geluk.github.io/navigation/rijnmond/. Vooraf is de branch herschreven (besluit Arjen): de eerste versie had in `rijnmond/CLAUDE.md` de namen en maten van de eigen schepen en in een test hun lengtes; die staan niet in de geschiedenis van `main`.
 - 06-12-2026: **versie 1.1**: kern `bron/kern/65_vensters.js` (tijdvak, vensterreeks per 30 min, gunstige vensters, schuif,
   brugregel met hoogwater per brug, havenfilter); kolkmaat en breedte doorvaartopening in `50_route.js`; havens uit VIN

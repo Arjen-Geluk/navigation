@@ -50,7 +50,7 @@ function koppel() {
     $('naar').value = thuis; $('modus').value = 'vensters'; toonModus(); $('dag').value = naarInvoer(Date.now()).slice(0, 10); bereken();
   };
   $('agenda').onclick = maakIcs;
-  $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'));
+  $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
   $('schuif').oninput = schuif;
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
