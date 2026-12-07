@@ -3,7 +3,7 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0);
-  if (naam === 'vertrek') rekenGrafiek();
+  if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
   history.replaceState(null, '', location.hash.startsWith('#schip=') || location.hash.includes('van=') ? location.href : '#' + naam);
@@ -107,7 +107,7 @@ async function start() {
   }
   $('speling').value = opslag.lees('speling', '0') || '0';
   toonModus(); toonDagKnoppen();
-  const tab = ['reis', 'vertrek', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';
+  const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);
   laadPriveUitOpslag();
   await ververs();

@@ -20,6 +20,18 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 07-12-2026: **schepen in de lijst en Vertrektijden naar het Reisplan** (verzoek Arjen 07-12-2026), branch `rijnmond-schepen`:
+  - `gegevens/schepen.json` (formaat `rijnmond-schepen/1`): 13 bekende schepen, alleen namen; velden voor doorvaarthoogte,
+    gestreken mast, diepgang, lengte, breedte en snelheid (leeg tot bekend). Geen eigenaren. De privacycontrole in
+    `beheer/bouw.mjs` laat deze namen door; regel aangepast in `CLAUDE.md`.
+  - Pagina: de schepen staan onder *Schepen in de lijst*; zonder gegevens staat er "(gegevens invullen)", een melding op
+    het tabblad Schip en rekenen is pas mogelijk na invullen (alleen in de eigen browser bewaard). Het laatst gekozen schip
+    blijft gekozen. Een deellink met dezelfde naam werkt het schip in de lijst bij (geen dubbel). Schepen uit de lijst zijn
+    niet te verwijderen.
+  - Gegevens uit een deellink in de openbare lijst opnemen: link aan Claude geven → velden in `gegevens/schepen.json`.
+  - Tabblad **Vertrektijden vervallen**: de grafiek staat klein op het Reisplan boven de schuif (klikbaar, streep op het
+    gekozen vertrek); oude links `#vertrek` openen het Reisplan.
+  - Test 20 (schepenlijst: geen dubbele namen, geen andere velden dan naam en maten). 33/33.
 - 07-12-2026: **versie 1.3** (verzoek Arjen 07-12-2026), branch `rijnmond-passage`:
   - Naam **Rijnmond Passage** (pagina, manifest, agenda, landingspagina, CLAUDE.md). Map en adres blijven `rijnmond/`.
   - Reis: knoppen *Naar huis* en *Vanaf hier* (was *Ik ben hier*) kleiner; knoppen −1 dag / +1 dag naast de dag (rekenen

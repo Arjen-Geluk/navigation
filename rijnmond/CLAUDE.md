@@ -57,7 +57,7 @@ Alleen in deze gevallen:
 - **NLTides-export:** snelheid staat in **m/s**, tijden in MET. De volledige export voor de thuisversie komt in `lokaal/rijnmond/nltides/`. Voorbeeld: `lokaal/rijnmond/nltides_test/NLTR78_20261205.xml`. Ontbreken Diamond-tabellen of exports voor punten die je nodig hebt, zet dan in `VOORTGANG.md` welke punten (ID en coördinaten) Arjen moet exporteren of overnemen; dat is een handeling in het Windows-programma die jij niet kunt doen. Werk intussen verder met het voorbeeldbestand.
 - **Diepgang** telt alleen in de Biesbosch.
 - **Privacy:**
-  - geen scheepsnamen in openbare bestanden;
+  - geen scheepsnamen in openbare bestanden, **behalve** de bekende schepen in `gegevens/schepen.json` (besluit Arjen 07-12-2026): scheepsnamen en scheepsgegevens zijn vaak algemeen bekend en mogen in de lijst; **nooit eigenaren** aan schepen koppelen. Gegevens die een schipper via een deellink deelt, mogen in die lijst worden opgenomen;
   - eigen schepen staan in `lokaal/rijnmond/` in de root van de repo (`lokaal/` staat al in `.gitignore`); test met `schepen/testschip_*.json` (naamloos, verzonnen waarden);
   - de pagina bewaart scheepsgegevens alleen in de browser van de gebruiker en verstuurt niets;
   - gegevens met licentie (HP33/NLTides, QuickTide) alleen in `lokaal/rijnmond/`, nooit committen, ook niet in tests of voorbeelden. De pagina laadt ze als privé-laag in de browser (ONTWERP §6b). Test de privé-laag met een verzonnen voorbeeldbestand in hetzelfde XML-formaat als de NLTides-export.

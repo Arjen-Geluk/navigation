@@ -32,7 +32,6 @@
     </div>
     <nav class="tabs" id="tabs" role="tablist">
       <button data-tab="reis" role="tab" data-t="tabReis">Reis</button>
-      <button data-tab="vertrek" role="tab" data-t="tabVertrek">Vertrektijden</button>
       <button data-tab="plan" role="tab" data-t="tabPlan">Reisplan</button>
       <button data-tab="kaart" role="tab" data-t="tabKaart">Kaart</button>
       <button data-tab="schip" role="tab" data-t="tabSchip">Schip</button>
@@ -84,17 +83,6 @@
     </div>
   </section>
 
-  <!-- ======== vertrekgrafiek ======== -->
-  <section class="tab" id="tab-vertrek" hidden>
-    <div class="paneel">
-      <h2 data-t="vertrekgrafiek">Reistijd en aankomst per vertrektijd</h2>
-      <p class="sub" data-t="grafiekUitleg">Het tijdvak van de reis (gekozen dag ± 1 dag). Elke balk is een vertrektijd (per half uur): de hoogte is de reistijd. Groen: snel en zonder opening of lang wachten. Oranje: haalbaar, maar langzamer, met een brugopening, wachttijd of iets onbekends. Rood: niet haalbaar. De gunstige vertrekvensters zijn gemarkeerd. Klik op een balk om die vertrektijd te kiezen.</p>
-      <div id="grafiek"></div>
-      <div class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></div>
-      <div id="grafiekInfo" class="sub"></div>
-    </div>
-  </section>
-
   <!-- ======== reisplan ======== -->
   <section class="tab" id="tab-plan" hidden>
     <div class="paneel">
@@ -103,6 +91,10 @@
     </div>
     <div class="paneel" id="planSchuifPaneel" hidden>
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
+      <div id="grafiek" class="klein"></div>
+      <p class="sub"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
+        <span class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></span></p>
+      <div id="grafiekInfo" class="sub"></div>
       <div class="schuifknoppen">
         <button type="button" class="knop stil" data-schuif="-1">−30 min</button>
         <input type="range" id="planSchuif" min="-8" max="8" step="1" value="0" aria-label="vertrek eerder of later per 30 minuten, tot 4 uur">

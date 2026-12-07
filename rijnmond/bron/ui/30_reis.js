@@ -43,6 +43,7 @@ async function bereken() {
   if (!S.omg) { melding($('reisMelding'), tt('rekenen'), 'let'); return; }
   const r = reisInvoer();
   if (!r.van || !r.naar) { melding($('reisMelding'), TAAL === 'nl' ? 'Kies van en naar.' : 'Choose from and to.', 'fout'); return; }
+  if (!schipCompleet(actiefSchip())) { melding($('reisMelding'), esc(TAAL === 'nl' ? `Vul eerst de gegevens van ${actiefSchip().naam} in (tabblad Schip).` : `First enter the details of ${actiefSchip().naam} (Vessel tab).`), 'let'); return; }
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
   bewaarReis(r); S.snelDelta = 0;
   if (r.modus === 'aankomst') return berekenAankomst(r);
