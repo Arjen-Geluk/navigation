@@ -1,6 +1,9 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+08-12-2026: **versie 1.4**: vensterlijst per dag en dagdeel, kaart met reis en stroomatlas samen (tabblad Stroomatlas
+opgegaan in Kaart), Ivy in de schepenlijst (zie *Gedaan*); 40 tests slagen, `npm run controle` slaagt.
+
 07-12-2026: **versie 1.3**: naam Rijnmond Passage en de wijzigingen op verzoek van Arjen van 07-12-2026 (zie *Gedaan*);
 32 tests slagen, `npm run controle` slaagt.
 
@@ -20,6 +23,7 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: schip **Ivy** in de schepenlijst (`gegevens/schepen.json`; gegevens leeg, de schipper vult ze zelf in).
 - 08-12-2026: **kaart, reis en stroomatlas samen** (verzoek Arjen, 1.4): het tabblad Stroomatlas is opgegaan in Kaart.
   Met een geplande reis is de reis de standaard: route (dunne rode lijn), bruggen en sluizen, bootje met de stroom ter
   plekke en de stroompijlen; −30/+30 min verplaatsen het bootje per half uur over de route (vertrek … aankomst; geen
