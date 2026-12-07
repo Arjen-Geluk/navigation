@@ -78,8 +78,15 @@ function hwRelatief(omg, t, { astro = hwAstro(omg), verw = hwVerwachting(omg) } 
   const v = naasteHW(verw, hw.t), vv = v && Math.abs(v.t - hw.t) <= 3 * UUR ? v : null;
   return { delta: t - hw.t, hw, verw: vv };
 }
-// "HW HvH −1:05", "HW HvH +0:40", "HW HvH" (op het HW)
-function hwTekst(delta) {
-  const m = Math.round(delta / MIN); if (!m) return 'HW HvH';
-  const a = Math.abs(m); return `HW HvH ${m < 0 ? '−' : '+'}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
+// "1:05 uur voor HW HvH", "0:40 uur na HW HvH", "op HW HvH"
+function hwTekst(delta, taal = 'nl') {
+  const m = Math.round(delta / MIN), en = taal !== 'nl';
+  if (!m) return en ? 'at HW Hook of Holland' : 'op HW HvH';
+  const a = Math.abs(m), u = `${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
+  return en ? `${u} h ${m < 0 ? 'before' : 'after'} HW Hook of Holland` : `${u} uur ${m < 0 ? 'voor' : 'na'} HW HvH`;
+}
+// kort met teken, voor de deellink: "-1:05", "+0:40", "0:00"
+function hwKort(delta) {
+  const m = Math.round(delta / MIN), a = Math.abs(m);
+  return `${m < 0 ? '-' : m > 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
 }

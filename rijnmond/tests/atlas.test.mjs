@@ -94,13 +94,15 @@ test('A8. Vertrek t.o.v. HW Hoek van Holland: vóór/na HW, dichtstbijzijnde HW,
   const astro = hw, verw = hw.map(x => ({ t: x.t + 7 * MIN, h: 1.1 }));
   const voor = K.hwRelatief(null, HW0 + 5 * PER - 65 * MIN, { astro, verw });
   assert.equal(voor.hw.t, HW0 + 5 * PER); assert.equal(voor.verw.t, HW0 + 5 * PER + 7 * MIN);
-  assert.equal(K.hwTekst(voor.delta), 'HW HvH −1:05');
+  assert.equal(K.hwTekst(voor.delta), '1:05 uur voor HW HvH');
   const na = K.hwRelatief(null, HW0 + 5 * PER + 40 * MIN, { astro, verw: [] });
-  assert.equal(K.hwTekst(na.delta), 'HW HvH +0:40'); assert.equal(na.verw, null);
-  assert.equal(K.hwTekst(0), 'HW HvH');
+  assert.equal(K.hwTekst(na.delta), '0:40 uur na HW HvH'); assert.equal(na.verw, null);
+  assert.equal(K.hwTekst(0), 'op HW HvH');
+  assert.equal(K.hwTekst(voor.delta, 'en'), '1:05 h before HW Hook of Holland');
+  assert.equal(K.hwKort(voor.delta), '-1:05'); assert.equal(K.hwKort(na.delta), '+0:40'); assert.equal(K.hwKort(0), '0:00');
   // rond de wisseling: 6 u 12 min na het ene HW is het volgende HW dichterbij
   const wissel = K.hwRelatief(null, HW0 + 5 * PER + 6 * UUR + 14 * MIN, { astro, verw: [] });
-  assert.equal(wissel.hw.t, HW0 + 6 * PER); assert.equal(K.hwTekst(wissel.delta), 'HW HvH −6:11');
+  assert.equal(wissel.hw.t, HW0 + 6 * PER); assert.equal(K.hwTekst(wissel.delta), '6:11 uur voor HW HvH');
   assert.equal(K.hwRelatief(null, HW0 - DAG, { astro, verw: [] }), null);
 });
 
