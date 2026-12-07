@@ -270,10 +270,14 @@ function toonUitkomst(h, laatste) {
 const aanvraagKlok = g => middernacht(g.aanvragen) === middernacht(g.tOpen) ? klok(g.aanvragen) : dk(g.aanvragen);
 // melding bij een aanvraagtermijn van een dag of meer (of als het aanvraagmoment al voorbij is)
 function aanvraagMeldingen(h) {
-  return h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.min && (g.voormelding.min >= 1440 || g.aanvragen < Date.now()))
+  const afroep = h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.afroep)
+    .map(g => TAAL === 'nl'
+      ? `${g.naam}: alleen op afroep (opening om ${dk(g.tOpen)}); vraag de opening op tijd aan, er staat geen termijn bij. Toelichting: ${g.voormelding.tekst}`
+      : `${g.naam}: on request only (opening at ${dk(g.tOpen)}); request it in good time, no term is given. Note: ${g.voormelding.tekst}`);
+  return afroep.concat(h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.min && (g.voormelding.min >= 1440 || g.aanvragen < Date.now()))
     .map(g => TAAL === 'nl'
       ? `${g.naam}: opening om ${dk(g.tOpen)} uiterlijk ${dk(g.aanvragen)} aanvragen${g.aanvragen < Date.now() ? ' (dat moment is al voorbij)' : ''}. Toelichting: ${g.voormelding.tekst}`
-      : `${g.naam}: request the opening at ${dk(g.tOpen)} by ${dk(g.aanvragen)}${g.aanvragen < Date.now() ? ' (already passed)' : ''}. Note: ${g.voormelding.tekst}`);
+      : `${g.naam}: request the opening at ${dk(g.tOpen)} by ${dk(g.aanvragen)}${g.aanvragen < Date.now() ? ' (already passed)' : ''}. Note: ${g.voormelding.tekst}`));
 }
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...aanvraagMeldingen(h), ...extra];

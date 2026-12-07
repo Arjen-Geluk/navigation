@@ -46,11 +46,11 @@ function passeerBrug(net, omg, k, t, ctx) {
   let tOpen = null, vm = null, btOnbekend = false;
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
-    vm = voormelding(net, k.bt, t);
     const vroegst = t;
     const b = volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
     if (b === null && bediend(net, k.bt, vroegst) === null) { btOnbekend = true; tOpen = vroegst; }
     else if (b !== null) tOpen = b;
+    vm = voormelding(net, k.bt, tOpen ?? t);   // toelichting van de bedienregel die bij de opening geldt
   }
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });

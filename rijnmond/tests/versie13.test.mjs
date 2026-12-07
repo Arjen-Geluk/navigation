@@ -117,3 +117,12 @@ test('22. Aanvraagtermijnen uit de toelichting: woorden, streepjes, dagen, werkd
   assert.ok(n >= 130, n + ' objecten met aanvraagtermijn');
   console.log('    ' + n + ' van ' + bediend.length + ' bediende objecten met een herkende aanvraagtermijn');
 });
+
+test('23. Op afroep zonder termijn: geen aanvraagmoment, wel herkend (ook uit de toelichting bij een bedienregel)', () => {
+  const vm = (note, regelNote) => K.voormelding({ bedientijden: [{ note, perioden: [{ van: '0101', tot: '1231', regels: [{ van: 0, tot: 1439, dagen: '1111111', feest: 1, advies: 'VERZ', note: regelNote }] }] }] }, 0, L(2026, 12, 9, 12));
+  const a = vm('Alleen op afroep, aanvragen op tel. 0152-000000.');
+  assert.deepEqual([a.min, a.afroep], [0, true]);
+  const b = vm(null, 'Alleen op afroep, 24-uur tevoren aanvragen op tel. 06-00000000 (antwoordapparaat).');
+  assert.deepEqual([b.min, b.dagen, !!b.afroep], [1440, 1, false], 'met termijn: geen afroep-melding maar een aanvraagmoment');
+  assert.equal(vm('Bediening op verzoek via marifoon kanaal 20.').afroep, undefined);
+});

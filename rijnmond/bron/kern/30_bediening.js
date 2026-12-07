@@ -62,8 +62,10 @@ function _termijn(getal, eenheid) {
 }
 function voormelding(net, btId, t) {
   const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return { min: 0, tekst: '' };
-  const per = t != null ? regelsOp(bt, t)?.periode : null;
-  const zinnen = [bt.note, per?.note].filter(Boolean).join('\n').split(/(?<=[.!?])\s+|\n/)
+  const op = t != null ? regelsOp(bt, t) : null, per = op?.periode;
+  // ook de toelichting bij de bedienregel die op tijdstip t geldt (bv. "Alleen op afroep, 24-uur tevoren aanvragen")
+  const regelNoten = (op?.regels || []).filter(r => r.note && op.minDag >= r.van && op.minDag < (r.tot >= 1439 ? 1440 : r.tot)).map(r => r.note);
+  const zinnen = [...new Set([bt.note, per?.note, ...regelNoten].filter(Boolean))].join('\n').split(/(?<=(?<!\b(?:tel|nr|bgg|ca|o\.a|m\.u\.v))[.!?])\s+|\n/i)   // niet knippen na "tel." en dergelijke
     .map(z => z.trim()).filter(z => z && !/bijzondere\s+transport/i.test(z));
   // tekst: de hele zin uit de toelichting, zodat de schipper ziet hoe en waar aanvragen
   let best = { min: 0, tekst: '' };
@@ -77,6 +79,8 @@ function voormelding(net, btId, t) {
     for (const m of z.matchAll(_RE_VOORMELDING)) neem(_termijn(m[1], m[2]), z);
     for (const m of z.matchAll(_RE_WERKDAG)) neem({ min: 1440, dagen: 1, werkdag: true, ...(m[1] != null ? { voor: +m[1] * 60 + +m[2] } : {}) }, z);
   }
+  // op afroep zonder termijn (verzoek Arjen 08-12-2026): geen aanvraagmoment, wel een melding
+  if (!best.min) { const z = zinnen.find(z => /afroep/i.test(z)); if (z) best = { min: 0, afroep: true, tekst: z.length > 160 ? z.slice(0, 157) + '…' : z }; }
   return best;
 }
 // Uiterste moment om een opening op tijdstip tOpen aan te vragen. Bij een termijn in dagen: zoveel (werk)dagen eerder,
