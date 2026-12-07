@@ -5,6 +5,8 @@
 verzamelen, tabellen maken, `stroomAtlas` in de rekenkern, koppeling met de passagetool, meldingen, bronvermelding,
 vertrek t.o.v. HW Hoek van Holland. 28 tests slagen; `npm run controle` slaagt. Lokale controle tegen de officiële
 stroomatlas (alleen lokaal, niet in de repo): **rivieren voldoen** (mediaan ~0,2 kn, kentering mediaan enkele minuten).
+Gepubliceerd 07-12-2026 via pull request #11 naar `main`. `npm run atlas:verzamel` werkt ook als Matroos de lijst met
+analysetijden niet geeft (terugval elke 6 uur); lokaal staan nu 96 runs, `atlas.json` is nog gemaakt uit de eerste 95.
 
 ## Volgende stap
 - Atlas periodiek opnieuw maken met meer runs (`npm run atlas:maak`): een langere periode dekt meer spring/doodtij-cycli
