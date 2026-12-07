@@ -20,6 +20,9 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **eigen stroomgegevens laden** vervallen (verzoek Arjen): paneel op Schip, chip in de kopbalk en vermelding bij
+  de bronnen weg; oude opslag wordt opgeruimd. `70_prive.js` blijft voor beheer en tests, niet meer in de pagina. Stremmingen
+  (invoer, melding en link) blijven zoals ze zijn.
 - 07-12-2026: bij gelijkwaardige routes de route met de minste vaarwegen (verzoek Arjen). Rietbaan (naast de Noord) en
   Bakkerskil (naast de Nieuwe Maas) zijn zijtakken tussen dezelfde knooppunten met minder of geen stroomgegevens; ze wonnen
   met 0–4 min of bij gelijke tijd willekeurig, wat routes gaf die heen en weer sprongen. De routezoeker rekent nu per knoop

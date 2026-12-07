@@ -13,14 +13,14 @@ const TEKSTEN = {
     schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Doorvaarthoogte (m)',
     hoogteGestreken: 'Gestreken mast (m, leeg = n.v.t.)', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
-    tot: 'Tot', toevoegen: 'Toevoegen', eigenStroom: 'Eigen stroomgegevens laden…', bestandKiezen: 'Bestanden kiezen…', vergeet: 'Vergeten',
+    tot: 'Tot', toevoegen: 'Toevoegen',
     versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen',
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
     alternatieven: 'Andere routes', kies: 'kies', laatsteVertrek: 'Laatste vertrek', uiterlijk: 'aankomen uiterlijk', rekenen: 'Rekenen…',
     geenRoute: 'Geen route gevonden', mee: 'mee', tegen: 'tegen', past: 'past', getij: 'wachten op lager water', opening: 'opening nodig',
     bediend: 'bediend', wachten: 'wachten op bediening', onbekend: 'onbekend, zelf controleren', ruimte: 'ruimte', vrijeHoogte: 'vrije hoogte',
     water: 'waterstand', aanvragen: 'aanvragen om', donker: 'donker', geenStroom: 'zonder stroomgegevens', gegevensOud: 'gegevens van',
-    offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', priveAan: 'eigen stroomgegevens', kiesVertrek: 'kies deze vertrektijd'
+    offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
   en: {
     titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map',
@@ -35,14 +35,14 @@ const TEKSTEN = {
     schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft (m)',
     hoogteGestreken: 'Mast lowered (m, empty = n/a)', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
     bewaar: 'Save', rekenGestreken: 'Calculate with mast lowered', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
-    tot: 'Until', toevoegen: 'Add', eigenStroom: 'Load own current data…', bestandKiezen: 'Choose files…', vergeet: 'Forget',
+    tot: 'Until', toevoegen: 'Add',
     versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources',
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
     alternatieven: 'Other routes', kies: 'choose', laatsteVertrek: 'Latest departure', uiterlijk: 'arrive by', rekenen: 'Calculating…',
     geenRoute: 'No route found', mee: 'fair', tegen: 'foul', past: 'clear', getij: 'wait for lower water', opening: 'opening needed',
     bediend: 'operated', wachten: 'wait for operation', onbekend: 'unknown, check yourself', ruimte: 'clearance', vrijeHoogte: 'air gap',
     water: 'water level', aanvragen: 'request at', donker: 'dark', geenStroom: 'without current data', gegevensOud: 'data from',
-    offline: 'offline', gegevensVers: 'data', hier: 'My location', priveAan: 'own current data', kiesVertrek: 'choose this departure'
+    offline: 'offline', gegevensVers: 'data', hier: 'My location', kiesVertrek: 'choose this departure'
   }
 };
 let TAAL = localStorage.getItem('rijnmond.taal') || (navigator.language?.startsWith('nl') ? 'nl' : 'nl');

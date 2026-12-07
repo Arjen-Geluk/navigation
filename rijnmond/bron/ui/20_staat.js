@@ -1,11 +1,11 @@
-// Toestand van de pagina: netwerk, plaatsen, schepen, omgeving (waterstand en stroming), privé-laag en stremmingen.
+// Toestand van de pagina: netwerk, plaatsen, schepen, omgeving (waterstand en stroming) en stremmingen.
 // Alles wat bewaard wordt, staat alleen in deze browser (localStorage); er wordt niets verstuurd.
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const G = JSON.parse($('gegevens').textContent);
 const NET = maakNet(G.netwerk);
 if (G.atlas) zetAtlas(NET, G.atlas);   // open stroomatlas: stroom na de RWS-verwachting
-const S = { omg: null, prive: null, route: null, alternatieven: [], hier: null, online: true, bezig: false,
+const S = { omg: null, route: null, alternatieven: [], hier: null, online: true, bezig: false,
   vensters: null, gekozen: null, schuif: 0, snelDelta: 0, wijs: null };   // vensters: { sleutel, tijdvak, reeks, vensters }; gekozen: { basis, venster }
 
 const opslag = {
@@ -90,20 +90,9 @@ async function laadOmgeving({ voortgang } = {}) {
   }
   if (!omg) return { fout: fout || 'geen gegevens' };
   S.omg = omg; omg.stremmingen = STREMMINGEN;
-  if (S.prive) { omg.prive = S.prive; S.prive.omg = omg; }
   return { omg, fout };
 }
 
-// ---- privé-laag (eigen stroomgegevens met licentie): alleen in deze browser ----
-function laadPriveUitOpslag() {
-  const j = opslag.lees('prive', null); if (!j) return;
-  try { zetPrive(maakPrive([j])); } catch (e) { console.warn('privé-laag niet te lezen', e); }
-}
-function zetPrive(p) {
-  S.prive = p;
-  if (S.omg) { S.omg.prive = p; if (p) p.omg = S.omg; }
-  toonKop();
-}
 
 // ---- tijd in invoervelden (lokale tijd Europe/Amsterdam) ----
 const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
@@ -113,7 +102,7 @@ const dk = t => dagKlok(t, TAAL);
 const cm = m => Math.round(m * 100);
 const pauze = () => new Promise(r => setTimeout(r, 0));
 
-// ---- kopbalk: schip, versheid van de gegevens, privé-laag ----
+// ---- kopbalk: schip, versheid van de gegevens ----
 function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
@@ -127,5 +116,4 @@ function toonKop() {
     const tekst = S.omg.uitCache ? `${tt('offline')} · ${tt('gegevensOud')} ${dk(Date.parse(S.omg.opgehaald))}` : `${tt('gegevensVers')} ${klok(Date.parse(S.omg.opgehaald))} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
     k.textContent = tekst; k.className = 'chip' + (S.omg.uitCache || oud > 6 * UUR || rmmOud > 18 * UUR ? ' let' : '');
   }
-  const p = $('kopPrive'); p.hidden = !S.prive; if (S.prive) p.textContent = `${tt('priveAan')} (${S.prive.punten.length})`;
 }

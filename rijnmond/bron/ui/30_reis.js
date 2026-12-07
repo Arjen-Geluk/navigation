@@ -36,7 +36,7 @@ function toonModus() {
   const a = $('modus').value !== 'vensters';   // aankomen vóór of vertrek op: dag en tijd
   $('dagVeld').hidden = a; $('tijdVeld').hidden = !a;
 }
-const vensterSleutel = r => [r.vanId, r.naarId, middernacht(r.dag), SCHEPEN.actief, JSON.stringify(rekenSchip()), STREMMINGEN.length, !!S.prive, S.omg?.opgehaald].join('|');
+const vensterSleutel = r => [r.vanId, r.naarId, middernacht(r.dag), SCHEPEN.actief, JSON.stringify(rekenSchip()), STREMMINGEN.length, S.omg?.opgehaald].join('|');
 
 async function bereken() {
   if (S.bezig) return;
@@ -269,7 +269,7 @@ function toonUitkomst(h, laatste) {
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...extra];
   if (S.omg?.uitCache) w.unshift(TAAL === 'nl' ? `Geen internet: gerekend met gegevens van ${dk(Date.parse(S.omg.opgehaald))}.` : `Offline: using data from ${dk(Date.parse(S.omg.opgehaald))}.`);
-  if (h.aankomst > (S.omg.rmm.tot || 0) && !S.prive) w.push(h.soorten?.atlas
+  if (h.aankomst > (S.omg.rmm.tot || 0)) w.push(h.soorten?.atlas
     ? (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de RWS-stroomverwachting: daar is gerekend met de stroomatlas (astronomisch getij, zonder rivierafvoer en wind); buiten het atlasgebied zonder stroom.' : 'Part of the trip is beyond the RWS current forecast: the current atlas is used there (astronomical tide, no river discharge or wind).')
     : (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de stroomverwachting: daar is gerekend zonder stroom.' : 'Part of the trip is beyond the current forecast: no current used there.'));
   if (S.snelDelta) w.push(TAAL === 'nl' ? `Wat als: gerekend met ${snelheidTekst(rekenSchip().snelheid)} in plaats van ${snelheidTekst(actiefSchip().snelheid)}.` : `What if: computed with ${snelheidTekst(rekenSchip().snelheid)}.`);
