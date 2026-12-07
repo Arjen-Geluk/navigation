@@ -20,6 +20,11 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **aanvraagtermijnen** beter herkend uit de toelichting bij de bedientijden (verzoek Arjen): getallen in woorden
+  ("drie uur", "een half uur"), "2-uur tevoren", "vóór de verwachte passagetijd", dagen, weken, maanden, "uiterlijk 1 dag
+  vooraf, voor 16:00", "voorafgaande werkdag tussen 09:00-16:00"; zinnen over bijzondere transporten tellen niet. 135 van de
+  338 bediende objecten hebben nu een termijn (was 94). Het aanvraagmoment staat met datum als het op een andere dag valt;
+  bij een termijn van een dag of meer, of als het moment al voorbij is, een melding bij de waarschuwingen. Test 22.
 - 08-12-2026: schepen in de lijst: Poolster en Balu bovenaan, de rest op alfabet (ook als de browser een oudere volgorde
   bewaarde). Terugknop, NL/EN en Thema op één rij in de kopbalk, ook op de telefoon (scheelt schermhoogte).
 - 08-12-2026: **eigen stroomgegevens laden** vervallen (verzoek Arjen): paneel op Schip, chip in de kopbalk en vermelding bij

@@ -42,7 +42,7 @@ function passeerBrug(net, omg, k, t, ctx) {
     if (hRef - w2.h >= H) { tGetij = x; wGetij = w2; break; }
   }
   // b) opening binnen de bedientijd. De voormelding telt niet mee in de reistijd (besluit Arjen 07-12-2026): de schipper meldt
-  //    op tijd aan; het reisplan toont wanneer aanvragen moet (tOpen − voormelding), ook als dat vóór het vertrek ligt.
+  //    op tijd aan; het reisplan toont wanneer aanvragen moet (aanvraagMoment), ook als dat vóór het vertrek ligt.
   let tOpen = null, vm = null, btOnbekend = false;
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
@@ -54,7 +54,7 @@ function passeerBrug(net, omg, k, t, ctx) {
   }
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
-  if (tOpen != null) kies.push({ t: tOpen + OPENINGSDUUR, status: 'opening', tOpen, aanvragen: tOpen - (vm?.min || 0) * MIN, voormelding: vm, btOnbekend, water: w });
+  if (tOpen != null) kies.push({ t: tOpen + OPENINGSDUUR, status: 'opening', tOpen, aanvragen: aanvraagMoment(vm, tOpen), voormelding: vm, btOnbekend, water: w });
   if (!kies.length) return { fout: `${k.naam}: past niet (vrije hoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m) en geen opening binnen ${MAX_WACHT / UUR} uur` };
   kies.sort((a, b) => a.t - b.t);
   const c = kies[0];

@@ -266,8 +266,17 @@ function toonUitkomst(h, laatste) {
     `<p class="sub">${esc(verborgenTekst(rel.verborgen.filter(g => g.regel.reden !== 'sluis').length))}</p>`;
   toonWaarschuwingen(h);
 }
+// aanvraagmoment: alleen de tijd op de dag van de opening, anders met dag en datum
+const aanvraagKlok = g => middernacht(g.aanvragen) === middernacht(g.tOpen) ? klok(g.aanvragen) : dk(g.aanvragen);
+// melding bij een aanvraagtermijn van een dag of meer (of als het aanvraagmoment al voorbij is)
+function aanvraagMeldingen(h) {
+  return h.gebeurtenissen.filter(g => g.status === 'opening' && g.voormelding?.min && (g.voormelding.min >= 1440 || g.aanvragen < Date.now()))
+    .map(g => TAAL === 'nl'
+      ? `${g.naam}: opening om ${dk(g.tOpen)} uiterlijk ${dk(g.aanvragen)} aanvragen${g.aanvragen < Date.now() ? ' (dat moment is al voorbij)' : ''}. Toelichting: ${g.voormelding.tekst}`
+      : `${g.naam}: request the opening at ${dk(g.tOpen)} by ${dk(g.aanvragen)}${g.aanvragen < Date.now() ? ' (already passed)' : ''}. Note: ${g.voormelding.tekst}`);
+}
 function toonWaarschuwingen(h, extra = []) {
-  const w = [...h.waarschuwingen, ...extra];
+  const w = [...h.waarschuwingen, ...aanvraagMeldingen(h), ...extra];
   if (S.omg?.uitCache) w.unshift(TAAL === 'nl' ? `Geen internet: gerekend met gegevens van ${dk(Date.parse(S.omg.opgehaald))}.` : `Offline: using data from ${dk(Date.parse(S.omg.opgehaald))}.`);
   if (h.aankomst > (S.omg.rmm.tot || 0)) w.push(h.soorten?.atlas
     ? (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de RWS-stroomverwachting: daar is gerekend met de stroomatlas (astronomisch getij, zonder rivierafvoer en wind); buiten het atlasgebied zonder stroom.' : 'Part of the trip is beyond the RWS current forecast: the current atlas is used there (astronomical tide, no river discharge or wind).')

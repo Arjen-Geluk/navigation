@@ -38,18 +38,58 @@ function eindeBediening(net, btId, t, max = DAG) {
   return null;
 }
 
-// Voormelding in minuten, gelezen uit de toelichting bij de bedientijden (bv. "30 minuten voormelding",
-// "minimaal 2 uur van tevoren aanmelden"). Geen vermelding: 0 (aanvragen bij aankomst, via marifoon of telefoon).
+// Aanvraagtermijn (voormelding), gelezen uit de toelichting bij de bedientijden. Herkent onder meer
+// "30 minuten voormelding", "minimaal 2 uur van tevoren aanmelden", "drie uur van tevoren", "2-uur tevoren", "een half uur
+// van tevoren", "20 minuten vóór de verwachte passagetijd", "7 dagen van te voren", "1 maand van tevoren",
+// "uiterlijk 1 dag vooraf, voor 16:00" en "op de voorafgaande werkdag tussen 09:00-16:00".
+// Zinnen over bijzondere transporten tellen niet mee. Geen vermelding: 0 (aanvragen bij aankomst, via marifoon of telefoon).
+// Uitkomst: { min (ongeveer, om te vergelijken), tekst, dagen?, voor? (minuten na middernacht), werkdag? }.
+const _GETAL = { een: 1, 'één': 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6, zeven: 7, acht: 8, tien: 10, twaalf: 12, veertien: 14, half: 0.5, 'een half': 0.5 };
+const _G = /(\d+(?:[.,]\d+)?|een half|een|één|twee|drie|vier|vijf|zes|zeven|acht|tien|twaalf|veertien|half)/.source;
+const _E = /(minuten|minuut|min|uren|uur|werkdagen|werkdag|dagen|dag|weken|week|maanden|maand)/.source;
+const _VOORAF = /(?:van\s*te\s*voren|tevoren|vooraf|voormelding|v[oó]{2}r\s+(?:de\s+)?(?:verwachte\s+)?(?:passage|aankomst|doorvaart))/.source;
+const _RE_TERMIJN = new RegExp(`${_G}[\\s-]*${_E}\\s+${_VOORAF}`, 'gi');
+const _RE_VOORMELDING = new RegExp(`voormelding\\s*(?:van\\s*)?${_G}[\\s-]*${_E}`, 'gi');
+const _RE_WERKDAG = /(?:voorgaande|voorafgaande)\s+werkdag(?:[^.]{0,40}?\d{1,2}[:.]\d{2}\s*(?:-|–|tot)\s*(\d{1,2})[:.](\d{2}))?/gi;
+function _termijn(getal, eenheid) {
+  const n = _GETAL[getal.toLowerCase()] ?? parseFloat(getal.replace(',', '.')), e = eenheid.toLowerCase();
+  if (/^min/.test(e)) return { min: n };
+  if (/^u/.test(e)) return n >= 24 && n % 24 === 0 ? { min: n * 60, dagen: n / 24 } : { min: n * 60 };   // 24 uur = 1 dag (met een tijdstip erbij)
+  if (/^werkdag/.test(e)) return { min: n * 1440, dagen: n, werkdag: true };
+  if (/^dag/.test(e)) return { min: n * 1440, dagen: n };
+  if (/^we/.test(e)) return { min: n * 7 * 1440, dagen: n * 7 };
+  return { min: n * 30 * 1440, dagen: n * 30 };
+}
 function voormelding(net, btId, t) {
   const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return { min: 0, tekst: '' };
   const per = t != null ? regelsOp(bt, t)?.periode : null;
-  const teksten = [bt.note, per?.note].filter(Boolean).join('\n');
-  let min = 0, tekst = '';
-  for (const m of teksten.matchAll(/(\d+)\s*(minuten|min|uur|uren)\s*(voormelding|van\s*te\s*voren|van\s*tevoren|vooraf)/gi)) {
-    const v = +m[1] * (/uur|uren/i.test(m[2]) ? 60 : 1); if (v > min) { min = v; tekst = m[0]; }
+  const zinnen = [bt.note, per?.note].filter(Boolean).join('\n').split(/(?<=[.!?])\s+|\n/)
+    .map(z => z.trim()).filter(z => z && !/bijzondere\s+transport/i.test(z));
+  // tekst: de hele zin uit de toelichting, zodat de schipper ziet hoe en waar aanvragen
+  let best = { min: 0, tekst: '' };
+  const neem = (v, z) => { if (v.min > best.min) best = { ...v, tekst: z.length > 160 ? z.slice(0, 157) + '…' : z }; };
+  for (const z of zinnen) {
+    for (const m of z.matchAll(_RE_TERMIJN)) {
+      const v = _termijn(m[1], m[2]);
+      if (v.dagen) { const u = z.slice(m.index + m[0].length).match(/^[^.]{0,20}?(?:\bvoor|v[oó]{2}r)\s+(\d{1,2})[:.](\d{2})/i); if (u) v.voor = +u[1] * 60 + +u[2]; }
+      neem(v, z);
+    }
+    for (const m of z.matchAll(_RE_VOORMELDING)) neem(_termijn(m[1], m[2]), z);
+    for (const m of z.matchAll(_RE_WERKDAG)) neem({ min: 1440, dagen: 1, werkdag: true, ...(m[1] != null ? { voor: +m[1] * 60 + +m[2] } : {}) }, z);
   }
-  for (const m of teksten.matchAll(/voormelding\s*(?:van\s*)?(\d+)\s*(minuten|min|uur)/gi)) {
-    const v = +m[1] * (/uur/i.test(m[2]) ? 60 : 1); if (v > min) { min = v; tekst = m[0]; }
+  return best;
+}
+// Uiterste moment om een opening op tijdstip tOpen aan te vragen. Bij een termijn in dagen: zoveel (werk)dagen eerder,
+// vóór het genoemde tijdstip (of op hetzelfde kloktijdstip als er geen tijd bij staat).
+function aanvraagMoment(vm, tOpen) {
+  if (!vm?.min) return tOpen;
+  if (!vm.dagen) return tOpen - vm.min * MIN;
+  let d = middernacht(tOpen);
+  for (let i = 0; i < vm.dagen; ) {
+    d = middernacht(d - 12 * UUR);
+    const l = lokaal(d);
+    if (!vm.werkdag || (l.wd !== 0 && l.wd !== 6 && !isFeestdag(d))) i++;
   }
-  return { min, tekst };
+  const l = lokaal(d);
+  return lokaalNaarT(l.j, l.m, l.d, vm.voor ?? lokaal(tOpen).minDag);
 }
