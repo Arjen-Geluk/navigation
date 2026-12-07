@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const G = JSON.parse($('gegevens').textContent);
 const NET = maakNet(G.netwerk);
+if (G.atlas) zetAtlas(NET, G.atlas);   // open stroomatlas: stroom na de RWS-verwachting
 const S = { omg: null, prive: null, route: null, alternatieven: [], hier: null, online: true, bezig: false,
   vensters: null, gekozen: null, schuif: 0, snelDelta: 0, wijs: null };   // vensters: { sleutel, tijdvak, reeks, vensters }; gekozen: { basis, venster }
 

@@ -13,7 +13,11 @@ export function laadKern() {
   vm.runInContext(code + `\n;globalThis.__kern = { ${[...new Set(namen)].join(', ')} };`, ctx);
   return ctx.__kern;
 }
-export function laadNet(K = laadKern()) { return K.maakNet(JSON.parse(lees('gegevens/netwerk.json'))); }
+export function laadNet(K = laadKern(), { atlas = true } = {}) {
+  const net = K.maakNet(JSON.parse(lees('gegevens/netwerk.json')));
+  if (atlas && existsSync(new URL('gegevens/atlas.json', MAP))) K.zetAtlas(net, JSON.parse(lees('gegevens/atlas.json')));
+  return net;
+}
 export function laadMomentopname(K, bestand = 'tests/momentopname.json') {
   if (!existsSync(new URL(bestand, MAP))) throw new Error(`${bestand} ontbreekt: draai node beheer/momentopname.mjs`);
   return K.jsonNaarOmgeving(JSON.parse(lees(bestand)));
