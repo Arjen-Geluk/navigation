@@ -35,17 +35,10 @@ test('26. Licht/donker per venster: alleen "donker tot" of "licht tot"', () => {
   assert.match(r(18, 6, 0, 13 * 60), /^donkerTot 08:0\d · lichtTot 17:1\d$/, 'vertrek en aankomst in het donker met licht ertussen: beide');
 });
 
-test('27. Vensters per dagdeel; dagdeel zonder goed venster alleen als het duidelijk slechter is', () => {
+test('27. Vensters per dagdeel; alleen dagdelen met een venster', () => {
   const T = (u, min = 0) => L(2026, 12, 18, u, min), H = 3600000;
-  const vensters = [{ van: T(5), reistijd: 3 * H }, { van: T(14), reistijd: 3.1 * H }];
-  const reeks = [];
-  for (let t = T(5); t <= T(14); t += 30 * MIN) reeks.push({ vertrek: t, reistijd: t < T(7) ? 3 * H : t < T(12) ? 5 * H : 3.05 * H, route: {} });
-  const g = K.vensterGroepen(vensters, reeks);
-  assert.deepEqual([...g].map(x => `${x.deel}:${x.vensters.length ? x.vensters.join(',') : x.leeg ? '+' + Math.round(x.leeg.extra / MIN) : '-'}`), ['vroeg:0', 'ochtend:+120', 'middag:1']);
-  // ochtend bijna even goed als het snelste: valt weg
-  const g2 = K.vensterGroepen(vensters, reeks.map(x => ({ ...x, reistijd: Math.min(x.reistijd, 3.2 * H) })));
-  assert.deepEqual([...g2].map(x => x.deel), ['vroeg', 'middag']);
-  // niet haalbaar: met de reden
-  const g3 = K.vensterGroepen(vensters, reeks.map(x => x.vertrek >= T(7) && x.vertrek < T(12) ? { vertrek: x.vertrek, fout: 'Brug gestremd' } : x));
-  assert.equal(g3[1].leeg.fout, 'Brug gestremd');
+  const vensters = [{ van: T(5), reistijd: 3 * H }, { van: T(14), reistijd: 3.1 * H }, { van: T(15), reistijd: 3.2 * H }, { van: T(25), reistijd: 3 * H }];
+  const g = K.vensterGroepen(vensters);
+  assert.deepEqual([...g].map(x => `${x.deel}:${[...x.vensters].join(',')}`), ['vroeg:0', 'middag:1,2', 'nacht:3']);
+  assert.deepEqual(K.vensterGroepen([]).length, 0);
 });

@@ -183,16 +183,9 @@ function toonVensters() {
     }
     return html;
   };
-  const leeg = g => {
-    const l = g.leeg;
-    const tekst = l.fout ? (nl ? 'Geen haalbaar vertrek' : 'No feasible departure') + `: ${l.fout}`
-      : nl ? `Geen goed venster: op zijn best ${duurKort(l.reistijd)} (+${duurKort(l.extra)}), vertrek ${klok(l.vertrek)}.`
-        : `No good window: at best ${duurKort(l.reistijd)} (+${duurKort(l.extra)}), departure ${klok(l.vertrek)}.`;
-    return `<div class="leeg">${esc(tekst)}</div>`;
-  };
-  const groepen = vensterGroepen(V, R.reeks, Date.now()).map(g => {
+  const groepen = vensterGroepen(V).map(g => {
     const rijen = g.vensters.map(regel).join('');   // leeg als alle vensters van dit dagdeel inmiddels begonnen zijn
-    const inhoud = rijen ? `<div class="regels">${rijen}</div>` : g.leeg ? leeg(g) : '';
+    const inhoud = rijen && `<div class="regels">${rijen}</div>`;
     return inhoud && `<div class="dagdeel"><span class="wanneer">${dagDatum(g.dag)}</span><span class="woord">${DAGDEELWOORD[TAAL][g.deel]}</span></div>${inhoud}`;
   });
   const aantal = V.filter((v, i) => v.van >= Date.now() || S.gekozen?.venster === i).length;

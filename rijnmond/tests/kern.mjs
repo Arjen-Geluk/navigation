@@ -22,4 +22,5 @@ export function laadMomentopname(K, bestand = 'tests/momentopname.json') {
   if (!existsSync(new URL(bestand, MAP))) throw new Error(`${bestand} ontbreekt: draai node beheer/momentopname.mjs`);
   return K.jsonNaarOmgeving(JSON.parse(lees(bestand)));
 }
-export const schip = naam => { const j = JSON.parse(lees(`schepen/${naam}.json`)); return { hoogte: j.doorvaarthoogte_m, diepgang: j.diepgang_m, snelheid: j.snelheid_kn, lengte: j.lengte_m, breedte: j.breedte_m }; };
+// rekent met de gestreken mast als het schip die heeft (testschip_hoog: mast 22 m, gestreken 3,20 m)
+export const schip = naam => { const j = JSON.parse(lees(`schepen/${naam}.json`)); return { hoogte: j.doorvaarthoogte_gestreken_m ?? j.doorvaarthoogte_m, diepgang: j.diepgang_m, snelheid: j.snelheid_kn, lengte: j.lengte_m, breedte: j.breedte_m }; };
