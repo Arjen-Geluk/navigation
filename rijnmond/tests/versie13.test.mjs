@@ -115,8 +115,9 @@ test('22. Aanvraagtermijnen uit de toelichting: woorden, streepjes, dagen, werkd
   assert.equal(K.aanvraagMoment(vm('drie uur van tevoren'), t), L(2026, 12, 14, 7));
   // in het netwerk: veel meer objecten met een herkende termijn dan de 94 van eerst
   const tt = L(2026, 12, 8, 12), bediend = net.kunstwerken.filter(k => k.bt != null && (k.beweegbaar || k.soort === 'sluis'));
-  const n = bediend.filter(k => K.voormelding(net, k.bt, tt).min > 0).length;
-  assert.ok(n >= 130, n + ' objecten met aanvraagtermijn');
+  // (sinds 08-12-2026 telt een vaste opening, zoals de Spoorbrug Dordrecht om 12:00, niet meer mee: daar geldt de termijn niet)
+  const n = bediend.filter(k => { const v = K.voormelding(net, k.bt, tt); return v.min > 0 || v.vast; }).length;
+  assert.ok(n >= 130, n + ' objecten met aanvraagtermijn of vaste opening');
   console.log('    ' + n + ' van ' + bediend.length + ' bediende objecten met een herkende aanvraagtermijn');
 });
 
