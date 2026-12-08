@@ -128,9 +128,10 @@
       <!-- compact in groepjes (09-12-2026): wat bij elkaar hoort naast elkaar, korte labels onder een groepskop -->
       <div class="vnrij schipkeuze"><select id="schipKeuze" data-tl="mijnSchepen" aria-label="Mijn schepen"></select>
         <button type="button" class="knop stil klein ikoon" id="schipNieuw" data-tl="nieuwSchip" aria-label="Nieuw schip" title="Nieuw schip">+</button>
+        <button type="button" class="knop stil klein ikoon" id="schipHernoem" data-tl="hernoemSchip" aria-label="Naam wijzigen" title="Naam wijzigen">✎</button>
         <button type="button" class="knop stil klein ikoon" id="schipWeg" data-tl="verwijder" aria-label="Verwijderen" title="Verwijderen">🗑</button></div>
       <div class="schipvelden">
-        <div class="groep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
+        <div class="groep" id="naamGroep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
         <div class="groep"><span class="groepkop" data-t="kruiphoogteM">Kruiphoogte (m)</span>
           <label><span data-t="hoogteMax">max (+mast)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40"></label>
           <label><span data-t="hoogteGestrekenKort">gestreken</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40"></label></div>

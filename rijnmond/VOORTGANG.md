@@ -33,6 +33,8 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **naam niet meer dubbel op Schip** (Arjen): het veld Naam staat alleen bij een eigen schip na ✎ (Naam
+  wijzigen) of bij een nieuw schip; schepen uit de lijst houden hun naam (geen ✎).
 - 09-12-2026: **bootje vaart vloeiend, vertrek verschuiven op de kaart** (Arjen): het bootje is een scheepje in de
   vaarrichting (koers naar de plek over 2 minuten) en schuift bij ▶ elk beeldje mee, net als de driehoekjes. Boven de kaart
   ‹ en › rond de vertrektijd: vertrek een half uur eerder of later (zelfde schuif als op het Reisplan, tot 12 uur); geen

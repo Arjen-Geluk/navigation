@@ -78,6 +78,7 @@ function koppel() {
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
+  $('schipHernoem').onclick = () => { S.naamOpen = !S.naamOpen; toonSchip(); if (S.naamOpen) $('sNaam').focus(); };
   $('schipWeg').onclick = () => {
     if (SCHEPEN.lijst.length < 2) return;
     if (!confirm((TAAL === 'nl' ? 'Verwijderen: ' : 'Delete: ') + actiefSchip().naam + '?')) return;
