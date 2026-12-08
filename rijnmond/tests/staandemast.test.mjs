@@ -55,3 +55,20 @@ test('33. Geen bediening: de toelichting van de regel die op dat moment geldt', 
   assert.equal(K.geenBedieningReden(nep, 2, t), null);
   assert.equal(K.geenBedieningReden(nep, null, t), null);
 });
+
+test('34. Spoorbrug en Verkeersbrug Dordrecht (hetzelfde bediencluster, ca. 50 m uit elkaar) gaan samen open', () => {
+  const G = JSON.parse(lees('gegevens/plaatsen.json'));
+  const doel = K.plekOpNet(net, G.poorten.find(p => p.id === 'willemsdorp').ll);
+  const s14 = { ...staand, hoogte: 14 };
+  for (const uur of [8, 11, 15]) {
+    const r = K.rekenRoute(net, omg, s14, plek('dordrecht'), doel, K.lokaalNaarT(2026, 12, 8, uur * 60));
+    assert.ok(!r.fout, r.fout);
+    const sp = r.gebeurtenissen.find(g => /^Spoorbrug Dordrecht/.test(g.naam)), vk = r.gebeurtenissen.find(g => g.naam === 'Verkeersbrug Dordrecht');
+    assert.equal(sp.status, 'opening'); assert.equal(vk.status, 'opening');
+    assert.ok(vk.tOpen - sp.tOpen <= 15 * 60000, `${uur} uur: ${Math.round((vk.tOpen - sp.tOpen) / 60000)} min tussen de twee bruggen`);
+  }
+  // een brug ver weg in hetzelfde cluster gaat niet mee
+  const a = net.kunstwerken.find(k => k.naam === 'Verkeersbrug Dordrecht'), b = net.kunstwerken.find(k => k.naam === 'Koninginnebrug Rotterdam');
+  assert.equal(K.meeMetOpening(a, net.kunstwerken.find(k => /^Spoorbrug Dordrecht/.test(k.naam))), true);
+  assert.equal(K.meeMetOpening(b, net.kunstwerken.find(k => k.naam === 'Binnenhavenbrug')), false);
+});
