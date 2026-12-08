@@ -29,3 +29,29 @@ test('28. Staande mast uit de Leuvehaven: Nieuwe Leuvebrug open, oversteek naar 
   assert.ok(bo.includes('Van Brienenoordbrug (over Nieuwe Maas):past'), bo.join(', '));
   console.log(`    naar de Veerhaven ${K.duurTekst(w.reistijd)}; naar Gouda ${K.duurTekst(o.reistijd)}`);
 });
+
+test('32. Geen route door de hoogte: de melding noemt de beperkende brug, niet een brug waar je omheen kunt', () => {
+  const G = JSON.parse(lees('gegevens/plaatsen.json'));
+  const doel = K.plekOpNet(net, G.poorten.find(p => p.id === 'geertruidenberg').ll);
+  const r = K.rekenRoute(net, omg, staand, plek('leuvehaven'), doel, t);
+  assert.match(r.fout, /^Te hoog: de doorvaarthoogte \(22,00 m\) is de beperkende factor/);
+  const namen = r.hoogte.map(b => b.naam);
+  assert.ok(namen.length >= 1 && namen.length <= 3, namen.join(', '));
+  assert.ok(!namen.some(n => /Willemsbrug|Erasmusbrug Noord|Regentessebrug/.test(n)), 'geen brug waar je omheen kunt: ' + namen.join(', '));
+  console.log(`    ${r.fout}`);
+  // gaat een beperkende brug niet open door een regel "geen bediening", dan staat de toelichting erbij
+  for (const b of r.hoogte) {
+    const k = net.kunstwerken.find(x => x.id === b.id), reden = K.geenBedieningReden(net, k.bt, t);
+    assert.equal(b.geenBediening ?? null, reden, b.naam);
+    if (reden) console.log(`    ${b.naam}: ${reden}`);
+  }
+});
+
+test('33. Geen bediening: de toelichting van de regel die op dat moment geldt', () => {
+  const nep = { bedientijden: { 1: { perioden: [{ van: '0101', tot: '1231', regels: [
+    { van: 0, tot: 1439, dagen: '1111111', feest: 1, advies: 'GEEN', note: 'Geen bediening i.v.m. werkzaamheden tot nader bericht.' }] }] },
+    2: { perioden: [{ van: '0101', tot: '1231', regels: [{ van: 0, tot: 1439, dagen: '1111111', feest: 1, advies: null }] }] } } };
+  assert.equal(K.geenBedieningReden(nep, 1, t), 'Geen bediening i.v.m. werkzaamheden tot nader bericht.');
+  assert.equal(K.geenBedieningReden(nep, 2, t), null);
+  assert.equal(K.geenBedieningReden(nep, null, t), null);
+});

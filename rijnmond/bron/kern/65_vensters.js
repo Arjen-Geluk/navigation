@@ -21,7 +21,7 @@ function vensterReeks(net, omg, schip, van, naar, tv, stap = VENSTER) {
 }
 function vensterReeksStap(net, omg, schip, van, naar, t) {
   const r = rekenRoute(net, omg, schip, van, naar, t, { maxDuur: 2 * DAG });
-  return r.fout ? { vertrek: t, band: 'rood', fout: r.fout } : { vertrek: t, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
+  return r.fout ? { vertrek: t, band: 'rood', fout: r.fout, hoogte: r.hoogte } : { vertrek: t, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
 }
 
 // Gunstige vensters uit een reeks: per getij (±3 uur) de vertrektijd met de kortste reistijd, verfijnd op 15 min.

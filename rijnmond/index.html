@@ -1235,6 +1235,16 @@ function bediend(net, btId, t) {
   return r.regels.some(x => x.advies !== 'GEEN' && r.minDag >= x.van && r.minDag < tot(x));
 }
 
+// Toelichting bij een regel "geen bediening" die op t geldt (bv. "Geen bediening i.v.m. werkzaamheden tot nader bericht."),
+// anders null. Zo ziet de schipper waarom een brug niet opengaat (verzoek Arjen 08-12-2026, Merwedebrug Papendrecht).
+function geenBedieningReden(net, btId, t) {
+  const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return null;
+  const r = regelsOp(bt, t); if (!r) return null;
+  const tot = x => x.tot >= 1439 ? 1440 : x.tot;
+  const g = r.regels.find(x => x.advies === 'GEEN' && x.note && r.minDag >= x.van && r.minDag < tot(x));
+  return g ? g.note.trim() : null;
+}
+
 // Eerste moment ≥ t waarop bediend wordt (stappen van 5 min, hoogstens 'max' ms vooruit); null als niet gevonden
 function volgendeBediening(net, btId, t, max = 3 * DAG) {
   const b0 = bediend(net, btId, t); if (b0 === null) return null; if (b0) return t;
@@ -1614,7 +1624,13 @@ function passeerBrug(net, omg, k, t, ctx) {
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
   if (tOpen != null) kies.push({ t: tOpen + OPENINGSDUUR, status: 'opening', tOpen, aanvragen: aanvraagMoment(vm, tOpen), voormelding: vm, btOnbekend, water: w });
-  if (!kies.length) return { fout: `${k.naam}: past niet (vrije hoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m) en geen opening binnen ${MAX_WACHT / UUR} uur` };
+  if (!kies.length) {
+    const geen = k.beweegbaar ? geenBedieningReden(net, k.bt, t) : null;
+    const fout = `${k.naam}: past niet (vrije hoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m) en ${geen ? 'gaat niet open: ' + geen.replace(/.$/, '') : `geen opening binnen ${MAX_WACHT / UUR} uur`}`;
+    // bij het zoeken naar de beperkende bruggen: doorvaren met een straf, zodat de route zo min mogelijk te lage bruggen neemt
+    if (ctx.hoogteStraf) return { t: t + HOOGTE_STRAF, item: { ...basis, tAf: t, status: 'tehoog', vrijNu: vrij, hRef, tekst: fout, geenBediening: geen } };
+    return { fout };
+  }
   kies.sort((a, b) => a.t - b.t);
   const c = kies[0];
   return { t: c.t, item: { ...basis, ...c, tAf: c.t, vrijNu: vrij, hRef, wacht: c.t - t } };
@@ -1686,9 +1702,24 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
   return { t, items, spoor, afst, stroomSom, soorten };
 }
 
+// Geen route: is de hoogte de beperkende factor? (verzoek Arjen 08-12-2026) Opnieuw rekenen waarbij een te lage brug niet
+// afsluit maar een straf van 6 uur geeft: de route met zo min mogelijk te lage bruggen. Die bruggen zijn de knelpunten
+// (vast te laag, of geen opening binnen de wachttijd). Anders null.
+const HOOGTE_STRAF = 6 * UUR;
+function hoogteOorzaak(net, omg, schip, van, naar, vertrek, opties) {
+  if (schip.hoogte == null || opties.hoogteStraf) return null;
+  const z = rekenRoute(net, omg, schip, van, naar, vertrek, { ...opties, hoogteStraf: true, maxDuur: 10 * DAG });
+  if (z.fout) return null;
+  const bruggen = z.gebeurtenissen.filter(g => g.status === 'tehoog').map(g => ({ id: g.id, naam: g.naam, ll: g.ll, hoogte: g.hRef, tekst: g.tekst, geenBediening: g.geenBediening }));
+  if (!bruggen.length) return null;
+  const H = schip.hoogte + (schip.speling || 0);
+  return { fout: `Te hoog: de doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor, bij ${bruggen.map(b => b.naam).join(', ')}`,
+    redenen: bruggen.map(b => b.tekst), hoogte: bruggen, ondiep: [] };
+}
+
 // Plek op het netwerk: { tak, s }
 function rekenRoute(net, omg, schip, van, naar, vertrek, opties = {}) {
-  const ctx = { schip, vertrek };
+  const ctx = { schip, vertrek, hoogteStraf: !!opties.hoogteStraf };
   // toestand = knoop + naam van de vaarweg waarover je aankomt (nodig voor de wisselstraf: ook het terugdraaien uit een zijtak telt)
   const toestand = new Map(), klaar = new Set(), sleutel = (u, naam) => u + '' + naam;
   const straf = (naam, z) => z && z.naam !== naam ? WISSEL_STRAF : 0;
@@ -1730,7 +1761,7 @@ function rekenRoute(net, omg, schip, van, naar, vertrek, opties = {}) {
       zet(v, tak.naam, r.t, k + (r.t - t) + straf(tak.naam, z), sl, { tak: ti, sA, sB, t0: t, ...r });
     }
   }
-  if (!best) return { fout: 'Geen route gevonden', redenen: [...fouten.keys()].slice(0, 6), ondiep };
+  if (!best) return hoogteOorzaak(net, omg, schip, van, naar, vertrek, opties) || { fout: 'Geen route gevonden', redenen: [...fouten.keys()].slice(0, 6), ondiep };
   let delen = best.delen;
   if (!delen) { delen = [best.laatste]; let sl = best.eind; while (sl != null) { const z = toestand.get(sl); delen.unshift(z.deel); sl = z.van; } }
   return maakReisplan(net, omg, schip, vertrek, best.t, delen, { ondiep });
@@ -1848,7 +1879,7 @@ function vensterReeks(net, omg, schip, van, naar, tv, stap = VENSTER) {
 }
 function vensterReeksStap(net, omg, schip, van, naar, t) {
   const r = rekenRoute(net, omg, schip, van, naar, t, { maxDuur: 2 * DAG });
-  return r.fout ? { vertrek: t, band: 'rood', fout: r.fout } : { vertrek: t, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
+  return r.fout ? { vertrek: t, band: 'rood', fout: r.fout, hoogte: r.hoogte } : { vertrek: t, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
 }
 
 // Gunstige vensters uit een reeks: per getij (±3 uur) de vertrektijd met de kortste reistijd, verfijnd op 15 min.
@@ -2333,8 +2364,8 @@ function toonVensters() {
   if (!R) { el.innerHTML = ''; return; }
   const nl = TAAL === 'nl';
   if (!R.vensters.length) {
-    const fout = R.reeks.find(x => x.fout)?.fout;
-    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (nl ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (nl ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period'))}</b>${fout ? '<br>' + esc(fout) : ''}</div>`;
+    const f = R.reeks.find(x => x.hoogte) || R.reeks.find(x => x.fout), fout = f?.fout;
+    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (nl ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (nl ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period'))}</b>${f?.hoogte ? hoogteHint(f) : fout ? '<br>' + esc(fout) : ''}</div>`;
     return;
   }
   const V = R.vensters, snelst = Math.min(...V.map(v => v.reistijd)), langst = Math.max(...V.map(v => v.reistijd));
@@ -2469,10 +2500,20 @@ async function berekenAankomst(r) {
   S.schuif = 0; rekenGekozen();
 }
 
+// bij te hoog (verzoek Arjen 08-12-2026): de doorvaarthoogte is de beperkende factor, bij welke bruggen (met hun
+// doorvaarthoogte dicht), en de gestreken mast als het schip die heeft
+function hoogteHint(f) {
+  if (!f?.hoogte?.length) return '';
+  const nl = TAAL === 'nl', s = actiefSchip(), H = rekenSchip();
+  const kop = nl ? `De doorvaarthoogte (${komma(H.hoogte + (H.speling || 0), 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H.hoogte + (H.speling || 0), 2)} m) is the limiting factor at:`;
+  const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'dicht' : 'closed'} ${komma(b.hoogte, 2)} m NAP)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
+  const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
+  return `<div>${kop}</div>${lijst}${tip}`;
+}
 function toonUitkomst(h, laatste) {
   const u = $('uitkomst');
   if (h.fout) {
-    u.innerHTML = `<div class="melding fout"><b>${esc(tt('geenRoute'))}</b>: ${esc(h.fout)}${h.redenen?.length ? '<ul>' + h.redenen.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</div>`;
+    u.innerHTML = `<div class="melding fout"><b>${esc(tt('geenRoute'))}</b>${h.hoogte ? hoogteHint(h) : ': ' + esc(h.fout) + ( h.redenen?.length ? '<ul>' + h.redenen.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '')}</div>`;
     $('kortBruggen').innerHTML = ''; $('waarschuwingPaneel').hidden = true; return;
   }
   const stroomKn = h.afstand ? h.trajecten.reduce((s, x) => s + x.stroomSom, 0) / h.afstand / KN : 0;
