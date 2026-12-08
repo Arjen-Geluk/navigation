@@ -33,6 +33,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **route gekleurd naar de stroom, kleine legenda** (Arjen): de reislijn is groen bij stroom mee, rood bij
+  stroom tegen en blauw (#1d4fd8, token kaart-route) bij geen stroom (onder 0,2 kn of onbekend); stukken zonder lengte
+  (wachten, begin van een traject) tellen niet. Knop *Stroom-/atlas* op twee regels. Legenda op één regel (▲ HW, ▼ LW,
+  mee, tegen, geen, *uitleg ›*); de knop opent de Uitleg bij het stuk Kaart, dat nu ook de lijntjes, de routekleuren en de
+  bolletjes bij bruggen en sluizen uitlegt.
 - 09-12-2026: **tijd boven de kaart zonder regelsprong** (Arjen): elke regel blijft één regel (twee regels onder
   elkaar); het tijdvak neemt de ruimte naast de knop, en is het nog te smal dan wordt de letter kleiner (tot 11 px, bij
   320 px breed).

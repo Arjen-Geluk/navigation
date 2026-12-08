@@ -139,7 +139,7 @@ function tekenKaartTijd() {
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
-  if (knop) { knop.hidden = !h; knop.textContent = A.reis ? (nl ? 'Stroomatlas' : 'Current atlas') : (nl ? '+ Reis' : '+ Trip'); }
+  if (knop) { knop.hidden = !h; knop.innerHTML = A.reis ? (nl ? 'Stroom-<br>atlas' : 'Current<br>atlas') : (nl ? '+ Reis' : '+ Trip'); }   // atlas op twee regels: smaller (09-12-2026)
   $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
