@@ -8,24 +8,7 @@
 // Pijlen langs de rivieras: lengte en dikte naar de snelheid, gestippeld = grote foutmarge; dezelfde correctie als in het
 // rekenen (factor en verschuiving per groep).
 const HALF = 30 * MIN;
-const A = { laag: null, t: null, hw: null, reis: true, gebied: null, richting: null };
-
-// richting van oplopende km per rekenpunt: naar het volgende punt van dezelfde tak (of weg van het vorige)
-function atlasRichtingen() {
-  if (A.richting) return A.richting;
-  const per = new Map();
-  for (const p of NET.atlas.punten.values()) { const tak = p.id.split('_')[0], km = parseFloat(p.id.split('_')[1]); (per.get(tak) || per.set(tak, []).get(tak)).push({ p, km }); }
-  A.richting = new Map();
-  for (const lijst of per.values()) {
-    lijst.sort((a, b) => a.km - b.km);
-    lijst.forEach((x, i) => {
-      const a = naarXY(x.p.ll), b = lijst[i + 1] ? naarXY(lijst[i + 1].p.ll) : null, v = lijst[i - 1] ? naarXY(lijst[i - 1].p.ll) : null;
-      const [dx, dy] = b ? [b[0] - a[0], b[1] - a[1]] : v ? [a[0] - v[0], a[1] - v[1]] : [1, 0], n = Math.hypot(dx, dy) || 1;
-      A.richting.set(x.p.id, [dx / n, dy / n]);
-    });
-  }
-  return A.richting;
-}
+const A = { laag: null, t: null, hw: null, reis: true, gebied: null };
 
 // stroom (kn, + = richting oplopende km) op rekenpunt p, uur u t.o.v. HW HvH (−6 … 6), weging w (1 = springtij, 0 = doodtij)
 function atlasKn(p, u, w) {
@@ -154,33 +137,19 @@ function tekenAtlas() {
   if (!K.kaart || !A.laag) return;
   A.laag.clearLayers();
   if (!NET.atlas || A.t == null) return;
-  const w = getijWeging(A.t), r = atlasRichtingen(), z = K.kaart.getZoom();
-  // stroom op het precieze tijdstip (ook tussen hele uren)
-  const uur = A.hw ? Math.max(-6, Math.min(6, (A.t - A.hw.t) / UUR)) : 0;
-  // uitdunnen naar zoom: om de 4, 2 of elke km een pijl; pijllengte (m per knoop) past bij die afstand
-  const stap = z < 10.5 ? 4 : z < 11.5 ? 2 : 1, schaal = 450 * stap;
-  // de ondergrond is altijd licht: vaste kaartkleuren (tokens atlas-pijl, atlas-pijl-licht, atlas-stil), dikte naar de snelheid
-  const kleur = kn => Math.abs(kn) < 1 ? '#0b4f8a' : '#0b2545', dikte = kn => Math.abs(kn) < 1 ? 2 : Math.abs(kn) < 2 ? 3 : 4;
-  const getallen = [];
+  // de stroom zelf: stromende lijntjes (63_stroomlijnen.js, verzoek Arjen 08-12-2026; vervangt de pijlen)
+  stroomStart(); tekenGetijlijnen();
+  // getal bij een deel van de rekenpunten: hoogstens één per GETAL_AFSTAND pixels, op elk zoomniveau, zodat er een overzicht
+  // van de stroomsnelheid ontstaat zonder dat de kaart volloopt; met een tooltip (plaats, snelheid, foutmarge)
+  const kn = stroomKnNu(), getallen = [];
   for (const p of NET.atlas.punten.values()) {
-    if (Math.round(parseFloat(p.id.split('_')[1])) % stap) continue;
-    const kn = atlasKn(p, uur, w), d = r.get(p.id), a = naarXY(p.ll), grof = p.kwaliteit !== 'goed';
-    if (Math.abs(kn) < 0.1) { L.circleMarker([p.ll[1], p.ll[0]], { radius: 2, color: '#5b6b7b', weight: 1, fillOpacity: 1 }).bindTooltip(`${p.naam}: ${TAAL === 'nl' ? 'stil' : 'slack'}`).addTo(A.laag); continue; }
-    const len = Math.min(3.5, Math.abs(kn)) * schaal, s = Math.sign(kn), ux = d[0] * s, uy = d[1] * s;
-    const kop = [a[0] + ux * len / 2, a[1] + uy * len / 2], staart = [a[0] - ux * len / 2, a[1] - uy * len / 2];
-    const pk = Math.max(len * 0.4, 0.25 * schaal), zij = pk * 0.55;
-    const v1 = [kop[0] - ux * pk - uy * zij, kop[1] - uy * pk + ux * zij], v2 = [kop[0] - ux * pk + uy * zij, kop[1] - uy * pk - ux * zij];
-    const ll = xy => naarLL(xy).reverse(), c = kleur(kn);
-    const tip = `${p.naam}: ${komma(Math.abs(kn), 1)} kn${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
-    L.polyline([ll(staart), ll(kop)], { color: c, weight: dikte(kn), dashArray: grof ? '4 4' : null }).bindTooltip(tip).addTo(A.laag);
-    L.polygon([ll(kop), ll(v1), ll(v2)], { color: c, weight: 1, fillColor: c, fillOpacity: 1 }).bindTooltip(tip).addTo(A.laag);
-    // getal bij een deel van de pijlen (verzoek Arjen 08-12-2026): hoogstens één per GETAL_AFSTAND pixels, op elk zoomniveau,
-    // zodat er een overzicht van de stroomsnelheid ontstaat zonder dat de kaart volloopt
+    const v = kn.get(p.id), grof = p.kwaliteit !== 'goed';
+    if (Math.abs(v) < 0.1) continue;
     const pt = K.kaart.latLngToContainerPoint([p.ll[1], p.ll[0]]);
-    if (!getallen.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < GETAL_AFSTAND)) {
-      getallen.push(pt);
-      L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
-    }
+    if (getallen.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < GETAL_AFSTAND)) continue;
+    getallen.push(pt);
+    const tip = `${p.naam}: ${komma(Math.abs(v), 1)} kn${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
+    L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal' + (grof ? ' grof' : ''), html: komma(Math.abs(v), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }) }).bindTooltip(tip).addTo(A.laag);
   }
 }
-const GETAL_AFSTAND = 70;   // px tussen de getallen bij de stroompijlen
+const GETAL_AFSTAND = 70;   // px tussen de getallen bij de stroom
