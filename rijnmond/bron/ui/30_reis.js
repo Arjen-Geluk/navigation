@@ -310,7 +310,7 @@ function hoogteHint(f) {
   const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + spelingMax(Hs);
   const kop = nl ? `De kruiphoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
-  const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugopening</i>; zet dat uit om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge openings</i>; switch it off to allow openings or waiting for lower water.'}</div>` : '';
+  const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugbediening</i>; zet dat uit om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge operation</i>; switch it off to allow openings or waiting for lower water.'}</div>` : '';
   const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
   return `<div>${kop}</div>${lijst}${tipOpen}${tip}`;
 }
