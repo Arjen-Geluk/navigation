@@ -33,6 +33,8 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **schuif tot 12 uur** (Arjen: langer door kunnen klikken): −30/+30 min en de schuif op het Reisplan gaan nu
+  tot 12 uur eerder of later (een heel getij), was 4 uur (`VERSCHUIF_MAX` 24).
 - 09-12-2026: **HW/LW op de kaart** (Arjen): driehoekje in plaats van bolletje (▲ hoogwater, ▼ laagwater, ook in de
   legenda); bij afspelen (▶) lopen de lijnen vloeiend mee tussen de halve uren (`getijAnimatie`: per beeldje de getijtijd
   tussen dit en het volgende halfuur; lijnen en driehoekjes blijven bestaan en schuiven op).
