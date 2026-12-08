@@ -15,6 +15,9 @@ analysetijden niet geeft (terugval elke 6 uur); lokaal staan nu 96 runs, `atlas.
   rivierafvoer (Lobith) nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: uitbreiding met de Lek (km 952–989), de hele Hollandse IJssel en de Beneden Merwede (getij), en de Boven en
+  Nieuwe Merwede als ondergrens (getij bij de laagste afvoer, met afvoerterm in de fit); zie `VOORTGANG.md`. Geen
+  onafhankelijke toets voor deze vakken: NLTides/HP33 dekt ze niet.
 - 07-12-2026: `atlas/verzamel.mjs` (`npm run atlas:verzamel`): analysetijden via `get_anal_times.php`, terugval elke 6 uur
   als die lijst niet komt (de lijst gaf op 07-12 geen antwoord binnen 2 minuten); per run de eerste 12 uur naar
   `lokaal/rijnmond/atlas/runs/<analysetijd>.bin`, bestandsnaam = echte `analysis_time` uit het bestand.

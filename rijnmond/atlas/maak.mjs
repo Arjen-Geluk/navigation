@@ -7,6 +7,9 @@
 // 3. Per rekenpunt een kleinste-kwadratenfit op de regels van de atlas: stroom(t) = Σk φk(h)·[(1−w)·doodₖ + w·springₖ], met
 //    φk de lineaire hoedfunctie op de uren HW−6 … HW+6 en w de weging naar de ouderdom van het getij.
 // 4. De correctie per groep (verschuiving en factor) wordt niet in de tabel verwerkt maar bij het gebruik toegepast.
+// 5. Groepen met afvoer (Boven en Nieuwe Merwede, besluit Arjen 08-12-2026): daar is de stroom vooral rivierafvoer. De fit krijgt
+//    een extra term b·(Q − Qmin), met Q de afvoer ter plekke en Qmin de laagste afvoer (gemiddeld over een getijdag) in de periode;
+//    de tabel is het getij bij die laagste afvoer: een ondergrens van de stroom stroomafwaarts.
 // Alleen RWS-gegevens; geen gegevens uit HP33/HP33D/NLTides.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -28,7 +31,13 @@ const GROEPEN = {
   hartelkanaal: { naam: 'Hartelkanaal', takken: { HK: [1, 20] },
     verschuiving_min: 45, factor: 1.2, kwaliteit: GROF, fout: '~0,2–0,4 kn, kentering tot ~0,5 u te vroeg' },
   spui: { naam: 'Spui', takken: { SP: [997, 1003] },
-    verschuiving_min: 45, factor: 1.4, kwaliteit: GROF, fout: '~0,7–1 kn' }
+    verschuiving_min: 45, factor: 1.4, kwaliteit: GROF, fout: '~0,7–1 kn' },
+  // uitbreiding 08-12-2026 (besluit Arjen): getij overheerst, restfout t.o.v. het RWS-model ~0,1–0,2 kn; geen correctie, want er is
+  // geen onafhankelijke atlas om mee te vergelijken (HP33/NLTides dekt deze vakken niet)
+  bovenstrooms: { naam: 'Lek, Hollandse IJssel, Beneden Merwede', takken: { LE: [952, 989], HY: [1, 20], BE: [962, 976] },
+    verschuiving_min: 0, factor: 1, kwaliteit: 'goed', fout: '~0,1–0,2 kn t.o.v. het RWS-model, niet onafhankelijk getoetst' },
+  merwede: { naam: 'Boven en Nieuwe Merwede', takken: { BO: [953, 960], NI: [961, 979] }, afvoer: true,
+    verschuiving_min: 0, factor: 1, kwaliteit: K.ATLAS_ONDERGRENS, fout: 'ondergrens: getij bij lage afvoer; bij hogere afvoer stroomt het 0,5–1 kn of meer harder stroomafwaarts' }
 };
 const groepVan = id => {
   const m = id.match(/^([A-Z]{2})_([\d.]+)$/); if (!m) return null;
@@ -47,11 +56,12 @@ const tVan = runs[0].a, tTot = runs[runs.length - 1].a;   // analysedeel: [eerst
 const n = Math.round((tTot - tVan) / 10);
 const sel = punten.map((p, i) => ({ ...p, i, groep: groepVan(p.id) })).filter(p => p.groep);
 const reeks = sel.map(() => new Float32Array(n).fill(NaN));
+const afvoer = sel.map(p => GROEPEN[p.groep].afvoer ? new Float32Array(n).fill(NaN) : null);
 for (const r of runs) {   // later (jonger) overschrijft eerder
   const rij = 1 + 3 * NS;
   for (let k = 0; k < r.n; k++) {
     const o = 2 + k * rij, j = Math.round((r.data[o] - tVan) / 10); if (j < 0 || j >= n) continue;
-    sel.forEach((p, q) => { const v = r.data[o + 1 + p.i]; reeks[q][j] = Math.abs(v) < 20 ? v : NaN; });
+    sel.forEach((p, q) => { const v = r.data[o + 1 + p.i]; reeks[q][j] = Math.abs(v) < 20 ? v : NaN; if (afvoer[q]) afvoer[q][j] = r.data[o + 1 + 2 * NS + p.i]; });
   }
 }
 const gaten = reeks[0].reduce((s, v) => s + isNaN(v), 0);
@@ -64,13 +74,27 @@ console.log(`HW Hoek van Holland: ${hw.length} (astronomisch, RWsOS S_4)`);
 
 // ---- 3. fit per punt (normaalvergelijkingen, 26 onbekenden) ----
 const fasen = Array.from({ length: n }, (_, j) => K.atlasFase(hw, (tVan + 10 * j) * MIN));
-function fit(y) {
-  const N = 26, A = Array.from({ length: N }, () => new Float64Array(N)), b = new Float64Array(N);
+// Afvoer gemiddeld over een getijdag (24 h 50 min = 149 stappen), gecentreerd. De afvoer ter plekke schommelt zelf met het
+// getij; zonder dit gemiddelde neemt de afvoerterm het getij over en blijft er in de tabel nauwelijks getij over.
+function getijdagGemiddelde(Q) {
+  const uit = new Float32Array(n).fill(NaN), h = 74;
+  for (let j = h; j < n - h; j++) { let som = 0, k = 0; for (let i = j - h; i <= j + h; i++) if (!isNaN(Q[i])) { som += Q[i]; k++; } if (k > 120) uit[j] = som / k; }
+  return uit;
+}
+// laagste afvoer, gemiddeld over een getijdag, elke 12 uur bekeken
+function laagsteAfvoer(Q) {
+  let min = Infinity;
+  for (let s = 0; s + 149 <= n; s += 72) { let som = 0, k = 0; for (let j = s; j < s + 149; j++) if (!isNaN(Q[j])) { som += Q[j]; k++; } if (k > 120) min = Math.min(min, som / k); }
+  return min;
+}
+function fit(y, Q = null, qMin = 0) {
+  const N = Q ? 27 : 26, A = Array.from({ length: N }, () => new Float64Array(N)), b = new Float64Array(N);
   let m = 0;
   for (let j = 0; j < n; j++) {
-    const f = fasen[j], v = y[j]; if (!f || isNaN(v)) continue;
+    const f = fasen[j], v = y[j]; if (!f || isNaN(v) || (Q && isNaN(Q[j]))) continue;
     const kol = [f.k, f.k + 1, 13 + f.k, 14 + f.k], g = [(1 - f.w) * (1 - f.f), (1 - f.w) * f.f, f.w * (1 - f.f), f.w * f.f];
-    for (let a = 0; a < 4; a++) { b[kol[a]] += g[a] * v; for (let c = 0; c < 4; c++) A[kol[a]][kol[c]] += g[a] * g[c]; }
+    if (Q) { kol.push(26); g.push((Q[j] - qMin) / 1000); }   // afvoerterm in 1000 m3/s (goed geschaald)
+    for (let a = 0; a < kol.length; a++) { b[kol[a]] += g[a] * v; for (let c = 0; c < kol.length; c++) A[kol[a]][kol[c]] += g[a] * g[c]; }
     m++;
   }
   for (let a = 0; a < N; a++) A[a][a] += 1e-6;   // zwakke regularisatie (uren zonder gegevens blijven 0)
@@ -82,16 +106,18 @@ function fit(y) {
   }
   const x = new Float64Array(N);
   for (let r = N - 1; r >= 0; r--) { let s = b[r]; for (let k = r + 1; k < N; k++) s -= A[r][k] * x[k]; x[r] = s / A[r][r]; }
-  return { d: [...x.slice(0, 13)], s: [...x.slice(13)], m };
+  return { d: [...x.slice(0, 13)], s: [...x.slice(13, 26)], m, perAfvoer: Q ? x[26] / 1000 : null };
 }
 const uit = [];
 for (const [q, p] of sel.entries()) {
-  const { d, s, m } = fit(reeks[q]);
+  const qMin = afvoer[q] ? laagsteAfvoer(afvoer[q]) : null;
+  const { d, s, m, perAfvoer } = fit(reeks[q], afvoer[q] ? getijdagGemiddelde(afvoer[q]) : null, qMin ?? 0);
   const tab = { d: d.map(v => Math.round(v * 100)), s: s.map(v => Math.round(v * 100)) };
   let se = 0, k = 0;   // restfout van de tabel t.o.v. de RWS-reeks (zonder correctie)
   for (let j = 0; j < n; j++) { const f = fasen[j], v = reeks[q][j]; if (!f || isNaN(v)) continue; se += (K.atlasWaarde(tab, f) - v) ** 2; k++; }
   uit.push({ id: p.id, naam: p.naam.replace(/\s+/g, ' '), ll: [+p.lon.toFixed(5), +p.lat.toFixed(5)], groep: p.groep, kwaliteit: GROEPEN[p.groep].kwaliteit,
-    d: tab.d, s: tab.s, rms: Math.round(Math.sqrt(se / k) * 100), n: m });
+    d: tab.d, s: tab.s, rms: Math.round(Math.sqrt(se / k) * 100), n: m,
+    ...(qMin != null ? { qMin: Math.round(qMin), perAfvoer: +(perAfvoer * 100 * 100).toFixed(1) } : {}) });   // perAfvoer: cm/s per 100 m3/s
 }
 const iso = m => new Date(m * MIN).toISOString().slice(0, 16) + 'Z';
 const atlas = {
@@ -103,7 +129,8 @@ const atlas = {
     tussen: 'lineair tussen de uren',
     weging: 'w = |((t − NM)/24 − 2,35) mod 14,7653 − 7,3826| / 7,3826 (t in uren, NM = nieuwe maan 2026-11-09T07:02Z, synodische maand 29,530589 d); 1 = springtij, 0 = doodtij; stroom = d + w·(s − d)',
     correctie: 'stroom = factor × tabel(t − verschuiving), per groep',
-    rms: 'restfout van de tabel t.o.v. de RWS-reeks in de periode (cm/s, zonder correctie)'
+    rms: 'restfout van de tabel t.o.v. de RWS-reeks in de periode (cm/s, zonder correctie)',
+    ondergrens: 'groepen met kwaliteit "ondergrens" (Boven en Nieuwe Merwede): stroom = getij + b·(Q − qMin); de tabel is het getij bij de laagste afvoer qMin (m3/s, gemiddeld over een getijdag) in de periode, perAfvoer = b in cm/s per 100 m3/s; bij hogere afvoer is de stroom stroomafwaarts groter'
   },
   groepen: Object.fromEntries(Object.entries(GROEPEN).map(([k, g]) => [k, { naam: g.naam, takken: g.takken, verschuiving_min: g.verschuiving_min, factor: g.factor, kwaliteit: g.kwaliteit, fout: g.fout }])),
   bronnen: [

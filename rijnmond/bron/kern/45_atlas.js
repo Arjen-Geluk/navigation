@@ -10,6 +10,7 @@ const ATLAS_NIEUWE_MAAN = Date.UTC(2026, 10, 9, 7, 2);     // nieuwe maan 9-11-2
 const ATLAS_HALVE_MAAND = 29.530589 / 2 * DAG;              // springtij-doodtijcyclus
 const ATLAS_OUDERDOM = 2.35 * DAG;                          // springtij valt 2,35 dagen na nieuwe/volle maan
 const ATLAS_GROF = 'grote foutmarge';
+const ATLAS_ONDERGRENS = 'ondergrens';   // Boven en Nieuwe Merwede: getij bij lage afvoer; bij hogere afvoer meer stroom stroomafwaarts
 
 // Weging spring/doodtij op tijdstip t (ms): 1 bij springtij, 0 bij doodtij, lineair ertussen
 function getijWeging(t) {

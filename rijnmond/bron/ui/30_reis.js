@@ -304,8 +304,9 @@ async function berekenAankomst(r) {
 // doorvaarthoogte dicht), en de gestreken mast als het schip die heeft
 function hoogteHint(f) {
   if (!f?.hoogte?.length) return '';
-  const nl = TAAL === 'nl', s = actiefSchip(), H = rekenSchip();
-  const kop = nl ? `De doorvaarthoogte (${komma(H.hoogte + (H.speling || 0), 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H.hoogte + (H.speling || 0), 2)} m) is the limiting factor at:`;
+  // de hoogte waarmee gerekend is (niet die van het schip nu: de uitkomst kan van vóór een wijziging zijn)
+  const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + (Hs.speling || 0);
+  const kop = nl ? `De doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'dicht' : 'closed'} ${komma(b.hoogte, 2)} m NAP)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
   const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
   return `<div>${kop}</div>${lijst}${tip}`;

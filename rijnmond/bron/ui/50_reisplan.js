@@ -46,22 +46,41 @@ function brugkaart(g) {
   return `<div class="brugkaart ${kl}">${r.join('')}</div>`;
 }
 
+// Waarmee is de stroom gerekend? (verzoek Arjen 08-12-2026) Actuele RWS-verwachting, of de stroomatlas voor de lange termijn.
+function stroomBronTekst(soorten, afst) {
+  const nl = TAAL === 'nl', d = k => soorten[k] || 0, deel = k => Object.keys(soorten).some(x => x.startsWith(k));
+  if (d('verwachting') > afst / 2) return nl ? 'stroom: RWS-verwachting' : 'current: RWS forecast';
+  if (d('atlas') > afst / 2) return (nl ? 'stroom: stroomatlas (lange termijn)' : 'current: current atlas (long term)')
+    + (deel('grof:') ? (nl ? ', grove schatting' : ', rough') : '') + (deel('onder:') ? (nl ? ', ondergrens' : ', lower bound') : '');
+  if (d('astronomisch') > afst / 2) return nl ? 'stroom: eigen gegevens (astronomisch)' : 'current: own data (astronomical)';
+  if (d('geen') > afst / 2) return tt('geenStroom');
+  return '';
+}
+// bovenaan het reisplan: met de actuele verwachting, met de atlas, of deels (vanaf het einde van de verwachting)
+function stroomBronKop(h) {
+  const nl = TAAL === 'nl', v = h.soorten?.verwachting || 0, a = h.soorten?.atlas || 0, tot = S.omg?.rmm?.tot;
+  if (!v && !a) return '';
+  const tekst = !a ? (nl ? `Stroom: <b>actuele RWS-verwachting</b>${tot ? ` (loopt tot ${dk(tot)})` : ''}.` : `Current: <b>current RWS forecast</b>${tot ? ` (until ${dk(tot)})` : ''}.`)
+    : !v ? (nl ? 'Stroom: <b>stroomatlas voor de lange termijn</b> (astronomisch getij, zonder rivierafvoer en wind); de reis valt na de RWS-verwachting.' : 'Current: <b>long-term current atlas</b> (astronomical tide, without river discharge and wind); the trip is beyond the RWS forecast.')
+    : (nl ? `Stroom: <b>deels de RWS-verwachting, deels de stroomatlas</b>${tot ? ` (atlas vanaf ${dk(tot)})` : ''}.` : `Current: <b>partly the RWS forecast, partly the current atlas</b>${tot ? ` (atlas from ${dk(tot)})` : ''}.`);
+  return `<div class="sub">${tekst}</div>`;
+}
+
 function toonReisplan() {
   const h = S.route; if (!h) { $('brugkaartjes').innerHTML = ''; $('tijdlijn').innerHTML = ''; return; }
   const rel = S.relevant || { tonen: h.gebeurtenissen, verborgen: [] }, weg = rel.verborgen.filter(g => g.regel.reden !== 'sluis').length;
   $('brugkaartjes').innerHTML = (rel.tonen.length ? rel.tonen.map(brugkaart).join('') : `<p class="sub">${TAAL === 'nl' ? 'Geen bruggen met een opening of krappe speling, en geen sluizen op deze route.' : 'No bridges needing an opening or with tight clearance, and no locks on this route.'}</p>`) +
     (weg ? `<p class="sub" style="grid-column:1/-1">${esc(verborgenTekst(weg))}</p>` : '');
-  const regels = [{ t: h.vertrek, html: `<b>${tt('vertrek')}</b> ${esc(plaatsBijId($('van').value)?.naam || '')}` }];
+  const regels = [{ t: h.vertrek, eerst: true, html: `<b>${tt('vertrek')}</b> ${esc(plaatsBijId($('van').value)?.naam || '')}${stroomBronKop(h)}` }];
   for (const tr of h.trajecten) {
     const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${komma(s, 1)} kn ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${komma(-s, 1)} kn ${tt('tegen')}</span>` : '';
     const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · km ${esc(tr.kmVan.replace(/^.*_/, ''))} → ${esc(tr.kmTot.replace(/^.*_/, ''))}` : '';
-    const soort = tr.soorten.geen > tr.afst / 2 ? ` · <span class="sub">${tt('geenStroom')}</span>` : tr.soorten.astronomisch > tr.afst / 2 ? ` · <span class="sub">${TAAL === 'nl' ? 'stroom: eigen gegevens (astronomisch)' : 'current: own data (astronomical)'}</span>`
-      : tr.soorten.atlas > tr.afst / 2 ? ` · <span class="sub">${TAAL === 'nl' ? `stroom: stroomatlas${Object.keys(tr.soorten).some(k => k.startsWith('grof:')) ? ', grove schatting' : ''}` : 'current: current atlas'}</span>` : '';
+    const sb = stroomBronTekst(tr.soorten, tr.afst), soort = sb ? ` · <span class="sub">${esc(sb)}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });
   }
   for (const g of rel.tonen) { const [kl, woord] = kaartStatus(g); regels.push({ t: g.tAan, kw: true, html: `<span class="st ${kl}"></span><b>${esc(g.naam)}</b>: ${esc(woord)}${g.ruimte != null ? `, ${tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.wacht > 0 ? `, ${TAAL === 'nl' ? 'verder om' : 'continue at'} ${klok(g.tAf)}` : ''}` +
     `${g.status === 'opening' && g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b>` : ''}${g.status === 'opening' && g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b>` : ''}${g.regel?.venster ? `<div class="sub"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>` : ''}` }); }
-  regels.sort((a, b) => a.t - b.t || (a.kw ? 1 : -1));
+  regels.sort((a, b) => a.t - b.t || (b.eerst ? 1 : 0) - (a.eerst ? 1 : 0) || (a.kw ? 1 : 0) - (b.kw ? 1 : 0));   // vertrek altijd bovenaan
   regels.push({ t: h.aankomst, html: `<b>${tt('aankomst')}</b> ${esc(plaatsBijId($('naar').value)?.naam || '')}` });
   $('tijdlijn').innerHTML = regels.map(r => `<li class="${r.kw ? 'kw' : ''}"><span class="tijd">${klok(r.t)}</span><span class="wat">${r.html}</span></li>`).join('');
 }
