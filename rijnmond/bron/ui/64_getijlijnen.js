@@ -1,14 +1,13 @@
-// Lijnen hoog- en laagwater over de kaart (verzoek Arjen 08-12-2026): op elke rivier een dwarsstreep met een bolletje waar
-// het op het getoonde moment hoogwater (HW) of laagwater (LW) is. Uit de waterstanden van RWS per meetstation (gemeten,
+// Hoog- en laagwater over de kaart (verzoek Arjen 08-12-2026): op elke rivier een driehoekje (09-12-2026: alleen het
+// driehoekje, zonder dwarsstreep) waar het op het getoonde moment hoogwater (HW) of laagwater (LW) is. Uit de waterstanden van RWS per meetstation (gemeten,
 // verwachting, astronomisch): per paar stations langs een rivier het HW (LW) bij het zeewaartse station en hetzelfde HW
-// (LW) bij het station stroomopwaarts; daartussen ligt de lijn naar rato van de tijd, langs de vaarweg. Buiten de reeksen
+// (LW) bij het station stroomopwaarts; daartussen ligt het driehoekje naar rato van de tijd, langs de vaarweg. Buiten de reeksen
 // (ongeveer een week vooruit) geen lijnen. Op de Merwedes alleen goed bij lage rivierafvoer, net als de stroom daar.
 const GL = { laag: null, paden: new Map(), ext: new Map(), omg: null };
 // zeewaarts → stroomopwaarts; het tij komt de Noord binnen vanuit de Lek/Nieuwe Maas (Krimpen a/d Lek → Dordrecht)
 const GETIJ_PAREN = [['HOEK', 'MAAS'], ['MAAS', 'VLAA'], ['VLAA', 'ROTT'], ['ROTT', 'KRIY'], ['KRIY', 'GOUD'], ['KRIY', 'KRIL'], ['KRIL', 'HAGO'],
   ['VLAA', 'SPIJ'], ['SPIJ', 'GOID'], ['GOID', 'DORD'], ['KRIL', 'DORD'], ['DORD', 'WERK'], ['DORD', 'MOER'], ['MOER', 'KEIZ']];
 const GL_KLEUR = { hw: '#b5480f', lw: '#1f7a7a' };   // tokens getij-hw en getij-lw (kaartondergrond is altijd licht)
-const GL_HALF_PX = 16;   // px: halve lengte van de dwarsstreep op het scherm (bij elke zoom even lang)
 
 // HW's en LW's van een station uit alle reeksen (gemeten, verwachting, astronomisch, in die voorkeur); een dubbel laagwater
 // (agger) telt als één LW: het laagste binnen 5 uur
@@ -68,26 +67,23 @@ function getijFronten(t, soort) {
 const glIcoon = soort => L.divIcon({ className: 'getijpunt', iconSize: [16, 14], iconAnchor: [8, 7],
   html: `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${soort === 'hw' ? 'M8 1 L15 13 L1 13 Z' : 'M8 13 L15 1 L1 1 Z'}" fill="${GL_KLEUR[soort]}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>` });
 
-// Tekenen op tijdstip t. De lijnen en driehoekjes blijven bestaan en schuiven alleen op (per front een sleutel), zodat ze
+// Tekenen op tijdstip t. De driehoekjes blijven bestaan en schuiven alleen op (per front een sleutel), zodat ze
 // bij afspelen vloeiend over de rivier lopen in plaats van per half uur te springen (verzoek Arjen 09-12-2026).
 function tekenGetijOp(t) {
   if (!K.kaart || !S.omg || t == null) return;
-  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); GL.items = new Map(); K.kaart.on('zoomend', () => tekenGetijOp(GL.t)); }
+  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); GL.items = new Map(); }
   GL.t = t;
   const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse(), gezien = new Set();
-  const half = GL_HALF_PX * 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 ** K.kaart.getZoom());   // m
   for (const soort of ['hw', 'lw']) for (const f of getijFronten(t, soort)) {
     const sl = `${soort}|${f.van}|${f.naar}|${f.tA}`; gezien.add(sl);
-    const [rx, ry] = f.r, a = ll([f.xy[0] - ry * half, f.xy[1] + rx * half]), b = ll([f.xy[0] + ry * half, f.xy[1] - rx * half]);
     let it = GL.items.get(sl);
     if (!it) {
       const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
-      it = { lijn: L.polyline([a, b], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag),
-        punt: L.marker(ll(f.xy), { icon: glIcoon(soort), keyboard: false }).bindTooltip(tip).addTo(GL.laag) };
+      it = { punt: L.marker(ll(f.xy), { icon: glIcoon(soort), keyboard: false }).bindTooltip(tip).addTo(GL.laag) };
       GL.items.set(sl, it);
-    } else { it.lijn.setLatLngs([a, b]); it.punt.setLatLng(ll(f.xy)); }
+    } else it.punt.setLatLng(ll(f.xy));
   }
-  for (const [sl, it] of GL.items) if (!gezien.has(sl)) { GL.laag.removeLayer(it.lijn); GL.laag.removeLayer(it.punt); GL.items.delete(sl); }
+  for (const [sl, it] of GL.items) if (!gezien.has(sl)) { GL.laag.removeLayer(it.punt); GL.items.delete(sl); }
 }
 // Bij afspelen loopt de getijtijd elk beeldje mee van het getoonde halfuur naar het volgende; anders staat hij op A.t
 function getijAnimatie() {

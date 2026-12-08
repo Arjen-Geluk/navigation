@@ -3320,17 +3320,16 @@ function stroomStap(nu) {
 }
 
 // ---- bron/ui/64_getijlijnen.js ----
-// Lijnen hoog- en laagwater over de kaart (verzoek Arjen 08-12-2026): op elke rivier een dwarsstreep met een bolletje waar
-// het op het getoonde moment hoogwater (HW) of laagwater (LW) is. Uit de waterstanden van RWS per meetstation (gemeten,
+// Hoog- en laagwater over de kaart (verzoek Arjen 08-12-2026): op elke rivier een driehoekje (09-12-2026: alleen het
+// driehoekje, zonder dwarsstreep) waar het op het getoonde moment hoogwater (HW) of laagwater (LW) is. Uit de waterstanden van RWS per meetstation (gemeten,
 // verwachting, astronomisch): per paar stations langs een rivier het HW (LW) bij het zeewaartse station en hetzelfde HW
-// (LW) bij het station stroomopwaarts; daartussen ligt de lijn naar rato van de tijd, langs de vaarweg. Buiten de reeksen
+// (LW) bij het station stroomopwaarts; daartussen ligt het driehoekje naar rato van de tijd, langs de vaarweg. Buiten de reeksen
 // (ongeveer een week vooruit) geen lijnen. Op de Merwedes alleen goed bij lage rivierafvoer, net als de stroom daar.
 const GL = { laag: null, paden: new Map(), ext: new Map(), omg: null };
 // zeewaarts → stroomopwaarts; het tij komt de Noord binnen vanuit de Lek/Nieuwe Maas (Krimpen a/d Lek → Dordrecht)
 const GETIJ_PAREN = [['HOEK', 'MAAS'], ['MAAS', 'VLAA'], ['VLAA', 'ROTT'], ['ROTT', 'KRIY'], ['KRIY', 'GOUD'], ['KRIY', 'KRIL'], ['KRIL', 'HAGO'],
   ['VLAA', 'SPIJ'], ['SPIJ', 'GOID'], ['GOID', 'DORD'], ['KRIL', 'DORD'], ['DORD', 'WERK'], ['DORD', 'MOER'], ['MOER', 'KEIZ']];
 const GL_KLEUR = { hw: '#b5480f', lw: '#1f7a7a' };   // tokens getij-hw en getij-lw (kaartondergrond is altijd licht)
-const GL_HALF_PX = 16;   // px: halve lengte van de dwarsstreep op het scherm (bij elke zoom even lang)
 
 // HW's en LW's van een station uit alle reeksen (gemeten, verwachting, astronomisch, in die voorkeur); een dubbel laagwater
 // (agger) telt als één LW: het laagste binnen 5 uur
@@ -3390,26 +3389,23 @@ function getijFronten(t, soort) {
 const glIcoon = soort => L.divIcon({ className: 'getijpunt', iconSize: [16, 14], iconAnchor: [8, 7],
   html: `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${soort === 'hw' ? 'M8 1 L15 13 L1 13 Z' : 'M8 13 L15 1 L1 1 Z'}" fill="${GL_KLEUR[soort]}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>` });
 
-// Tekenen op tijdstip t. De lijnen en driehoekjes blijven bestaan en schuiven alleen op (per front een sleutel), zodat ze
+// Tekenen op tijdstip t. De driehoekjes blijven bestaan en schuiven alleen op (per front een sleutel), zodat ze
 // bij afspelen vloeiend over de rivier lopen in plaats van per half uur te springen (verzoek Arjen 09-12-2026).
 function tekenGetijOp(t) {
   if (!K.kaart || !S.omg || t == null) return;
-  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); GL.items = new Map(); K.kaart.on('zoomend', () => tekenGetijOp(GL.t)); }
+  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); GL.items = new Map(); }
   GL.t = t;
   const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse(), gezien = new Set();
-  const half = GL_HALF_PX * 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 ** K.kaart.getZoom());   // m
   for (const soort of ['hw', 'lw']) for (const f of getijFronten(t, soort)) {
     const sl = `${soort}|${f.van}|${f.naar}|${f.tA}`; gezien.add(sl);
-    const [rx, ry] = f.r, a = ll([f.xy[0] - ry * half, f.xy[1] + rx * half]), b = ll([f.xy[0] + ry * half, f.xy[1] - rx * half]);
     let it = GL.items.get(sl);
     if (!it) {
       const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
-      it = { lijn: L.polyline([a, b], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag),
-        punt: L.marker(ll(f.xy), { icon: glIcoon(soort), keyboard: false }).bindTooltip(tip).addTo(GL.laag) };
+      it = { punt: L.marker(ll(f.xy), { icon: glIcoon(soort), keyboard: false }).bindTooltip(tip).addTo(GL.laag) };
       GL.items.set(sl, it);
-    } else { it.lijn.setLatLngs([a, b]); it.punt.setLatLng(ll(f.xy)); }
+    } else it.punt.setLatLng(ll(f.xy));
   }
-  for (const [sl, it] of GL.items) if (!gezien.has(sl)) { GL.laag.removeLayer(it.lijn); GL.laag.removeLayer(it.punt); GL.items.delete(sl); }
+  for (const [sl, it] of GL.items) if (!gezien.has(sl)) { GL.laag.removeLayer(it.punt); GL.items.delete(sl); }
 }
 // Bij afspelen loopt de getijtijd elk beeldje mee van het getoonde halfuur naar het volgende; anders staat hij op A.t
 function getijAnimatie() {
@@ -3597,7 +3593,7 @@ function toonBronnen() {
     </details>
     <details class="uitlegblok"><summary><h3>Goed om te weten</h3></summary>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding. Gaat een brug op vaste tijden open en daarbuiten op verzoek (zoals de Spoorbrug Dordrecht), dan staat de aanvraag alleen bij een opening op verzoek.</li>
-    <li><b>Kaart</b>: de stroming uit de stroomatlas als <b>stromende lijntjes</b>, per half uur: hoe sneller de lijntjes lopen, hoe harder de stroom; lichter waar de atlas onzeker is. Langs de rivieren staan de snelheden in getallen. De <b>hoogwater- en laagwaterlijnen</b> (een streep met een driehoekje: ▲ hoogwater, ▼ laagwater) laten zien waar het op dat moment hoogwater of laagwater is; met ▶ zie je ze vloeiend de rivier op lopen. Met een geplande reis zie je ook de route en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> zie je alleen de stroming rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
+    <li><b>Kaart</b>: de stroming uit de stroomatlas als <b>stromende lijntjes</b>, per half uur: hoe sneller de lijntjes lopen, hoe harder de stroom; lichter waar de atlas onzeker is. Langs de rivieren staan de snelheden in getallen. De <b>driehoekjes</b> (▲ hoogwater, ▼ laagwater) laten zien waar het op dat moment hoogwater of laagwater is; met ▶ zie je ze vloeiend de rivier op lopen (het getij loopt alleen landinwaarts; het volgende hoogwater komt ruim 12 uur later weer bij zee binnen). Met een geplande reis zie je ook de route en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> zie je alleen de stroming rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
     <li><b>Schrikhoogte</b> (vinkje op Reis): rekenen met extra ruimte onder bruggen, de schrikhoogte voor stil water en voor getijdewater die je bij Schip invult. Zonder vinkje is de marge 0.</li>
     <li><b>Brugbediening</b> (vinkje op Reis, aan): bruggen mogen open. Zet je het uit, dan rekent de tool alleen met onder de dichte brug door, en wacht hij zo nodig op lager water. Het vinkje staat er niet als je met staande mast rekent terwijl je die kunt strijken.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> (Reisplan) een hele reis.</li>
@@ -3622,7 +3618,7 @@ function toonBronnen() {
     </details>
     <p>Werkt zonder internet: de pagina en de laatst opgehaalde gegevens blijven bewaard (de datum staat bovenaan). Op de telefoon: "Toevoegen aan beginscherm".</p>`
     : `<h2>Help</h2><p>The tool computes the fastest passage over the fairway network around Rotterdam, with the current along the fairway and waiting at bridges and locks.</p>
-    <details class="uitlegblok" open><summary><h3>Getting started</h3></summary><p>Choose your vessel at the top (vessels from the harbour are listed; fill in missing details once under Vessel — they stay in your own browser). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use the pin 📍 next to From or To to pick a point yourself and save it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing lines (the faster they move, the stronger the current), the speeds as numbers and the high- and low-water lines. Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p></details>
+    <details class="uitlegblok" open><summary><h3>Getting started</h3></summary><p>Choose your vessel at the top (vessels from the harbour are listed; fill in missing details once under Vessel — they stay in your own browser). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use the pin 📍 next to From or To to pick a point yourself and save it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing lines (the faster they move, the stronger the current), the speeds as numbers and the high- and low-water triangles (▲ high, ▼ low water). Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p></details>
     <details class="uitlegblok"><summary><h3>How it computes</h3></summary><p>Bridge clearance = bridge underside (m NAP) − local water level (m NAP), with <b>no margin</b> unless you tick <i>Safety clearance</i> (Trip; values for still and tidal water under Vessel): the clearance shown in cm is what remains, the skipper decides. Untick <i>Bridge operation</i> (Trip) to calculate without bridge openings: then only waiting for lower water counts. Water level: measured until now, then forecast, then astronomical. Current: RWS Rhine-Meuse estuary model (about 7 days ahead); beyond that a current atlas derived from RWS model runs (HW−6 … HW+6 Hoek van Holland, spring and neap; rough on the Nieuwe Waterweg, Hartelkanaal and Spui; on the Lek, Hollandsche IJssel and Beneden Merwede not independently tested; on the Boven and Nieuwe Merwede a lower bound: tide at low river discharge, with higher discharge the current downstream is 0.5–1 kn or more stronger). The trip plan shows which one was used. Each departure also shows its time relative to high water Hoek van Holland. This is an aid, not a replacement for your own checks on board; official notices to skippers always prevail.</p></details>`;
 }
 
