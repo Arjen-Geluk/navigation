@@ -3,12 +3,11 @@
 // per 30 minuten eerder of later (tot 4 uur), met de wat-als-snelheid.
 // "Aankomen vóór" blijft als tweede manier van rekenen (laatste vertrektijd).
 function vulPlaatsKeuzes() {
-  const lengte = actiefSchip()?.lengte || null;
   const nodig = new Set([$('van').value, $('naar').value, $('sThuis').value, actiefSchip()?.thuis].filter(Boolean));
   for (const id of nodig) if (id.startsWith('k:')) kaartPunt(id);
-  const label = p => esc(p.naam) + (p.maxL ? ` · max. ${komma(p.maxL, 1)} m` : '');
-  // volgorde (besluit Arjen 08-12-2026): poorten, laatst gebruikt, plaatsen langs de rivier, dan alle havens en ligplaatsen.
-  // Een poort heet bij Naar "→ …" en bij Van "… →"; de thuishaven kiest uit plaatsen en havens.
+  const label = p => esc(p.naam);
+  // volgorde (besluit Arjen 08-12-2026): poorten, laatst gebruikt, mijn plekken, op de kaart aangewezen, plaatsen.
+  // Een poort heet bij Naar "→ …" en bij Van "… →"; de thuishaven kiest uit plaatsen en eigen plekken.
   const opties = (sel, rol) => {
     const huidig = sel.value, reis = rol !== 'thuis';
     const groep = (titel, lijst, lab = label) => lijst.length ? `<optgroup label="${esc(titel)}">${lijst.map(p => `<option value="${p.id}">${lab(p)}</option>`).join('')}</optgroup>` : '';
@@ -20,10 +19,9 @@ function vulPlaatsKeuzes() {
     sel.innerHTML = (reis && S.hier ? `<option value="hier">${esc(S.hier.naam)}</option>` : '') +
       (reis ? groep(TAAL === 'nl' ? 'Poorten (rand van het gebied)' : 'Gateways (edge of the area)', PLAATSEN.filter(p => p.groep === 'poort'), poortLabel) : '') +
       groep(TAAL === 'nl' ? 'Laatst gebruikt' : 'Recently used', recent) +
+      groep(TAAL === 'nl' ? 'Mijn plekken' : 'My places', EIGEN.lijst) +
       groep(TAAL === 'nl' ? 'Op de kaart aangewezen' : 'Picked on the map', [...PUNTEN.values()]) +
-      groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id)))) +
-      // jachthavens, havens en ligplaatsen staan niet meer in de lijst (Arjen 08-12-2026); alleen een al gekozen haven blijft staan
-      groep(TAAL === 'nl' ? 'Haven' : 'Harbour', PLAATSEN.filter(p => ['jachthaven', 'haven', 'ligplaats'].includes(p.groep) && nodig.has(p.id)));
+      groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id))));
     if (huidig && [...sel.options].some(o => o.value === huidig)) sel.value = huidig;
   };
   opties($('van'), 'van'); opties($('naar'), 'naar'); opties($('sThuis'), 'thuis');
@@ -229,7 +227,7 @@ function kiesVenster(i) {
   S.schuif = 0; S.snelDelta = 0; S.dicht = false;
   toonVensters(); rekenGekozen();
 }
-// vertrek op een willekeurig tijdstip (klik in de vertrekgrafiek)
+// vertrek op een willekeurig tijdstip (vertrektijd uit een deellink)
 function kiesVertrek(t) {
   if (!S.vensters) return;
   S.gekozen = { venster: null, basis: t, tijdvak: S.vensters.tijdvak, van: S.vensters.van, naar: S.vensters.naar };
@@ -248,13 +246,13 @@ function rekenGekozen() {
   // schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
   const min = Math.abs(S.schuif) * VERSCHUIF / MIN, verschuif = min >= 60 ? duurTekst(min * MIN) : `${min} min`;
   $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
-  // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, klik in de grafiek)
+  // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, deellink)
   if (!v && !G0.ref && !S.schuif && !S.snelDelta && S.route) G0.ref = { route: S.route, aankomst: S.route.aankomst, reistijd: S.route.reistijd };
   $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v || G0.ref, verschuif, !!v);
   $('planSchuifTerug').style.visibility = S.schuif ? 'visible' : 'hidden';   // ruimte blijft, de tekst verspringt niet
-  $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
+  $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${snelheidTekst(Math.abs(S.snelDelta))})` : '');
   toonUitkomst(hoofd, G0.laatste);
-  toonReisplan(); kaartRoute(); tekenGrafiek();
+  toonReisplan(); kaartRoute();
   if (S.route) haalWind(S.route);
 }
 // gemiddelde stroom langs de route in km/h (+ = mee, − = tegen)
@@ -267,9 +265,9 @@ function schuifVak(t, r, v, verschuif, isVenster = true) {
   const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? `t.o.v. ${basis}` : `from ${basis}`) : ''}` : v && isVenster ? basis : '';
   const anders = v && r && (S.schuif || S.snelDelta);
   const stroom = r ? gemStroomKmh(r) : null, stroomV = v ? gemStroomKmh(v.route) : null;
-  const stroomTekst = stroom == null ? leeg : Math.abs(stroom) < 0.05 ? '0 km/h' : `${komma(Math.abs(stroom), 1)} km/h ${stroom > 0 ? tt('mee') : tt('tegen')}`;
+  const stroomTekst = stroom == null ? leeg : Math.abs(stroom) < 0.05 ? snelheidTekst(0) : `${snelheidTekst(Math.abs(stroom) / KMH_PER_KN)} ${stroom > 0 ? tt('mee') : tt('tegen')}`;
   let stroomSub = '';
-  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? `gelijk aan ${basis}` : `same as ${basis}`) : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${komma(Math.abs(d), 1)} km/h ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
+  if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? `gelijk aan ${basis}` : `same as ${basis}`) : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${snelheidTekst(Math.abs(d) / KMH_PER_KN)} ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
   const hw = S.omg ? hwRelatief(S.omg, t) : null;
   return veld(tt('vertrek'), dk(t), esc(vertrekSub)) +
     veld(tt('aankomst'), r ? dk(r.aankomst) : leeg, anders ? verschilHtml(r.aankomst - v.aankomst, nl ? ['eerder', 'later', 'zelfde tijd'] : ['earlier', 'later', 'same time']) : '') +
@@ -308,7 +306,7 @@ async function berekenAankomst(r) {
 function hoogteHint(f) {
   if (!f?.hoogte?.length) return '';
   // de hoogte waarmee gerekend is (niet die van het schip nu: de uitkomst kan van vóór een wijziging zijn)
-  const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + (Hs.speling || 0);
+  const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + spelingMax(Hs);
   const kop = nl ? `De kruiphoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
   const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugopening</i>; zet dat uit om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge openings</i>; switch it off to allow openings or waiting for lower water.'}</div>` : '';
@@ -322,7 +320,7 @@ function toonUitkomst(h, laatste) {
     $('kortBruggen').innerHTML = ''; $('waarschuwingPaneel').hidden = true; return;
   }
   const stroomKn = h.afstand ? h.trajecten.reduce((s, x) => s + x.stroomSom, 0) / h.afstand / KN : 0;
-  const pijl = stroomKn >= 0.05 ? `<span class="stroompijl mee">${komma(stroomKn, 1)} kn ${tt('mee')}</span>` : stroomKn <= -0.05 ? `<span class="stroompijl tegen">${komma(-stroomKn, 1)} kn ${tt('tegen')}</span>` : '0 kn';
+  const pijl = stroomKn >= 0.05 ? `<span class="stroompijl mee">${snelheidTekst(stroomKn)} ${tt('mee')}</span>` : stroomKn <= -0.05 ? `<span class="stroompijl tegen">${snelheidTekst(-stroomKn)} ${tt('tegen')}</span>` : snelheidTekst(0);
   u.innerHTML = `<div class="uitkomst">
       <div><span>${esc(laatste && !S.schuif ? tt('laatsteVertrek') : tt('vertrek'))}</span><b>${dk(h.vertrek)}</b>${hwHvH(h.vertrek) ? `<span>${esc(hwHvH(h.vertrek, !S.schuif && (S.gekozen?.venster != null || !!laatste)))}</span>` : ''}</div>
       <div><span>${esc(tt('aankomst'))}</span><b>${dk(h.aankomst)}</b>${laatste ? `<span>${tt('uiterlijk')} ${dk(laatste.uiterlijk)}</span>` : ''}</div>
@@ -392,7 +390,9 @@ async function haalWind(r) {
 function bewaarReis(r) { opslag.zet('reis', { van: r.vanId, naar: r.naarId, modus: r.modus }); }
 function deelReisLink() {
   const r = reisInvoer(), u = new URL(location.href);
-  const p = { van: r.vanId, naar: r.naarId, modus: r.modus };
+  // een eigen plek bestaat alleen in deze browser: in de link als punt op de kaart
+  const deelId = id => id?.startsWith('e:') && plaatsBijId(id) ? kaartId(plaatsBijId(id).ll) : id;
+  const p = { van: deelId(r.vanId), naar: deelId(r.naarId), modus: r.modus };
   if (r.modus !== 'vensters') p.t = naarInvoer(r.modus === 'vertrek' && S.route ? S.route.vertrek : r.t); else p.dag = $('dag').value;
   if (S.route && r.modus === 'vensters') p.vertrek = naarInvoer(S.route.vertrek);
   if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwKort(hw.delta); }   // ter informatie

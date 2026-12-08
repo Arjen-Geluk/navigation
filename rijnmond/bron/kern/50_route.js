@@ -26,11 +26,18 @@ function meeMetOpening(k, vorige) {
   return !!(vorige && k.bt != null && vorige.bt === k.bt && k.ll && vorige.ll && afstand(naarXY(k.ll), naarXY(vorige.ll)) <= CLUSTER_AFSTAND);
 }
 
+// Schrikhoogte (verzoek Arjen 08-12-2026): de gewenste ruimte onder een brug, bij het schip apart op te geven voor stil water
+// (vast peil, zoals kanalen) en getijdewater; aan te zetten op het tabblad Reis. schip.schrik = { stil, getij } in m.
+// Stil water: hoogte t.o.v. kanaalpeil, of geen waterstand uit een getijstation of het model. Zonder schrik telt
+// schip.speling (één waarde voor alle bruggen; tests en oudere aanroepen).
+const stilWater = k => k.ref === 'KP' || (k.station == null && k.rmmH == null);
+function spelingBij(schip, k) { return schip.schrik ? (stilWater(k) ? schip.schrik.stil : schip.schrik.getij) || 0 : schip.speling || 0; }
+const spelingMax = schip => schip.schrik ? Math.max(schip.schrik.stil || 0, schip.schrik.getij || 0) : schip.speling || 0;
+
 // Brug passeren: { t (na de brug), item } of { fout }
 function passeerBrug(net, omg, k, t, ctx, vorige = null) {
-  // speling (07-12-2026): de schipper kan op het tabblad Reis een gewenste speling opgeven (standaard 0). Een brug past als
-  // vrije hoogte ≥ doorvaarthoogte + speling; de getoonde ruimte blijft t.o.v. de doorvaarthoogte zelf.
-  const H0 = ctx.schip.hoogte, H = H0 == null ? null : H0 + (ctx.schip.speling || 0), basis = { soort: 'brug', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, ref: k.ref, beheerder: k.beheerder };
+  // een brug past als vrije hoogte ≥ doorvaarthoogte + schrikhoogte; de getoonde ruimte blijft t.o.v. de doorvaarthoogte zelf
+  const H0 = ctx.schip.hoogte, H = H0 == null ? null : H0 + spelingBij(ctx.schip, k), basis = { soort: 'brug', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, ref: k.ref, beheerder: k.beheerder };
   const st = gestremd(omg, k, t);
   if (st) { if (st.tot - t > MAX_WACHT) return { fout: `${k.naam}: gestremd (${st.tekst || 'stremming'})` }; t = st.tot; basis.stremming = st; }
   if (ctx.schip.breedte && k.openingen?.length && k.openingen.every(o => o.b != null) && Math.max(...k.openingen.map(o => o.b)) < ctx.schip.breedte)
@@ -163,7 +170,7 @@ function hoogteOorzaak(net, omg, schip, van, naar, vertrek, opties) {
   if (z.fout) return null;
   const bruggen = z.gebeurtenissen.filter(g => g.status === 'tehoog').map(g => ({ id: g.id, naam: g.naam, ll: g.ll, hoogte: g.hRef, tekst: g.tekst, geenBediening: g.geenBediening }));
   if (!bruggen.length) return null;
-  const H = schip.hoogte + (schip.speling || 0);
+  const H = schip.hoogte + spelingMax(schip);
   return { fout: `Te hoog: de doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor, bij ${bruggen.map(b => b.naam).join(', ')}`,
     redenen: bruggen.map(b => b.tekst), hoogte: bruggen, gerekendeHoogte: H, ondiep: [] };
 }

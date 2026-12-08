@@ -28,6 +28,34 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **havens eruit** (Arjen): de 418 havens, jachthavens en ligplaatsen (VIN, maximale lengte uit OpenStreetMap)
+  zijn uit gegevens/netwerk.json, het bouwscript (maak_netwerk.mjs; haal_osm_havens.mjs weg), de kern (havenPast) en de
+  pagina; bron OpenStreetMap en de havens in de bronvermelding vervallen (pagina 60 kB kleiner). Bestemmingen: poorten,
+  plaatsen, eigen plekken en punten op de kaart; tikken op de kaart springt naar een plaats of eigen plek (≤ 500 m). Een
+  eerder gekozen haven valt terug op de standaard (Leuvehaven / Gouda). Test 14 vervallen. Keuze "Vertrekvensters op dag"
+  heet nu "Vertrekvensters".
+- 08-12-2026: **Mijn plekken** (Arjen): bij het aantikken op de kaart een vak Naam (de naam boven het punt loopt mee)
+  en "Bewaren in Mijn plekken". Bewaarde plekken (id e:…, alleen in deze browser) staan als groep in Van, Naar en
+  Thuishaven en op Schip, waar je ze hernoemt of verwijdert (staat er een nog gekozen, dan blijft die als punt op de kaart).
+  In een deellink wordt een eigen plek een punt op de kaart. Voettekst: marge 0 "zonder schrikhoogte".
+- 08-12-2026: **aanwijzen op de kaart** (Arjen: je zag niet goed wat je aantikte): na een tik staat het gekozen punt
+  groot op de kaart met "Naar: …" erboven (stippellijn vanaf de tik als het punt naar een haven of de vaarweg sprong), de
+  kaart blijft staan, en boven de kaart "Gebruiken" of opnieuw tikken / annuleren.
+- 08-12-2026: **schip en bronnen** (Arjen): bij Schip "Kruiphoogte max (+mast) (m)" en "Kruiphoogte gestreken (m)",
+  zonder opmerking over een leeg vak. Op Uitleg onder Bronnen "Bediening bruggen en sluizen": per brug en sluis op de
+  geplande route een link naar de objectpagina op vaarweginformatie.nl (BRIDGE/LOCK + VIN-nummer: bedientijden,
+  marifoon, berichten), plus de berichten aan de scheepvaart. Havenbron (OpenStreetMap) zonder link. In het Reisplan
+  linkt de naam op elke brug- en sluiskaart ("Nieuwe Leuvebrug ↗") naar dezelfde pagina.
+- 08-12-2026: **schip: eenheid en schrikhoogte** (Arjen): bij Schip een keuzeknop kn / km/h voor alle snelheden op de
+  pagina (schip, gemiddelde stroom, reisplan, bootje, getallen op de stroomkaart, wat-als ±1 in die eenheid); wind blijft
+  in kn en Bft. Schrikhoogte bij het schip voor stil water (vast peil: kanaalpeil of geen getijstation) en getijdewater;
+  op Reis het vinkje "Rekenen met schrikhoogte" (naast gestreken mast). Het vak Speling bruggen op Reis en het vinkje
+  gestreken mast bij Schip zijn vervallen. Kern: spelingBij / spelingMax (test 17b).
+- 08-12-2026: **Uitleg en Reisplan** (Arjen): tabblad "Bronnen & uitleg" heet nu "Uitleg" (EN "Help"), eerst de uitleg,
+  dan de bronnen. De vertrekgrafiek is weg (de knoppen −30/+30 min en de schuif blijven). Herinnering en Reis delen staan in
+  het vak Reisplan. Brugkaart: "passagevenster op wo 9-12 tussen:" / "02h17 en 06h40" (over middernacht "di 8-12/wo 9-12")
+  op 14 px zodat het op 375 px breed past. De regels over het komende hoogwater zijn vervallen; is de brug dan te laag,
+  dan de melding "eerstvolgende passage om 16h50" (kern: brugRegel → volgende; test 19b).
 - 08-12-2026: **stroom als stromende lijntjes en HW/LW-lijnen** (Arjen): de pijlen op de kaart zijn vervangen door
   stromende streepjes zoals bij Windy (canvas in een eigen kaartlaag; sneller en donkerder waar het harder stroomt, lichter
   bij grote foutmarge of ondergrens; even dicht bij elke zoom); de getallen blijven. Over de rivieren een dwarsstreep met

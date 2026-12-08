@@ -87,10 +87,13 @@ function brugRegel(net, omg, schip, g, tv) {
   const hw = k && hRef != null && g.status !== 'onbekend' ? hoogwaterBijBrug(net, omg, k, tv) : null;
   const speling = hw ? hRef - hw.h - schip.hoogte : null;
   // past de brug niet bij hoogwater: het tijdsvenster waarin de vaste doorvaarthoogte genoeg is, rond de passage
-  const marge = schip.speling || 0;
+  const marge = k ? spelingBij(schip, k) : 0;
   const venster = speling != null && speling < marge ? passageVenster(net, omg, k, schip, g.tAan) : null;
   const hwNa = hw ? volgendHoogwater(net, omg, k, g.tAf ?? g.tAan) : null;
-  const extra = speling != null ? { spelingHW: speling, hw, venster, hwNa, dvhNa: hwNa ? hRef - hwNa.h : null } : {};
+  const dvhNa = hwNa ? hRef - hwNa.h : null;
+  // te laag bij het komende hoogwater (verzoek Arjen 08-12-2026): het eerstvolgende moment daarna dat de brug weer past
+  const volgende = dvhNa != null && dvhNa < schip.hoogte + marge ? passageVenster(net, omg, k, schip, hwNa.t)?.van ?? null : null;
+  const extra = speling != null ? { spelingHW: speling, hw, venster, hwNa, dvhNa, volgende } : {};
   if (['opening', 'getij', 'onbekend'].includes(g.status)) return { tonen: true, reden: g.status, ...extra };
   if (speling == null) return { tonen: true, reden: 'onbekend' };
   return { tonen: speling < BRUGGRENS + marge, reden: speling < BRUGGRENS + marge ? 'krap' : null, ...extra };
@@ -98,7 +101,7 @@ function brugRegel(net, omg, schip, g, tv) {
 // Tijdsvenster waarin een brug zonder opening te passeren is (vrije hoogte ≥ doorvaarthoogte): het venster waar t in valt,
 // anders het eerstvolgende (hoogstens 18 uur vooruit). { van, tot } of null; van/tot zijn begrensd op ±18 uur rond t.
 function passageVenster(net, omg, k, schip, t) {
-  const hRef = k.hDicht ?? k.hVast, H = schip.hoogte + (schip.speling || 0), past = x => { const w = waterOp(net, omg, k, x); return w ? hRef - w.h >= H : null; };
+  const hRef = k.hDicht ?? k.hVast, H = schip.hoogte + spelingBij(schip, k), past = x => { const w = waterOp(net, omg, k, x); return w ? hRef - w.h >= H : null; };
   const t0 = Math.round(t / STAP) * STAP, grens = 18 * UUR;
   let a = null;
   for (let x = t0; x <= t0 + grens; x += STAP) { const p = past(x); if (p === null) return null; if (p) { a = x; break; } }
@@ -114,14 +117,6 @@ function relevanteGebeurtenissen(net, omg, schip, route, tv) {
   return { tonen: uit, verborgen: weg };
 }
 
-// Havenlijst gefilterd op de lengte van het schip (ONTWERP §4, 06-12-2026).
-// Bekende maximale lengte: lengte ≤ max. Onbekend: jachthavens tot 20 m (aanname), overige havens en ligplaatsen altijd (zelf controleren).
-const JACHTHAVEN_TOT = 20;
-function havenPast(h, lengte) {
-  if (!lengte) return true;
-  if (h.maxL) return lengte <= h.maxL;
-  return h.soort === 'jachthaven' ? lengte <= JACHTHAVEN_TOT : true;
-}
 
 // ---- vensterlijst per dag en dagdeel (verzoek Arjen 08-12-2026, schets akkoord) ----
 // Dagdelen: nacht 00–04 (hoort bij de dag ervoor: "donderdagnacht"), vroeg 04–07, ochtend 07–12, middag 12–18, avond 18–24.

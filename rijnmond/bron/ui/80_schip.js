@@ -11,18 +11,51 @@ function toonSchip() {
   const s = actiefSchip();
   $('sNaam').value = s.naam; $('sHoogte').value = s.hoogte ?? ''; $('sGestreken').value = s.gestreken ?? ''; $('sDiepgang').value = s.diepgang ?? '';
   $('sLengte').value = s.lengte ?? ''; $('sBreedte').value = s.breedte ?? '';
-  $('sEenheid').value = s.eenheid || 'kn'; $('sSnelheid').value = s.snelheid == null ? '' : +(s.snelheid * ($('sEenheid').value === 'kmh' ? KMH_PER_KN : 1)).toFixed(1);
+  toonEenheid(); $('sSnelheid').value = s.snelheid == null ? '' : +(s.snelheid * (EENHEID === 'kmh' ? KMH_PER_KN : 1)).toFixed(1);
+  $('sSchrikStil').value = s.schrikStil ?? ''; $('sSchrikGetij').value = s.schrikGetij ?? '';
   $('schipWeg').hidden = !!s.bekend;
   if (!schipCompleet(s)) melding($('schipMelding'), esc(TAAL === 'nl' ? `Vul de gegevens van ${s.naam} in en kies Bewaren (alleen in deze browser).` : `Enter the details of ${s.naam} and save (this browser only).`), 'let');
   else if ($('schipMelding').classList.contains('let')) melding($('schipMelding'), '');
-  vulPlaatsKeuzes(); $('sThuis').value = s.thuis || 'p:leuvehaven'; $('sMetGestreken').checked = !!s.metGestreken;
+  // een thuishaven die niet meer bestaat (zoals een vervallen haven) wordt de Leuvehaven
+  if (!s.thuis || !plaatsBijId(s.thuis)) { s.thuis = 'p:leuvehaven'; bewaarSchepen(); }
+  vulPlaatsKeuzes(); $('sThuis').value = s.thuis; toonEigen();
   toonKop();
 }
+// eenheid van snelheden (kn of km/h) voor de hele pagina: de keuzeknop bij Schip
+function toonEenheid() {
+  document.querySelectorAll('[data-eenheid]').forEach(b => { const aan = b.dataset.eenheid === EENHEID; b.classList.toggle('stil', !aan); b.setAttribute('aria-pressed', aan); });
+  $('sEenheidTekst').textContent = EENHEID === 'kmh' ? 'km/h' : 'kn';
+  document.querySelectorAll('[data-snel]').forEach(b => b.textContent = `${+b.dataset.snel < 0 ? '−' : '+'}1 ${EENHEID === 'kmh' ? 'km/h' : 'kn'}`);
+}
+function zetEenheid(e) {
+  if (e === EENHEID) return;
+  const v = parseFloat(String($('sSnelheid').value).replace(',', '.'));
+  if (isFinite(v)) $('sSnelheid').value = +(e === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN).toFixed(1);
+  EENHEID = e; opslag.zet('eenheid', e); toonEenheid(); toonKop();
+  if (S.gekozen) rekenGekozen(); else if (S.route) { toonReisplan(); }
+  if (K.kaart && A.t != null) tekenKaartTijd();
+}
+// Mijn plekken (tabblad Schip): hernoemen en verwijderen
+function toonEigen() {
+  const nl = TAAL === 'nl';
+  $('eigenPaneel').hidden = !EIGEN.lijst.length;
+  $('eigenLijst').innerHTML = EIGEN.lijst.map(p => `<li class="rij"><input type="text" maxlength="60" value="${esc(p.naam)}" data-eigen="${p.id}" aria-label="${nl ? 'naam' : 'name'}"><button type="button" class="knop stil klein" data-eigenweg="${p.id}">${nl ? 'Verwijderen' : 'Delete'}</button></li>`).join('');
+  $('eigenLijst').querySelectorAll('[data-eigen]').forEach(i => i.onchange = () => {
+    const p = EIGEN.lijst.find(x => x.id === i.dataset.eigen), naam = i.value.trim().slice(0, 60); if (!p || !naam) return;
+    p.naam = naam; bewaarEigen(); vulPlaatsKeuzes();
+  });
+  $('eigenLijst').querySelectorAll('[data-eigenweg]').forEach(b => b.onclick = () => {
+    const p = EIGEN.lijst.find(x => x.id === b.dataset.eigenweg); if (!p || !confirm((nl ? 'Verwijderen: ' : 'Delete: ') + p.naam + '?')) return;
+    // staat de plek nog gekozen, dan blijft hij als punt op de kaart
+    for (const id of ['van', 'naar', 'sThuis']) if ($(id).value === p.id) { const k = kaartPunt(kaartId(p.ll)); k.naam = p.naam; vulPlaatsKeuzes(); $(id).value = k.id; }
+    EIGEN.lijst = EIGEN.lijst.filter(x => x !== p); bewaarEigen(); vulPlaatsKeuzes(); toonEigen();
+  });
+}
 function leesSchipForm() {
-  const g = id => parseFloat(String($(id).value).replace(',', '.'));
+  const g = id => parseFloat(String($(id).value).replace(',', '.')), cmVeld = id => { const v = g(id); return isFinite(v) && v > 0 ? Math.min(Math.round(v), 300) : null; };
   const s = { id: SCHEPEN.actief, naam: $('sNaam').value.trim() || (TAAL === 'nl' ? 'Mijn schip' : 'My vessel'), hoogte: g('sHoogte'), gestreken: isFinite(g('sGestreken')) ? g('sGestreken') : null,
-    diepgang: g('sDiepgang'), eenheid: $('sEenheid').value, snelheid: g('sSnelheid') / ($('sEenheid').value === 'kmh' ? KMH_PER_KN : 1),
-    lengte: isFinite(g('sLengte')) ? g('sLengte') : null, breedte: isFinite(g('sBreedte')) ? g('sBreedte') : null, thuis: $('sThuis').value, metGestreken: $('sMetGestreken').checked };
+    diepgang: g('sDiepgang'), snelheid: g('sSnelheid') / (EENHEID === 'kmh' ? KMH_PER_KN : 1),
+    lengte: isFinite(g('sLengte')) ? g('sLengte') : null, breedte: isFinite(g('sBreedte')) ? g('sBreedte') : null, thuis: $('sThuis').value, schrikStil: cmVeld('sSchrikStil'), schrikGetij: cmVeld('sSchrikGetij') };
   const fout = [!(s.hoogte > 0.3 && s.hoogte < 40) && tt('hoogte'), !(s.diepgang > 0.1 && s.diepgang < 6) && tt('diepgang'), !(s.snelheid >= 1 && s.snelheid <= 20) && tt('snelheid'),
     s.lengte != null && !(s.lengte >= 2 && s.lengte <= 200) && tt('lengte'), s.breedte != null && !(s.breedte >= 1 && s.breedte <= 30) && tt('breedte')].filter(Boolean);
   return fout.length ? { fout: (TAAL === 'nl' ? 'Controleer: ' : 'Check: ') + fout.join(', ') } : s;
@@ -40,13 +73,14 @@ const b64url = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').re
 const uitB64url = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 function schipLink() {
   const s = actiefSchip(), u = new URL(location.href);
-  u.hash = 'schip=' + b64url(JSON.stringify({ n: s.naam, h: s.hoogte, g: s.gestreken, d: s.diepgang, v: s.snelheid, e: s.eenheid, l: s.lengte, b: s.breedte, t: s.thuis }));
+  u.hash = 'schip=' + b64url(JSON.stringify({ n: s.naam, h: s.hoogte, g: s.gestreken, d: s.diepgang, v: s.snelheid, e: s.eenheid, l: s.lengte, b: s.breedte, t: s.thuis, ss: s.schrikStil, sg: s.schrikGetij }));
   return u.toString();
 }
 function schipUitLink(h) {
   try {
     const o = JSON.parse(uitB64url(h)), s = { id: 's' + Date.now(), naam: String(o.n).slice(0, 40), hoogte: +o.h, gestreken: o.g == null ? null : +o.g, diepgang: +o.d, snelheid: +o.v, eenheid: o.e === 'kmh' ? 'kmh' : 'kn',
-      lengte: o.l == null ? null : +o.l, breedte: o.b == null ? null : +o.b, thuis: o.t || 'p:leuvehaven', metGestreken: false };
+      lengte: o.l == null ? null : +o.l, breedte: o.b == null ? null : +o.b, thuis: o.t || 'p:leuvehaven', metGestreken: false,
+      schrikStil: o.ss > 0 ? +o.ss : null, schrikGetij: o.sg > 0 ? +o.sg : null };
     if (!(s.hoogte > 0 && s.diepgang > 0 && s.snelheid > 0)) return;
     if (!confirm((TAAL === 'nl' ? 'Schip uit de link toevoegen: ' : 'Add vessel from link: ') + `${s.naam} (${komma(s.hoogte, 2)} m)?`)) return;
     // een schip met dezelfde naam (bijvoorbeeld uit de lijst) wordt bijgewerkt; anders komt het erbij

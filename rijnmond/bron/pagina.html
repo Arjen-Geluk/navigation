@@ -33,7 +33,7 @@
       <button data-tab="plan" role="tab" data-t="tabPlan">Reisplan</button>
       <button data-tab="kaart" role="tab" data-t="tabKaart">Kaart</button>
       <button data-tab="schip" role="tab" data-t="tabSchip">Schip</button>
-      <button data-tab="bronnen" role="tab" data-t="tabBronnen">Bronnen &amp; uitleg</button>
+      <button data-tab="bronnen" role="tab" data-t="tabBronnen">Uitleg</button>
     </nav>
   </div>
 </header>
@@ -54,15 +54,16 @@
         <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
           <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
         <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
+        <label class="vink" id="reisSchrikVeld" hidden><input type="checkbox" id="reisSchrik"> <span data-t="rekenSchrik">Rekenen met schrikhoogte</span></label>
       </div>
       <div class="velden" style="margin-top:10px">
-        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
+        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
         <label class="vink" id="zonderOpeningVeld" hidden><input type="checkbox" id="zonderOpening"> <span data-t="zonderOpening">Zonder brugopening</span></label>
         <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
           <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
         <button type="button" class="knop stil klein" id="tijdNu" data-t="vandaag">Vandaag</button>
-        <label class="speling"><span data-t="spelingVeld">Speling bruggen (cm)</span> <input type="number" id="speling" min="0" max="200" step="5" value="0" class="kort" inputmode="numeric"></label>
+
         <button type="button" class="knop" id="bereken" data-t="bereken">Bereken</button>
       </div>
       <div class="voortgang" id="vensterVoortgang" hidden><i></i></div>
@@ -85,15 +86,11 @@
   <!-- ======== reisplan ======== -->
   <section class="tab" id="tab-plan" hidden>
     <div class="paneel">
-      <div class="rij"><h2 data-t="bruggenSluizen">Bruggen en sluizen</h2><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
+      <h2 data-t="bruggenSluizen">Bruggen en sluizen</h2>
       <div class="kaartjes" id="brugkaartjes"></div>
     </div>
     <div class="paneel" id="planSchuifPaneel" hidden>
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
-      <div id="grafiek" class="klein"></div>
-      <p class="sub" id="grafiekUitleg"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
-        <span class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></span></p>
-      <div id="grafiekInfo" class="sub"></div>
       <div class="schuifknoppen">
         <button type="button" class="knop stil" data-schuif="-1">−30 min</button>
         <input type="range" id="planSchuif" min="-8" max="8" step="1" value="0" aria-label="vertrek eerder of later per 30 minuten, tot 4 uur">
@@ -105,6 +102,7 @@
     </div>
     <div class="paneel">
       <h2 data-t="tijdlijn">Reisplan</h2>
+      <div class="rij"><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
       <ol class="tijdlijn" id="tijdlijn"></ol>
     </div>
   </section>
@@ -131,20 +129,28 @@
         <button type="button" class="knop stil klein" id="schipWeg" data-t="verwijder">Verwijderen</button></div>
       <div class="velden">
         <label><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label>
-        <label><span data-t="hoogte">Kruiphoogte (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
-        <label><span data-t="hoogteGestreken">Kruiphoogte met gestreken mast (m, leeg = n.v.t.)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
+        <label><span data-t="hoogte">Kruiphoogte max (+mast) (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
+        <label><span data-t="hoogteGestreken">Kruiphoogte gestreken (m)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
+        <label><span data-t="schrikStil">Schrikhoogte stil water (cm)</span> <input type="number" id="sSchrikStil" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
+        <label><span data-t="schrikGetij">Schrikhoogte getijdewater (cm)</span> <input type="number" id="sSchrikGetij" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
         <label><span data-t="diepgang">Diepgang (m)</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6" class="kort"></label>
         <label><span data-t="lengte">Lengte (m)</span> <input type="number" id="sLengte" step="0.1" min="2" max="200" class="kort"></label>
         <label><span data-t="breedte">Breedte (m)</span> <input type="number" id="sBreedte" step="0.05" min="1" max="30" class="kort"></label>
-        <label><span data-t="snelheid">Snelheid door het water</span> <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort"><select id="sEenheid" aria-label="eenheid"><option value="kn">kn</option><option value="kmh">km/h</option></select></span></label>
+        <label><span data-t="snelheid">Snelheid door het water</span> <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort"><span id="sEenheidTekst">kn</span></span></label>
+        <div class="veldgroep"><span data-t="snelhedenIn">Snelheden in</span> <span class="keuzeknop" role="group"><button type="button" class="knop klein" data-eenheid="kn">kn</button><button type="button" class="knop klein stil" data-eenheid="kmh">km/h</button></span></div>
         <div class="plaatsveld"><label><span data-t="thuishaven">Thuishaven</span> <select id="sThuis" class="breed"></select></label>
           <button type="button" class="knop stil klein" data-wijs="thuis" data-t="opKaart">📍 op de kaart</button></div>
         <button type="button" class="knop" id="schipBewaar" data-t="bewaar">Bewaren</button>
       </div>
-      <label class="vink"><input type="checkbox" id="sMetGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
+
       <div class="melding" id="schipMelding" hidden></div>
       <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd. Diepgang telt alleen in de Biesbosch. Lengte en breedte tellen bij sluizen (kolkmaat) en brugopeningen.</p>
       <div class="rij"><button type="button" class="knop stil klein" id="schipDeel" data-t="deelSchip">Deellink maken</button><span class="sub" id="deelUitleg"></span></div>
+    </div>
+    <div class="paneel" id="eigenPaneel" hidden>
+      <h2 data-t="mijnPlekken">Mijn plekken</h2>
+      <p class="sub" data-t="mijnPlekkenUitleg">Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.</p>
+      <ul class="eigenlijst" id="eigenLijst"></ul>
     </div>
     <div class="paneel">
       <h2 data-t="stremmingen">Stremmingen</h2>
@@ -162,17 +168,19 @@
 
   <!-- ======== bronnen en uitleg ======== -->
   <section class="tab" id="tab-bronnen" hidden>
+    <div class="paneel tekst" id="uitleg"></div>
     <div class="paneel tekst">
       <h2 data-t="bronnen">Bronnen</h2>
       <div id="versheid"></div>
+      <h3 data-t="bediening">Bediening bruggen en sluizen</h3>
+      <div id="bedieningLijst"></div>
       <h3 data-t="herkomst">Herkomst en licenties</h3>
       <div id="bronnenLijst"></div>
     </div>
-    <div class="paneel tekst" id="uitleg"></div>
   </section>
 </main>
-<footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Marge onder bruggen is 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>
-  <p class="sub">© Arjen Geluk · Licentie CC BY-NC-ND 4.0 · <span data-t="bronvermelding">Gegevens: Rijkswaterstaat (Waterinfo, Matroos, vaarweginformatie.nl), Open-Meteo, havens: vaarweginformatie.nl en © OpenStreetMap-bijdragers (ODbL), kaart © Esri</span></p></footer>
+<footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Zonder schrikhoogte is de marge onder bruggen 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>
+  <p class="sub">© Arjen Geluk · Licentie CC BY-NC-ND 4.0 · <span data-t="bronvermelding">Gegevens: Rijkswaterstaat (Waterinfo, Matroos, vaarweginformatie.nl), Open-Meteo, kaart © Esri</span></p></footer>
 <script type="application/json" id="gegevens">/*@@GEGEVENS@@*/</script>
 <script>
 /*@@LEAFLET_JS@@*/

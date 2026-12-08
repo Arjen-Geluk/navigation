@@ -129,3 +129,34 @@ test('23. Op afroep zonder termijn: geen aanvraagmoment, wel herkend (ook uit de
   assert.deepEqual([b.min, b.dagen, !!b.afroep], [1440, 1, false], 'met termijn: geen afroep-melding maar een aanvraagmoment');
   assert.equal(vm('Bediening op verzoek via marifoon kanaal 20.').afroep, undefined);
 });
+
+test('19b. Brug te laag bij het komende hoogwater: eerstvolgende passage daarna', () => {
+  let gezien = 0;
+  for (let u = 6; u < 30 && !gezien; u += 2) {
+    const tv = K.tijdvak(L(2026, 12, 7, 12)), r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 7, u));
+    if (r.fout) continue;
+    const g = nieuweLeuvebrug(r); if (!g) continue;
+    const regel = K.brugRegel(net, omg, krap, g, tv); if (!regel.volgende) continue;
+    const k = net.kunstwerken.find(x => x.id === g.id), hRef = k.hDicht ?? k.hVast, past = t => hRef - K.waterOp(net, omg, k, t).h >= krap.hoogte;
+    assert.ok(regel.dvhNa < krap.hoogte, 'alleen als de brug bij het komende hoogwater te laag is');
+    assert.ok(regel.volgende > regel.hwNa.t && past(regel.volgende), 'na het hoogwater en de brug past');
+    assert.ok(!past(regel.volgende - K.STAP), 'het eerste moment');
+    gezien++;
+  }
+  assert.ok(gezien, 'minstens één vertrek met een eerstvolgende passage');
+});
+
+test('17b. Schrikhoogte: stil water (vast peil) en getijdewater apart', () => {
+  const stil = net.kunstwerken.find(k => k.ref === 'KP'), getij = net.kunstwerken.find(k => k.ref === 'NAP' && (k.station != null || k.rmmH != null));
+  assert.ok(stil && getij, 'beide soorten bruggen in het netwerk');
+  const s = { ...hoog, schrik: { stil: 0.1, getij: 0.3 } };
+  assert.equal(K.spelingBij(s, stil), 0.1);
+  assert.equal(K.spelingBij(s, getij), 0.3);
+  assert.equal(K.spelingBij({ ...hoog, speling: 0.2 }, getij), 0.2, 'zonder schrikhoogte telt de speling');
+  assert.equal(K.spelingBij(hoog, getij), 0);
+  // met schrikhoogte op getijdewater past de Nieuwe Leuvebrug later of niet zonder wachten
+  const t = L(2026, 12, 7, 12), r0 = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
+  const r1 = K.rekenRoute(net, omg, { ...krap, schrik: { stil: 0, getij: 0.5 } }, plek('leuvehaven'), plek('gouda'), t);
+  const g0 = nieuweLeuvebrug(r0), g1 = nieuweLeuvebrug(r1);
+  if (g0?.status === 'past' && g0.ruimte < 0.5) assert.ok(!g1 || g1.status !== 'past' || g1.tAan !== g0.tAan, 'met 50 cm schrikhoogte past hij niet meer zonder meer');
+});

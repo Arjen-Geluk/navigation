@@ -14,13 +14,12 @@ const opslag = {
   weg(k) { localStorage.removeItem('rijnmond.' + k); }
 };
 
-// ---- plaatsen: vaste plaatsen, havens (VIN en OpenStreetMap), de eigen locatie en punten op de kaart ----
-// Havens: soort jachthaven / haven / ligplaats, met maxL (maximale lengte) als die bekend is (ONTWERP §4).
+// ---- plaatsen: de poorten, de vaste plaatsen, de eigen locatie, eigen plekken en punten op de kaart ----
+// (havens, jachthavens en ligplaatsen zijn vervallen, besluit Arjen 08-12-2026)
 const PLAATSEN = [
   ...G.plaatsen.map(p => ({ id: 'p:' + p.id, naam: p.naam, ll: p.ll, groep: 'plaats', inLijst: p.inLijst !== false })),
   // poorten: vaste punten aan de rand van het gebied, met de klok mee vanaf Gouda (besluit Arjen 08-12-2026)
-  ...(G.poorten || []).map(p => ({ id: 'q:' + p.id, naam: p.naam, ll: p.ll, groep: 'poort', kant: p.kant })),
-  ...NET.havens.filter(h => h.naam).sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(h => ({ id: 'h:' + h.id, naam: h.naam, ll: h.ll, tak: h.tak, s: h.s, groep: h.soort, soort: h.soort, maxL: h.maxL }))
+  ...(G.poorten || []).map(p => ({ id: 'q:' + p.id, naam: p.naam, ll: p.ll, groep: 'poort', kant: p.kant }))
 ];
 // punt op de kaart: id 'k:lon,lat' (5 decimalen); de plek op de vaarweg wordt bij gebruik bepaald
 const kaartId = ll => `k:${ll[0].toFixed(5)},${ll[1].toFixed(5)}`;
@@ -32,7 +31,10 @@ function kaartPunt(id) {
   const p = { id, ll, plek, groep: 'kaart', naam: `${TAAL === 'nl' ? 'Punt op de kaart' : 'Point on map'} (${komma(ll[1], 4)} N ${komma(ll[0], 4)} O)` };
   PUNTEN.set(id, p); return p;
 }
-const plaatsBijId = id => id === 'hier' ? S.hier : id?.startsWith('k:') ? kaartPunt(id) : PLAATSEN.find(p => p.id === id);
+// eigen plekken (verzoek Arjen 08-12-2026): een aangetikt punt met een eigen naam, bewaard in deze browser; id 'e:…'
+const EIGEN = { lijst: opslag.lees('eigenPlekken', []).filter(p => p?.id && p.naam && Array.isArray(p.ll)) };
+const bewaarEigen = () => opslag.zet('eigenPlekken', EIGEN.lijst.map(({ id, naam, ll }) => ({ id, naam, ll })));
+const plaatsBijId = id => id === 'hier' ? S.hier : id?.startsWith('k:') ? kaartPunt(id) : id?.startsWith('e:') ? EIGEN.lijst.find(p => p.id === id) : PLAATSEN.find(p => p.id === id);
 function plekVan(id) {
   const p = plaatsBijId(id); if (!p) return null;
   if (p.tak != null) return { tak: p.tak, s: Math.min(Math.max(p.s, 1), NET.takken[p.tak].L - 1) };
@@ -61,17 +63,21 @@ const actiefSchip = () => SCHEPEN.lijst.find(s => s.id === SCHEPEN.actief);
 const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
 // genoeg gegevens om te rekenen: doorvaarthoogte, diepgang en snelheid
 const schipCompleet = s => s?.hoogte > 0 && s?.diepgang > 0 && s?.snelheid > 0;
-// gewenste speling onder bruggen (m), op te geven op het tabblad Reis; standaard 0 (alleen in deze browser bewaard)
-function brugSpeling() { const v = parseFloat(String(document.getElementById('speling')?.value ?? '').replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(v, 200) / 100 : 0; }
+// schrikhoogte (cm bij het schip, stil water en getijdewater), alleen als die op het tabblad Reis is aangezet
+const heeftSchrik = s => s?.schrikStil > 0 || s?.schrikGetij > 0;
+const schrikVan = s => s.metSchrik && heeftSchrik(s) ? { stil: (s.schrikStil || 0) / 100, getij: (s.schrikGetij || 0) / 100 } : null;
 function zonderOpeningMogelijk(s) { return !(s?.gestreken > 0 && !s.metGestreken); }
 function rekenSchip() {   // wat de rekenkern nodig heeft
   const s = actiefSchip();
   return { hoogte: s.metGestreken && s.gestreken ? s.gestreken : s.hoogte, diepgang: s.diepgang, snelheid: Math.max(1, s.snelheid + (S.snelDelta || 0)),
-    lengte: s.lengte || null, breedte: s.breedte || null, speling: brugSpeling(), zonderOpening: zonderOpeningMogelijk(s) && !!document.getElementById('zonderOpening')?.checked };
+    lengte: s.lengte || null, breedte: s.breedte || null, schrik: schrikVan(s), zonderOpening: zonderOpeningMogelijk(s) && !!document.getElementById('zonderOpening')?.checked };
 }
 // snelheid in kn of km/h (het model rekent in knopen)
 const KMH_PER_KN = 1.852;
-const snelheidTekst = (kn, eenheid = actiefSchip().eenheid) => eenheid === 'kmh' ? `${komma(kn * KMH_PER_KN, 1)} km/h` : `${komma(kn, 1)} kn`;
+// één keuze voor de hele pagina (verzoek Arjen 08-12-2026): bij Schip, bewaard in deze browser
+let EENHEID = 'kn';
+const snelheidTekst = (kn, eenheid = EENHEID) => eenheid === 'kmh' ? `${komma(kn * KMH_PER_KN, 1)} km/h` : `${komma(kn, 1)} kn`;
+const snelheidGetal = kn => komma(EENHEID === 'kmh' ? kn * KMH_PER_KN : kn, 1);
 
 // ---- stremmingen (handmatig ingevoerd) ----
 let STREMMINGEN = opslag.lees('stremmingen', []).filter(s => s.tot > Date.now());
@@ -110,6 +116,7 @@ function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
   $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
+  $('reisSchrikVeld').hidden = !heeftSchrik(s); $('reisSchrik').checked = !!s.metSchrik;
   // zonder brugopening heeft alleen zin zonder staande mast (verzoek Arjen 08-12-2026)
   $('zonderOpeningVeld').hidden = !zonderOpeningMogelijk(s);
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;

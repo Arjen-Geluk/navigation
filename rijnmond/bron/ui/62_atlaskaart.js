@@ -95,7 +95,7 @@ function tekenBoot() {
   K.boot?.remove(); K.boot = null;
   if (!reisAan()) return;
   const p = reisPlek(S.route, A.t); if (!p) return;
-  const nl = TAAL === 'nl', kn = p.c / KN, stroom = Math.abs(kn) < 0.05 ? (nl ? 'geen stroom' : 'no current') : `${komma(Math.abs(kn), 1)} kn ${kn > 0 ? tt('mee') : tt('tegen')}`;
+  const nl = TAAL === 'nl', kn = p.c / KN, stroom = Math.abs(kn) < 0.05 ? (nl ? 'geen stroom' : 'no current') : `${snelheidTekst(Math.abs(kn))} ${kn > 0 ? tt('mee') : tt('tegen')}`;
   K.boot = L.marker(naarLL(p.xy).reverse(), { icon: L.divIcon({ className: 'bootje', iconSize: [16, 16] }), zIndexOffset: 1000 })
     .bindTooltip(`${p.traject ? esc(p.traject.naam) + ': ' : ''}${stroom}`, { permanent: true, direction: 'top', offset: [0, -10] }).addTo(K.kaart);
 }
@@ -148,8 +148,8 @@ function tekenAtlas() {
     const pt = K.kaart.latLngToContainerPoint([p.ll[1], p.ll[0]]);
     if (getallen.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < GETAL_AFSTAND)) continue;
     getallen.push(pt);
-    const tip = `${p.naam}: ${komma(Math.abs(v), 1)} kn${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
-    L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal' + (grof ? ' grof' : ''), html: komma(Math.abs(v), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }) }).bindTooltip(tip).addTo(A.laag);
+    const tip = `${p.naam}: ${snelheidTekst(Math.abs(v))}${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
+    L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal' + (grof ? ' grof' : ''), html: snelheidGetal(Math.abs(v)), iconSize: [30, 14], iconAnchor: [-6, 7] }) }).bindTooltip(tip).addTo(A.laag);
   }
 }
 const GETAL_AFSTAND = 70;   // px tussen de getallen bij de stroom

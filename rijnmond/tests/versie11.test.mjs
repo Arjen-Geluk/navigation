@@ -1,5 +1,5 @@
 // Versie 1.1 (ONTWERP §6 Werkwijze, besluiten 06-12-2026): vertrekvensters in het tijdvak dag ± 1 dag, schuif per 15 min,
-// brugregel (< 50 cm speling bij het hoogste water), havenlijst op lengte, kolkmaat tegen lengte en breedte.
+// brugregel (< 50 cm speling bij het hoogste water), kolkmaat tegen lengte en breedte.
 //   npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -79,17 +79,7 @@ test('13. Brugregel: alleen bij opening of < 50 cm speling bij het hoogste water
   console.log(`    getoond: ${tonen.map(g => g.naam + (g.regel.spelingHW != null ? ` (${Math.round(g.regel.spelingHW * 100)} cm bij HW ${K.dagKlok(g.regel.hw.t)})` : '')).join('; ')} · verborgen: ${verborgen.length}`);
 });
 
-test('14. Havenlijst op lengte: bekende maximale lengte, onbekend = jachthaven tot 20 m', () => {
-  const havens = net.havens;
-  assert.ok(havens.some(h => h.soort === 'jachthaven') && havens.some(h => h.soort === 'ligplaats'));
-  assert.ok(havens.filter(h => h.maxL).length >= 10, 'maximale lengte uit VIN en OpenStreetMap');
-  const groot = 30, klein = 12;
-  const voorGroot = havens.filter(h => K.havenPast(h, groot)), voorKlein = havens.filter(h => K.havenPast(h, klein));
-  assert.ok(voorGroot.length < voorKlein.length);
-  assert.ok(voorGroot.every(h => h.soort !== 'jachthaven' || h.maxL >= groot), 'geen jachthavens zonder bekende lengte voor 30 m');
-  assert.ok(havens.filter(h => h.maxL && h.maxL < klein).every(h => !K.havenPast(h, klein)));
-  console.log(`    ${havens.length} havens; voor 12 m: ${voorKlein.length}, voor 30 m: ${voorGroot.length}`);
-});
+// test 14 (havenlijst op lengte) is vervallen: havens zijn uit de pagina (besluit Arjen 08-12-2026)
 
 test('15. Kolkmaat: een schip dat niet in de kolk past, kan niet door de sluis', () => {
   const van = plek('leuvehaven'), naar = plek('gouda'), t = L(2026, 12, 7, 12, 45);

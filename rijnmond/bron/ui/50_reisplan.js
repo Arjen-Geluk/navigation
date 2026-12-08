@@ -22,7 +22,9 @@ function contact(g) {
 }
 function brugkaart(g) {
   const [kl, woord] = kaartStatus(g), r = [];
-  r.push(`<div class="kop">${esc(g.naam)}</div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
+  // de naam linkt naar de pagina van de brug of sluis op vaarweginformatie.nl (bedientijden, marifoon, berichten)
+  const kw = (g.soort === 'brug' || g.soort === 'sluis') && NET.kunstwerken.find(k => k.id === g.id);
+  r.push(`<div class="kop">${kw?.vin ? `<a href="${vinPagina(kw)}" target="_blank" rel="noopener">${esc(g.naam)} ↗</a>` : esc(g.naam)}</div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
   r.push(`<div class="groot"><span class="st ${kl}"></span>${esc(woord)}</div>`);
   if (g.soort === 'brug') {
     // opbouw van Arjen (08-12-2026): bij passage, doorvaarthoogte, schip – brug, passagevenster, eerstvolgend hoogwater
@@ -33,8 +35,11 @@ function brugkaart(g) {
     if (g.status === 'opening') r.push(`<div>${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.vast ? (TAAL === 'nl' ? ' (vaste opening)' : ' (scheduled opening)') : ''}${g.voormelding?.mee ? ` (${TAAL === 'nl' ? 'samen met' : 'together with'} ${esc(g.voormelding.mee)})` : ''}${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b> (${esc(g.voormelding.tekst)})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
     if (g.status === 'onbekend') r.push(`<div>${esc(g.reden || '')}${g.hRef != null ? ` · ${tt('dvhBij')} ${esc(g.ref || 'NAP')} ${komma(g.hRef, 2)} m` : ''}</div>`);
     if (g.status === 'sluis') r.push(`<div>${TAAL === 'nl' ? 'brug over het sluishoofd' : 'bridge over the lock head'}</div>`);
-    if (g.regel?.venster) { const v = g.regel.venster; r.push(`<div class="melding let"><b>${nl ? 'passagevenster' : 'passage window'}:</b><br>${nl ? 'tussen' : 'between'} <b>${dagH(v.van)}</b> ${nl ? 'en' : 'and'} <b>${dagH(v.tot)}</b></div>`); }
-    if (g.regel?.hwNa) r.push(`<div>${nl ? 'bij eerstvolgend hoogwater' : 'at next high water'}: <b>${dagH(g.regel.hwNa.t)}</b></div><div>${isDvh} = <b>${cm(g.regel.dvhNa)} cm</b></div>`);
+    // passagevenster op wo 9-12 tussen: / 02h17 en 06h40 (over middernacht: op wo 9-12/do 10-12) (opbouw van Arjen, 08-12-2026)
+    const dag = t => dagH(t).replace(/\s\d{2}h\d{2}$/, '');
+    if (g.regel?.venster) { const v = g.regel.venster, dv = dag(v.van), dt = dag(v.tot); r.push(`<div class="melding let brugvenster">${nl ? 'passagevenster op' : 'passage window on'} <b>${dv}${dt !== dv ? '/' + dt : ''}</b> ${nl ? 'tussen' : 'between'}:<br><b>${klokH(v.van)}</b> ${nl ? 'en' : 'and'} <b>${klokH(v.tot)}</b></div>`); }
+    // te laag bij het komende hoogwater: wanneer de brug daarna weer past (de regels over het hoogwater zelf zijn vervallen)
+    if (g.regel?.volgende) { const v = g.regel.volgende; r.push(`<div class="melding let brugvenster">${nl ? 'eerstvolgende passage om' : 'next passage at'} <b>${dag(v) === dag(g.tAf ?? g.tAan) ? klokH(v) : dagH(v)}</b></div>`); }
     const w = g.water;
     r.push(`<div class="sub">${hs ? `${tt('hoogteSchip')} ${komma(hs, 2)} m` : ''}${g.hRef != null ? `${hs ? ' · ' : ''}${tt('dvhBij')} ${esc(g.ref || 'NAP')} ${komma(g.hRef, 2)} m` : ''}${w ? ` · ${tt('water')} ${komma(w.h, 2)} m ${w.soort === 'peil' ? 'KP' : 'NAP'} (${soortTekst(w.soort)})` : ''}</div>`);
   }
@@ -77,7 +82,7 @@ function toonReisplan() {
     (weg ? `<p class="sub" style="grid-column:1/-1">${esc(verborgenTekst(weg))}</p>` : '');
   const regels = [{ t: h.vertrek, eerst: true, html: `<b>${tt('vertrek')}</b> ${esc(plaatsBijId($('van').value)?.naam || '')}${stroomBronKop(h)}` }];
   for (const tr of h.trajecten) {
-    const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${komma(s, 1)} kn ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${komma(-s, 1)} kn ${tt('tegen')}</span>` : '';
+    const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${snelheidTekst(s)} ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${snelheidTekst(-s)} ${tt('tegen')}</span>` : '';
     const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · km ${esc(tr.kmVan.replace(/^.*_/, ''))} → ${esc(tr.kmTot.replace(/^.*_/, ''))}` : '';
     const sb = stroomBronTekst(tr.soorten, tr.afst), soort = sb ? ` · <span class="sub">${esc(sb)}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });

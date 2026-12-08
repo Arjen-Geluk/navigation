@@ -3,7 +3,6 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0); else if (A.speel) speel(false);   // afspelen stopt buiten de kaart
-  if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
   history.replaceState(null, '', location.hash.startsWith('#schip=') || location.hash.includes('van=') ? location.href : '#' + naam);
@@ -47,11 +46,12 @@ function koppel() {
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
-  $('speling').onchange = () => { opslag.zet('speling', $('speling').value); if (S.vensters || S.gekozen) bereken(); };
+
   $('zonderOpening').onchange = () => { opslag.zet('zonderOpening', $('zonderOpening').checked ? '1' : ''); S.vensters = null; if (S.route || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
-    S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
+    // stap van 1 in de gekozen eenheid (het model rekent in knopen)
+    S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel / (EENHEID === 'kmh' ? KMH_PER_KN : 1)));
     if (actiefSchip().snelheid + S.snelDelta < 1) S.snelDelta = 1 - Math.floor(actiefSchip().snelheid);
     rekenGekozen(); toonKop();
   });
@@ -83,13 +83,18 @@ function koppel() {
     SCHEPEN.lijst = SCHEPEN.lijst.filter(s => s.id !== SCHEPEN.actief); SCHEPEN.actief = SCHEPEN.lijst[0].id; bewaarSchepen(); toonSchip();
   };
   $('schipBewaar').onclick = bewaarSchip;
-  $('sMetGestreken').onchange = bewaarSchip;
+
   $('reisGestreken').onchange = () => {
     const opnieuw = !!(S.vensters || S.gekozen);
     actiefSchip().metGestreken = $('reisGestreken').checked; bewaarSchepen(); S.vensters = null; toonSchip();
     if (opnieuw) bereken();
   };
-  $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
+  $('reisSchrik').onchange = () => {
+    const opnieuw = !!(S.vensters || S.gekozen);
+    actiefSchip().metSchrik = $('reisSchrik').checked; bewaarSchepen(); S.vensters = null; toonSchip();
+    if (opnieuw) bereken();
+  };
+  document.querySelectorAll('[data-eenheid]').forEach(b => b.onclick = () => zetEenheid(b.dataset.eenheid));
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
   $('kopData').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
@@ -111,7 +116,9 @@ async function start() {
   const vorige = opslag.lees('reis', null);
   for (const id of [vorige?.van, vorige?.naar]) if (id?.startsWith('k:')) kaartPunt(id);
   vulPlaatsKeuzes();
-  $('van').value = vorige?.van || 'p:leuvehaven'; $('naar').value = vorige?.naar || 'p:gouda';
+  // een keuze die niet meer bestaat (zoals een vervallen haven) valt terug op de standaard
+  const geldig = id => id && plaatsBijId(id) ? id : null;
+  $('van').value = geldig(vorige?.van) || 'p:leuvehaven'; $('naar').value = geldig(vorige?.naar) || 'p:gouda';
   $('modus').value = ['aankomst', 'vertrek'].includes(vorige?.modus) ? vorige.modus : 'vensters';
   $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); $('dag').value = naarInvoer(Date.now()).slice(0, 10);
   // link met een reis of een schip
@@ -120,13 +127,14 @@ async function start() {
   let linkVertrek = null;
   if (h.includes('van=')) {
     const p = new URLSearchParams(h);
-    for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); $(k).value = p.get(k); }
+    for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); if (plaatsBijId(p.get(k))) $(k).value = p.get(k); }
     $('modus').value = ['aankomst', 'vertrek'].includes(p.get('modus')) ? p.get('modus') : 'vensters';
     if (p.get('t')) $('tijdstip').value = p.get('t');
     if (p.get('dag')) $('dag').value = p.get('dag');
     linkVertrek = uitInvoer(p.get('vertrek'));
   }
-  $('speling').value = opslag.lees('speling', '0') || '0';
+  opslag.weg('speling');   // het vak Speling bruggen is vervallen (08-12-2026): schrikhoogte bij het schip
+  EENHEID = opslag.lees('eenheid', 'kn') === 'kmh' ? 'kmh' : 'kn';
   $('zonderOpening').checked = opslag.lees('zonderOpening', '') === '1';
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
