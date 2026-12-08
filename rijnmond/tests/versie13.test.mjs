@@ -145,3 +145,18 @@ test('19b. Brug te laag bij het komende hoogwater: eerstvolgende passage daarna'
   }
   assert.ok(gezien, 'minstens één vertrek met een eerstvolgende passage');
 });
+
+test('17b. Schrikhoogte: stil water (vast peil) en getijdewater apart', () => {
+  const stil = net.kunstwerken.find(k => k.ref === 'KP'), getij = net.kunstwerken.find(k => k.ref === 'NAP' && (k.station != null || k.rmmH != null));
+  assert.ok(stil && getij, 'beide soorten bruggen in het netwerk');
+  const s = { ...hoog, schrik: { stil: 0.1, getij: 0.3 } };
+  assert.equal(K.spelingBij(s, stil), 0.1);
+  assert.equal(K.spelingBij(s, getij), 0.3);
+  assert.equal(K.spelingBij({ ...hoog, speling: 0.2 }, getij), 0.2, 'zonder schrikhoogte telt de speling');
+  assert.equal(K.spelingBij(hoog, getij), 0);
+  // met schrikhoogte op getijdewater past de Nieuwe Leuvebrug later of niet zonder wachten
+  const t = L(2026, 12, 7, 12), r0 = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
+  const r1 = K.rekenRoute(net, omg, { ...krap, schrik: { stil: 0, getij: 0.5 } }, plek('leuvehaven'), plek('gouda'), t);
+  const g0 = nieuweLeuvebrug(r0), g1 = nieuweLeuvebrug(r1);
+  if (g0?.status === 'past' && g0.ruimte < 0.5) assert.ok(!g1 || g1.status !== 'past' || g1.tAan !== g0.tAan, 'met 50 cm schrikhoogte past hij niet meer zonder meer');
+});

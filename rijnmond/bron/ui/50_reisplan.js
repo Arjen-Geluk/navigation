@@ -80,7 +80,7 @@ function toonReisplan() {
     (weg ? `<p class="sub" style="grid-column:1/-1">${esc(verborgenTekst(weg))}</p>` : '');
   const regels = [{ t: h.vertrek, eerst: true, html: `<b>${tt('vertrek')}</b> ${esc(plaatsBijId($('van').value)?.naam || '')}${stroomBronKop(h)}` }];
   for (const tr of h.trajecten) {
-    const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${komma(s, 1)} kn ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${komma(-s, 1)} kn ${tt('tegen')}</span>` : '';
+    const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${snelheidTekst(s)} ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${snelheidTekst(-s)} ${tt('tegen')}</span>` : '';
     const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · km ${esc(tr.kmVan.replace(/^.*_/, ''))} → ${esc(tr.kmTot.replace(/^.*_/, ''))}` : '';
     const sb = stroomBronTekst(tr.soorten, tr.afst), soort = sb ? ` · <span class="sub">${esc(sb)}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });

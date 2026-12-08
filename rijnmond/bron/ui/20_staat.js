@@ -61,17 +61,21 @@ const actiefSchip = () => SCHEPEN.lijst.find(s => s.id === SCHEPEN.actief);
 const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
 // genoeg gegevens om te rekenen: doorvaarthoogte, diepgang en snelheid
 const schipCompleet = s => s?.hoogte > 0 && s?.diepgang > 0 && s?.snelheid > 0;
-// gewenste speling onder bruggen (m), op te geven op het tabblad Reis; standaard 0 (alleen in deze browser bewaard)
-function brugSpeling() { const v = parseFloat(String(document.getElementById('speling')?.value ?? '').replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(v, 200) / 100 : 0; }
+// schrikhoogte (cm bij het schip, stil water en getijdewater), alleen als die op het tabblad Reis is aangezet
+const heeftSchrik = s => s?.schrikStil > 0 || s?.schrikGetij > 0;
+const schrikVan = s => s.metSchrik && heeftSchrik(s) ? { stil: (s.schrikStil || 0) / 100, getij: (s.schrikGetij || 0) / 100 } : null;
 function zonderOpeningMogelijk(s) { return !(s?.gestreken > 0 && !s.metGestreken); }
 function rekenSchip() {   // wat de rekenkern nodig heeft
   const s = actiefSchip();
   return { hoogte: s.metGestreken && s.gestreken ? s.gestreken : s.hoogte, diepgang: s.diepgang, snelheid: Math.max(1, s.snelheid + (S.snelDelta || 0)),
-    lengte: s.lengte || null, breedte: s.breedte || null, speling: brugSpeling(), zonderOpening: zonderOpeningMogelijk(s) && !!document.getElementById('zonderOpening')?.checked };
+    lengte: s.lengte || null, breedte: s.breedte || null, schrik: schrikVan(s), zonderOpening: zonderOpeningMogelijk(s) && !!document.getElementById('zonderOpening')?.checked };
 }
 // snelheid in kn of km/h (het model rekent in knopen)
 const KMH_PER_KN = 1.852;
-const snelheidTekst = (kn, eenheid = actiefSchip().eenheid) => eenheid === 'kmh' ? `${komma(kn * KMH_PER_KN, 1)} km/h` : `${komma(kn, 1)} kn`;
+// één keuze voor de hele pagina (verzoek Arjen 08-12-2026): bij Schip, bewaard in deze browser
+let EENHEID = 'kn';
+const snelheidTekst = (kn, eenheid = EENHEID) => eenheid === 'kmh' ? `${komma(kn * KMH_PER_KN, 1)} km/h` : `${komma(kn, 1)} kn`;
+const snelheidGetal = kn => komma(EENHEID === 'kmh' ? kn * KMH_PER_KN : kn, 1);
 
 // ---- stremmingen (handmatig ingevoerd) ----
 let STREMMINGEN = opslag.lees('stremmingen', []).filter(s => s.tot > Date.now());
@@ -110,6 +114,7 @@ function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
   $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
+  $('reisSchrikVeld').hidden = !heeftSchrik(s); $('reisSchrik').checked = !!s.metSchrik;
   // zonder brugopening heeft alleen zin zonder staande mast (verzoek Arjen 08-12-2026)
   $('zonderOpeningVeld').hidden = !zonderOpeningMogelijk(s);
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;

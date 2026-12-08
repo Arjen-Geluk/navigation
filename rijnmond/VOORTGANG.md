@@ -28,6 +28,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **schip: eenheid en schrikhoogte** (Arjen): bij Schip een keuzeknop kn / km/h voor alle snelheden op de
+  pagina (schip, gemiddelde stroom, reisplan, bootje, getallen op de stroomkaart, wat-als ±1 in die eenheid); wind blijft
+  in kn en Bft. Schrikhoogte bij het schip voor stil water (vast peil: kanaalpeil of geen getijstation) en getijdewater;
+  op Reis het vinkje "Rekenen met schrikhoogte" (naast gestreken mast). Het vak Speling bruggen op Reis en het vinkje
+  gestreken mast bij Schip zijn vervallen. Kern: spelingBij / spelingMax (test 17b).
 - 08-12-2026: **Uitleg en Reisplan** (Arjen): tabblad "Bronnen & uitleg" heet nu "Uitleg" (EN "Help"), eerst de uitleg,
   dan de bronnen. De vertrekgrafiek is weg (de knoppen −30/+30 min en de schuif blijven). Herinnering en Reis delen staan in
   het vak Reisplan. Brugkaart: "passagevenster op wo 9-12 tussen:" / "02h17 en 06h40" (over middernacht "di 8-12/wo 9-12")

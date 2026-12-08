@@ -46,11 +46,12 @@ function koppel() {
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
-  $('speling').onchange = () => { opslag.zet('speling', $('speling').value); if (S.vensters || S.gekozen) bereken(); };
+
   $('zonderOpening').onchange = () => { opslag.zet('zonderOpening', $('zonderOpening').checked ? '1' : ''); S.vensters = null; if (S.route || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
-    S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
+    // stap van 1 in de gekozen eenheid (het model rekent in knopen)
+    S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel / (EENHEID === 'kmh' ? KMH_PER_KN : 1)));
     if (actiefSchip().snelheid + S.snelDelta < 1) S.snelDelta = 1 - Math.floor(actiefSchip().snelheid);
     rekenGekozen(); toonKop();
   });
@@ -82,13 +83,18 @@ function koppel() {
     SCHEPEN.lijst = SCHEPEN.lijst.filter(s => s.id !== SCHEPEN.actief); SCHEPEN.actief = SCHEPEN.lijst[0].id; bewaarSchepen(); toonSchip();
   };
   $('schipBewaar').onclick = bewaarSchip;
-  $('sMetGestreken').onchange = bewaarSchip;
+
   $('reisGestreken').onchange = () => {
     const opnieuw = !!(S.vensters || S.gekozen);
     actiefSchip().metGestreken = $('reisGestreken').checked; bewaarSchepen(); S.vensters = null; toonSchip();
     if (opnieuw) bereken();
   };
-  $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
+  $('reisSchrik').onchange = () => {
+    const opnieuw = !!(S.vensters || S.gekozen);
+    actiefSchip().metSchrik = $('reisSchrik').checked; bewaarSchepen(); S.vensters = null; toonSchip();
+    if (opnieuw) bereken();
+  };
+  document.querySelectorAll('[data-eenheid]').forEach(b => b.onclick = () => zetEenheid(b.dataset.eenheid));
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
   $('kopData').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
@@ -125,7 +131,8 @@ async function start() {
     if (p.get('dag')) $('dag').value = p.get('dag');
     linkVertrek = uitInvoer(p.get('vertrek'));
   }
-  $('speling').value = opslag.lees('speling', '0') || '0';
+  opslag.weg('speling');   // het vak Speling bruggen is vervallen (08-12-2026): schrikhoogte bij het schip
+  EENHEID = opslag.lees('eenheid', 'kn') === 'kmh' ? 'kmh' : 'kn';
   $('zonderOpening').checked = opslag.lees('zonderOpening', '') === '1';
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan

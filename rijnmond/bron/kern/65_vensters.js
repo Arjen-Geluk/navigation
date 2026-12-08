@@ -87,7 +87,7 @@ function brugRegel(net, omg, schip, g, tv) {
   const hw = k && hRef != null && g.status !== 'onbekend' ? hoogwaterBijBrug(net, omg, k, tv) : null;
   const speling = hw ? hRef - hw.h - schip.hoogte : null;
   // past de brug niet bij hoogwater: het tijdsvenster waarin de vaste doorvaarthoogte genoeg is, rond de passage
-  const marge = schip.speling || 0;
+  const marge = k ? spelingBij(schip, k) : 0;
   const venster = speling != null && speling < marge ? passageVenster(net, omg, k, schip, g.tAan) : null;
   const hwNa = hw ? volgendHoogwater(net, omg, k, g.tAf ?? g.tAan) : null;
   const dvhNa = hwNa ? hRef - hwNa.h : null;
@@ -101,7 +101,7 @@ function brugRegel(net, omg, schip, g, tv) {
 // Tijdsvenster waarin een brug zonder opening te passeren is (vrije hoogte ≥ doorvaarthoogte): het venster waar t in valt,
 // anders het eerstvolgende (hoogstens 18 uur vooruit). { van, tot } of null; van/tot zijn begrensd op ±18 uur rond t.
 function passageVenster(net, omg, k, schip, t) {
-  const hRef = k.hDicht ?? k.hVast, H = schip.hoogte + (schip.speling || 0), past = x => { const w = waterOp(net, omg, k, x); return w ? hRef - w.h >= H : null; };
+  const hRef = k.hDicht ?? k.hVast, H = schip.hoogte + spelingBij(schip, k), past = x => { const w = waterOp(net, omg, k, x); return w ? hRef - w.h >= H : null; };
   const t0 = Math.round(t / STAP) * STAP, grens = 18 * UUR;
   let a = null;
   for (let x = t0; x <= t0 + grens; x += STAP) { const p = past(x); if (p === null) return null; if (p) { a = x; break; } }

@@ -83,7 +83,7 @@ input.kort{width:90px}
 
 /* ---- startscherm ---- */
 .startknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
-.velden label.speling{flex:0 0 auto}
+
 .dagveld{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;flex:0 0 auto}
 .velden .dagveld label,.velden label#tijdVeld{flex:0 0 auto}
 #dag{width:9.5em;min-width:9.5em}#tijdstip{width:14em;min-width:14em}
@@ -153,7 +153,13 @@ input.kort{width:90px}
 .kortlijst li{padding:4px 0;border-bottom:1px solid var(--line)}
 .plaatsveld{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 8px;flex:1 1 300px;max-width:100%}
 .plaatsveld label{flex:1 1 240px}
-.samen{display:flex;gap:4px}
+.samen{display:flex;gap:4px;align-items:center}
+/* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
+.veldgroep{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.keuzeknop{display:inline-flex}
+.keuzeknop .knop{border-radius:0}
+.keuzeknop .knop:first-child{border-radius:4px 0 0 4px}
+.keuzeknop .knop:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
 .grafiek .vensterband{fill:var(--accent);fill-opacity:.12}
 .grafiek .vensterband.gekozen{fill-opacity:.28}
 
