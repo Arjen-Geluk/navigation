@@ -23,7 +23,7 @@ const TEKSTEN = {
     offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
   en: {
-    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'thicker = faster', atlasGrof: 'large margin of error',
+    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'thicker = faster', atlasGrof: 'large margin of error or lower bound',
     tabSchip: 'Vessel', tabBronnen: 'Sources & help', waarheen: 'Where to?', naarHuis: 'Go home', vanHuis: 'From home',
     ikBenHier: 'From here', dagMin: '−1 day', spelingVeld: 'Bridge margin (cm)', grafiekKort: 'Passage time per departure time (chosen day ± 1 day); tap a bar to choose that departure.', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: '⇄ Swap', manier: 'Calculate', modusVertrek: 'Depart at',
     modusAankomst: 'Arrive before', tijdstip: 'Time', nu: 'Now', bereken: 'Calculate', waarschuwingen: 'Warnings',

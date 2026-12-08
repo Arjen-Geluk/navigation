@@ -28,6 +28,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **kaart opgeschoond** (Arjen): alleen de topografische kaart (geen lagenkeuze, geen luchtfoto, geen
+  OpenSeaMap) en geen zoomknoppen. De tijd staat linksboven op de kaart, met "voor"/"na" in plaats van −/+ ("HW HvH 14h25
+  (1h30 na)"). Getallen bij een deel van de pijlen, hoogstens één per 70 px, op elk zoomniveau. Legenda: "grote foutmarge
+  of ondergrens". Bronvermelding en `docs/BRONNEN.md`: alleen Esri. Design system (Stroomatlaskaart) bijgewerkt.
 - 08-12-2026: **stroomatlas uitgebreid** (Arjen). Eerst gemeten (scratchpad, niet in de repo): op de Lek vanaf km 952, de
   Hollandse IJssel en de Beneden Merwede overheerst het getij (restfout t.o.v. het RWS-model 0,1–0,2 kn, de stroom kentert);
   op de Boven en Nieuwe Merwede is de stroom vooral afvoer (0,4–1,1 kn per getijdag binnen drie weken, getij ±0,2–0,3 kn).

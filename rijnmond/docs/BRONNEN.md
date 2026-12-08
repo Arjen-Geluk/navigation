@@ -66,9 +66,9 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 
 | | |
 |---|---|
-| Eigenaar | Esri (World Topo Map, World Imagery), OpenSeaMap (zeekaartsymbolen) |
-| URL | `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}`, `https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png` |
-| Licentie | © Esri; OpenSeaMap CC BY-SA 2.0; kaartbibliotheek Leaflet (BSD-2, inline) |
+| Eigenaar | Esri (World Topo Map); sinds 08-12-2026 geen luchtfoto en geen OpenSeaMap-laag meer (alleen de kaart) |
+| URL | `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}` |
+| Licentie | © Esri; kaartbibliotheek Leaflet (BSD-2, inline) |
 | Betrouwbaarheid | alleen ondergrond; niet voor navigatie |
 
 ## 6. Privé-laag: NLTides (alleen thuisgebruik)

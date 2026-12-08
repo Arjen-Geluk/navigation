@@ -169,10 +169,11 @@ input.kort{width:90px}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
 .kaartknop{font:600 13px system-ui,sans-serif;padding:6px 10px;border-radius:4px;border:2px solid #0003;background:#fff;color:#0b2545;cursor:pointer;background-clip:padding-box}
-#kaart .leaflet-top.leaflet-right{display:flex;flex-direction:row-reverse;align-items:flex-start}
-#kaart .leaflet-top.leaflet-right .leaflet-control{float:none;clear:none;margin-left:0}
-#kaart .kaartknop{margin-right:8px;height:44px}
+#kaart .kaartknop{height:44px}
+/* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
+#kaart .kaarttijd{margin:10px 0 0 10px;padding:5px 9px;font-size:13px;line-height:1.4;color:#0b2545;background:#fffffff0;border:2px solid #0003;border-radius:4px;background-clip:padding-box}
+#kaart .kaarttijd:empty{display:none}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
