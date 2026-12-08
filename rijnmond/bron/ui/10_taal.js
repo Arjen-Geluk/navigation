@@ -3,7 +3,7 @@ const TEKSTEN = {
   nl: {
     titel: 'Rijnmond Passage', thema: 'Thema', tabReis: 'Reis', tabPlan: 'Reisplan', tabKaart: 'Kaart', tabAtlas: 'Stroomatlas',
     tabSchip: 'Schip', tabBronnen: 'Bronnen & uitleg', waarheen: 'Waarheen?', naarHuis: 'Naar huis', vanHuis: 'Van huis',
-    ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: '⇄ Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek op',
+    ikBenHier: 'Vanaf hier', dagMin: '−1 dag', spelingVeld: 'Speling bruggen (cm)', grafiekKort: 'Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.', dagPlus: '+1 dag', naarPlan: 'Eerder of later, snelheid → Reisplan', van: 'Van', naar: 'Naar', omdraaien: 'Omdraaien', manier: 'Rekenen', modusVertrek: 'Vertrek op',
     modusAankomst: 'Aankomen vóór', tijdstip: 'Tijdstip', nu: 'Nu', bereken: 'Bereken', waarschuwingen: 'Waarschuwingen',
     vertrekgrafiek: 'Reistijd en aankomst per vertrektijd', periode: 'Periode', groen: 'groen: goed', oranje: 'oranje: haalbaar met opening/wachten',
     rood: 'rood: niet haalbaar', bruggenSluizen: 'Bruggen en sluizen', agenda: 'Herinnering in agenda (.ics)', deelReis: 'Reis delen',
@@ -25,7 +25,7 @@ const TEKSTEN = {
   en: {
     titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'thicker = faster', atlasGrof: 'large margin of error or lower bound',
     tabSchip: 'Vessel', tabBronnen: 'Sources & help', waarheen: 'Where to?', naarHuis: 'Go home', vanHuis: 'From home',
-    ikBenHier: 'From here', dagMin: '−1 day', spelingVeld: 'Bridge margin (cm)', grafiekKort: 'Passage time per departure time (chosen day ± 1 day); tap a bar to choose that departure.', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: '⇄ Swap', manier: 'Calculate', modusVertrek: 'Depart at',
+    ikBenHier: 'From here', dagMin: '−1 day', spelingVeld: 'Bridge margin (cm)', grafiekKort: 'Passage time per departure time (chosen day ± 1 day); tap a bar to choose that departure.', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: 'Swap', manier: 'Calculate', modusVertrek: 'Depart at',
     modusAankomst: 'Arrive before', tijdstip: 'Time', nu: 'Now', bereken: 'Calculate', waarschuwingen: 'Warnings',
     vertrekgrafiek: 'Passage time and arrival per departure time', periode: 'Period', groen: 'green: good', oranje: 'orange: possible with opening/waiting',
     rood: 'red: not possible', bruggenSluizen: 'Bridges and locks', agenda: 'Calendar reminder (.ics)', deelReis: 'Share trip',

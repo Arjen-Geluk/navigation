@@ -46,14 +46,13 @@
         <button type="button" class="knop klein" id="naarHuis" data-t="naarHuis">Naar huis</button>
         <button type="button" class="knop klein" id="vanHuis" data-t="vanHuis">Van huis</button>
         <button type="button" class="knop stil klein" id="ikBenHier" data-t="ikBenHier">Vanaf hier</button>
+        <button type="button" class="knop stil klein" id="omdraaien"><span aria-hidden="true">⇄</span> <span class="opbreed" data-t="omdraaien">Omdraaien</span></button>
       </div>
       <div class="velden">
         <div class="plaatsveld"><label><span data-t="van">Van</span> <select id="van" class="breed"></select></label>
           <button type="button" class="knop stil klein" data-wijs="van" data-t="opKaart">📍 op de kaart</button></div>
         <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
           <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
-        <button type="button" class="knop stil klein" id="omdraaien" data-t="omdraaien">⇄ Omdraaien</button>
-        <label><span data-t="spelingVeld">Speling bruggen (cm)</span> <input type="number" id="speling" min="0" max="200" step="5" value="0" class="kort" inputmode="numeric"></label>
         <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
       </div>
       <div class="velden" style="margin-top:10px">
@@ -62,6 +61,7 @@
           <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
         <button type="button" class="knop stil klein" id="tijdNu" data-t="vandaag">Vandaag</button>
+        <label class="speling"><span data-t="spelingVeld">Speling bruggen (cm)</span> <input type="number" id="speling" min="0" max="200" step="5" value="0" class="kort" inputmode="numeric"></label>
         <button type="button" class="knop" id="bereken" data-t="bereken">Bereken</button>
       </div>
       <div class="voortgang" id="vensterVoortgang" hidden><i></i></div>
