@@ -38,3 +38,12 @@ test('30. Plaatsen langs de rivier van oost naar west, met Boerengat, Schiedam e
     assert.ok(!r.fout, `${id}: ${r.fout}`);
   }
 });
+
+test('31. Op het Amer staat altijd voldoende water: geen dieptetoets, ook niet bij grote diepgang', () => {
+  assert.ok(net.takken.filter(x => x.naam === 'Amer').every(x => x.bodem == null), 'Amer zonder bodem');
+  const q = plek(G.poorten.find(p => p.id === 'geertruidenberg').ll);
+  const r = K.rekenRoute(net, omg, { ...hoog, diepgang: 3.5 }, leuvehaven, q, t);
+  assert.ok(!r.fout, r.fout);
+  assert.ok(r.via?.includes?.('Amer') || r.trajecten.some(x => x.naam === 'Amer'), 'route over het Amer');
+  assert.ok(!r.gebeurtenissen.some(g => g.soort === 'diepte' && g.naam === 'Amer'), 'geen diepte-melding op het Amer');
+});

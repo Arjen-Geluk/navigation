@@ -187,12 +187,14 @@ for (const t of takken) {
 // ---- bodem in de Biesbosch (alleen daar telt diepgang mee) ----
 const BIESBOSCH = [[4.70, 51.70], [4.93, 51.70], [4.93, 51.805], [4.70, 51.805]];
 const inBiesbosch = ([lo, la]) => lo > 4.70 && lo < 4.93 && la > 51.70 && la < 51.805;
+// vaarwegen in het Biesbosch-vlak waar altijd voldoende water staat: geen dieptetoets (besluit Arjen 08-12-2026)
+const ALTIJD_DIEP = new Set(['Amer']);
 const routeVak = new Map(); for (const v of vakken) (routeVak.get(v.route) || routeVak.set(v.route, []).get(v.route)).push(v);
 for (const d of ruw.fairwaydepth.objecten) {
   if (d.ReferenceLevel !== 'NAP' || d.MinimalDepthUpperLimit == null) continue;
   const lijn = coords(d.Geometry); if (!lijn.some(inBiesbosch)) continue;
   for (const t of takken) {
-    const v = vakVan.get(t.vak); if (!v || v.route !== d.RouteId) continue;
+    const v = vakVan.get(t.vak); if (!v || v.route !== d.RouteId || ALTIJD_DIEP.has(v.naam)) continue;
     const mid = ll(puntOp(t.lijn, t.L / 2)); if (!inBiesbosch(mid)) continue;
     // overlap in routekilometers
     const [a0, a1] = [Math.min(v.km0, v.km1), Math.max(v.km0, v.km1)], [d0, d1] = [Math.min(d.RouteKmBegin, d.RouteKmEnd), Math.max(d.RouteKmBegin, d.RouteKmEnd)];
