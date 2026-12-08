@@ -225,6 +225,9 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
 .bootje{background:var(--accent);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0006}
 
+/* HW/LW op de kaart als driehoekje (09-12-2026): punt omhoog = hoogwater, punt omlaag = laagwater */
+.leaflet-marker-icon.getijpunt{background:none;border:0}
+.legenda .getijteken{font-size:13px;line-height:1}
 /* ---- schip en bronnen ---- */
 dl.gegevens{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:6px 0}
 dl.gegevens dt{font-weight:600}dl.gegevens dd{margin:0}

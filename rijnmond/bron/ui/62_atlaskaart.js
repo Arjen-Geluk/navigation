@@ -38,7 +38,7 @@ function kaartGrens() {
 
 // ---- tijd: A.t, met het dichtstbijzijnde HW Hoek van Holland (astronomisch) in A.hw ----
 function kaartTijd(t) {
-  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
+  A.t = t; A.tGezet = performance.now(); A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
   tekenKaartTijd();
 }
 // HW Hoek van Holland waar de tekst naar verwijst (verzoek Arjen 08-12-2026): na een HW blijft dat HW het ijkpunt tot het
@@ -75,7 +75,9 @@ function speel(aan = !A.speel) {
   if (aan) {
     if (reisAan() && A.t >= S.route.aankomst) kaartTijd(S.route.vertrek);
     A.speel = setInterval(() => { if (reisAan() && A.t >= S.route.aankomst) return speel(false); kaartStap(1); }, SPEEL_MS);
+    A.tGezet = performance.now();
   }
+  getijAnimatie();   // HW- en LW-lijnen lopen vloeiend mee tussen de halve uren
   const b = $('kaartSpeel'); if (b) { b.textContent = A.speel ? '⏸' : '▶'; b.setAttribute('aria-label', A.speel ? (TAAL === 'nl' ? 'stoppen' : 'pause') : (TAAL === 'nl' ? 'afspelen' : 'play')); }
 }
 // de reis is de standaard (route, bootje en stroompijlen); knop Alleen stroomatlas (aan/uit): alleen de pijlen, kaart begrensd
