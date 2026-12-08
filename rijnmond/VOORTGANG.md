@@ -28,6 +28,8 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **datumvak vast op de telefoon** (Arjen): het datumvak is 9,5em breed (tijdstip 14em) en groeit niet meer mee
+  met de rij; dag, −1 dag en +1 dag staan op één regel en verspringen niet als je een dag kiest.
 - 08-12-2026: **poorten in de vaarrichting** (Arjen): in Van staat de poort gespiegeld, "Schoonhoven – Lek →"; in Naar
   blijft het "→ Lek – Schoonhoven".
 - 08-12-2026: **kaart opgeschoond** (Arjen): alleen de topografische kaart (geen lagenkeuze, geen luchtfoto, geen

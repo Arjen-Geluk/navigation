@@ -762,7 +762,9 @@ input.kort{width:90px}
 
 /* ---- startscherm ---- */
 .startknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
-.dagveld{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+.dagveld{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;flex:0 0 auto}
+.velden .dagveld label,.velden label#tijdVeld{flex:0 0 auto}
+#dag{width:9.5em;min-width:9.5em}#tijdstip{width:14em;min-width:14em}
 .verschil{font-weight:600}
 .verschil.sneller{color:var(--accent)}
 .verschil.langzamer{color:var(--warn)}
