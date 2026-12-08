@@ -28,6 +28,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **Uitleg en Reisplan** (Arjen): tabblad "Bronnen & uitleg" heet nu "Uitleg" (EN "Help"), eerst de uitleg,
+  dan de bronnen. De vertrekgrafiek is weg (de knoppen −30/+30 min en de schuif blijven). Herinnering en Reis delen staan in
+  het vak Reisplan. Brugkaart: "passagevenster op wo 9-12 tussen:" / "02h17 en 06h40" (over middernacht "di 8-12/wo 9-12")
+  en "bij komend hoogwater op wo 9-12 15h50" / "is doorvaarthoogte 297 cm", op 14 px zodat het op 375 px breed past.
 - 08-12-2026: **stroom als stromende lijntjes en HW/LW-lijnen** (Arjen): de pijlen op de kaart zijn vervangen door
   stromende streepjes zoals bij Windy (canvas in een eigen kaartlaag; sneller en donkerder waar het harder stroomt, lichter
   bij grote foutmarge of ondergrens; even dicht bij elke zoom); de getallen blijven. Over de rivieren een dwarsstreep met

@@ -33,7 +33,7 @@
       <button data-tab="plan" role="tab" data-t="tabPlan">Reisplan</button>
       <button data-tab="kaart" role="tab" data-t="tabKaart">Kaart</button>
       <button data-tab="schip" role="tab" data-t="tabSchip">Schip</button>
-      <button data-tab="bronnen" role="tab" data-t="tabBronnen">Bronnen &amp; uitleg</button>
+      <button data-tab="bronnen" role="tab" data-t="tabBronnen">Uitleg</button>
     </nav>
   </div>
 </header>
@@ -85,15 +85,11 @@
   <!-- ======== reisplan ======== -->
   <section class="tab" id="tab-plan" hidden>
     <div class="paneel">
-      <div class="rij"><h2 data-t="bruggenSluizen">Bruggen en sluizen</h2><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
+      <h2 data-t="bruggenSluizen">Bruggen en sluizen</h2>
       <div class="kaartjes" id="brugkaartjes"></div>
     </div>
     <div class="paneel" id="planSchuifPaneel" hidden>
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
-      <div id="grafiek" class="klein"></div>
-      <p class="sub" id="grafiekUitleg"><span data-t="grafiekKort">Reistijd per vertrektijd (gekozen dag ± 1 dag); tik op een balk om die vertrektijd te kiezen.</span>
-        <span class="legenda"><span><span class="st groen"></span><span data-t="groen">groen: goed</span></span><span><span class="st oranje"></span><span data-t="oranje">oranje: haalbaar met opening/wachten</span></span><span><span class="st rood"></span><span data-t="rood">rood: niet haalbaar</span></span></span></p>
-      <div id="grafiekInfo" class="sub"></div>
       <div class="schuifknoppen">
         <button type="button" class="knop stil" data-schuif="-1">−30 min</button>
         <input type="range" id="planSchuif" min="-8" max="8" step="1" value="0" aria-label="vertrek eerder of later per 30 minuten, tot 4 uur">
@@ -105,6 +101,7 @@
     </div>
     <div class="paneel">
       <h2 data-t="tijdlijn">Reisplan</h2>
+      <div class="rij"><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
       <ol class="tijdlijn" id="tijdlijn"></ol>
     </div>
   </section>
@@ -162,13 +159,13 @@
 
   <!-- ======== bronnen en uitleg ======== -->
   <section class="tab" id="tab-bronnen" hidden>
+    <div class="paneel tekst" id="uitleg"></div>
     <div class="paneel tekst">
       <h2 data-t="bronnen">Bronnen</h2>
       <div id="versheid"></div>
       <h3 data-t="herkomst">Herkomst en licenties</h3>
       <div id="bronnenLijst"></div>
     </div>
-    <div class="paneel tekst" id="uitleg"></div>
   </section>
 </main>
 <footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Marge onder bruggen is 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>

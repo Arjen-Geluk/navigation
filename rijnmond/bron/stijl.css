@@ -118,15 +118,6 @@ input.kort{width:90px}
 .tijdlijn li.kw{background:var(--chip);border-radius:6px;padding-left:6px}
 .stroompijl{font-weight:650}.stroompijl.mee{color:var(--stroom-mee)}.stroompijl.tegen{color:var(--stroom-tegen)}
 
-/* ---- vertrekgrafiek ---- */
-.grafiek{width:100%;height:auto;display:block;font-variant-numeric:tabular-nums}
-.grafiek text{fill:var(--muted);font-size:11px}
-.grafiek .as{stroke:var(--line)}
-.grafiek .lijn{fill:none;stroke:var(--accent);stroke-width:2}
-.grafiek .nu{stroke:var(--ink);stroke-dasharray:3 3}
-.grafiek .gekozen{stroke:var(--accent);stroke-width:2}
-.grafiek rect.vak{cursor:pointer}
-
 /* ---- vensterlijst (1.4): per dag en dagdeel, één regel per venster; rechts het verschil met het snelste venster;
    het gekozen venster (accentrand) klapt open met de details ---- */
 .dagdeel{margin:14px 0 4px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:flex;gap:8px;align-items:baseline}
@@ -210,3 +201,6 @@ footer{padding-bottom:24px}
   .regel{grid-template-columns:auto 1fr 6.5em;grid-template-areas:"tijd aan verschil" "hw hw verschil" "licht licht licht" "brug brug brug";row-gap:3px}
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}
+/* brugkaart (08-12-2026): passagevenster en komend hoogwater elk op twee regels, ook op een telefoon van 375 px breed */
+.brugvenster{font-size:14px;margin-left:-6px;margin-right:-6px}
+.brughw{font-size:14px}

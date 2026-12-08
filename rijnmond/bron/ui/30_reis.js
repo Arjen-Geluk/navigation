@@ -229,7 +229,7 @@ function kiesVenster(i) {
   S.schuif = 0; S.snelDelta = 0; S.dicht = false;
   toonVensters(); rekenGekozen();
 }
-// vertrek op een willekeurig tijdstip (klik in de vertrekgrafiek)
+// vertrek op een willekeurig tijdstip (vertrektijd uit een deellink)
 function kiesVertrek(t) {
   if (!S.vensters) return;
   S.gekozen = { venster: null, basis: t, tijdvak: S.vensters.tijdvak, van: S.vensters.van, naar: S.vensters.naar };
@@ -248,13 +248,13 @@ function rekenGekozen() {
   // schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
   const min = Math.abs(S.schuif) * VERSCHUIF / MIN, verschuif = min >= 60 ? duurTekst(min * MIN) : `${min} min`;
   $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
-  // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, klik in de grafiek)
+  // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, deellink)
   if (!v && !G0.ref && !S.schuif && !S.snelDelta && S.route) G0.ref = { route: S.route, aankomst: S.route.aankomst, reistijd: S.route.reistijd };
   $('planSchuifTekst').innerHTML = schuifVak(t, S.route, v || G0.ref, verschuif, !!v);
   $('planSchuifTerug').style.visibility = S.schuif ? 'visible' : 'hidden';   // ruimte blijft, de tekst verspringt niet
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${Math.abs(S.snelDelta)} kn)` : '');
   toonUitkomst(hoofd, G0.laatste);
-  toonReisplan(); kaartRoute(); tekenGrafiek();
+  toonReisplan(); kaartRoute();
   if (S.route) haalWind(S.route);
 }
 // gemiddelde stroom langs de route in km/h (+ = mee, − = tegen)
