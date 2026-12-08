@@ -7,11 +7,17 @@ function vulPlaatsKeuzes() {
   const nodig = new Set([$('van').value, $('naar').value, $('sThuis').value, actiefSchip()?.thuis].filter(Boolean));
   for (const id of nodig) if (id.startsWith('k:')) kaartPunt(id);
   const label = p => esc(p.naam) + (p.maxL ? ` · max. ${komma(p.maxL, 1)} m` : '');
-  const opties = (sel, metHier) => {
-    const huidig = sel.value;
-    const groep = (titel, lijst) => lijst.length ? `<optgroup label="${esc(titel)}">${lijst.map(p => `<option value="${p.id}">${label(p)}</option>`).join('')}</optgroup>` : '';
+  // volgorde (besluit Arjen 08-12-2026): poorten, laatst gebruikt, plaatsen langs de rivier, dan alle havens en ligplaatsen.
+  // Een poort heet bij Naar "→ …" en bij Van "… →"; de thuishaven kiest uit plaatsen en havens.
+  const opties = (sel, rol) => {
+    const huidig = sel.value, reis = rol !== 'thuis';
+    const groep = (titel, lijst, lab = label) => lijst.length ? `<optgroup label="${esc(titel)}">${lijst.map(p => `<option value="${p.id}">${lab(p)}</option>`).join('')}</optgroup>` : '';
     const past = p => nodig.has(p.id) || havenPast(p, lengte);
-    sel.innerHTML = (metHier && S.hier ? `<option value="hier">${esc(S.hier.naam)}</option>` : '') +
+    const poortLabel = p => rol === 'naar' ? `→ ${esc(p.naam)}` : `${esc(p.naam)} →`;
+    const recent = reis ? (actiefSchip()?.recent || []).map(plaatsBijId).filter(p => p && p.groep !== 'poort') : [];
+    sel.innerHTML = (reis && S.hier ? `<option value="hier">${esc(S.hier.naam)}</option>` : '') +
+      (reis ? groep(TAAL === 'nl' ? 'Poorten (rand van het gebied)' : 'Gateways (edge of the area)', PLAATSEN.filter(p => p.groep === 'poort'), poortLabel) : '') +
+      groep(TAAL === 'nl' ? 'Laatst gebruikt' : 'Recently used', recent) +
       groep(TAAL === 'nl' ? 'Op de kaart aangewezen' : 'Picked on the map', [...PUNTEN.values()]) +
       groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats')) +
       groep(TAAL === 'nl' ? 'Jachthavens' : 'Marinas', PLAATSEN.filter(p => p.groep === 'jachthaven' && past(p))) +
@@ -19,7 +25,21 @@ function vulPlaatsKeuzes() {
       groep(TAAL === 'nl' ? 'Ligplaatsen (kades, steigers)' : 'Berths (quays, jetties)', PLAATSEN.filter(p => p.groep === 'ligplaats' && past(p)));
     if (huidig && [...sel.options].some(o => o.value === huidig)) sel.value = huidig;
   };
-  opties($('van'), true); opties($('naar'), true); opties($('sThuis'), false);
+  opties($('van'), 'van'); opties($('naar'), 'naar'); opties($('sThuis'), 'thuis');
+  verbergStartPoort();
+}
+
+// de poort waar je vertrekt, staat niet bij Naar
+function verbergStartPoort() {
+  const van = $('van').value;
+  for (const o of $('naar').options) o.hidden = o.value.startsWith('q:') && o.value === van;
+}
+// laatst gebruikt: per schip de vijf laatste plaatsen (van en naar), zonder eigen plek, thuishaven en poorten; alleen in deze browser
+function onthoudRecent(r) {
+  const s = actiefSchip(); if (!s) return;
+  const nieuw = [r.naarId, r.vanId].filter(id => id && id !== 'hier' && id !== s.thuis && !id.startsWith('q:'));
+  s.recent = [...new Set([...nieuw, ...(s.recent || [])])].slice(0, 5);
+  bewaarSchepen(); vulPlaatsKeuzes();
 }
 
 function reisInvoer() {
@@ -41,7 +61,7 @@ async function bereken() {
   if (!r.van || !r.naar) { melding($('reisMelding'), TAAL === 'nl' ? 'Kies van en naar.' : 'Choose from and to.', 'fout'); return; }
   if (!schipCompleet(actiefSchip())) { melding($('reisMelding'), esc(TAAL === 'nl' ? `Vul eerst de gegevens van ${actiefSchip().naam} in (tabblad Schip).` : `First enter the details of ${actiefSchip().naam} (Vessel tab).`), 'let'); return; }
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
-  bewaarReis(r); S.snelDelta = 0;
+  bewaarReis(r); onthoudRecent(r); S.snelDelta = 0;
   if (r.modus === 'aankomst') return berekenAankomst(r);
   if (r.modus === 'vertrek') return berekenVertrek(r);
   S.bezig = true;

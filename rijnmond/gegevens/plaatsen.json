@@ -1,22 +1,38 @@
 {
   "toelichting": "Vaste vertrek- en aankomstplaatsen (naast de jachthavens uit VIN). Ligging in graden WGS84 [lon, lat]; de pagina zoekt het dichtstbijzijnde punt op het vaarwegennetwerk.",
+  "toelichtingPoorten": "Poorten: vaste punten aan de rand van het gebied, als Van en als Naar te kiezen (besluit Arjen 08-12-2026). Volgorde met de klok mee vanaf Gouda, kompasrichting vanaf de Leuvehaven.",
   "plaatsen": [
-    { "id": "leuvehaven", "naam": "Leuvehaven, Rotterdam", "ll": [4.48322, 51.91600], "opmerking": "ligplaatsen achter de Nieuwe Leuvebrug" },
-    { "id": "coolhaven", "naam": "Coolhaven, Rotterdam (achter de Parksluizen)", "ll": [4.45600, 51.90810] },
+    { "id": "boerengat", "naam": "Boerengat / Oude Haven, Rotterdam", "ll": [4.501901, 51.921358], "opmerking": "achter de Boerengatbrug, naast de Willemsbrug" },
+    { "id": "leuvehaven", "naam": "Leuvehaven, Rotterdam", "ll": [4.48322, 51.916], "opmerking": "ligplaatsen achter de Nieuwe Leuvebrug" },
     { "id": "veerhaven", "naam": "Veerhaven, Rotterdam", "ll": [4.48111, 51.90572] },
-    { "id": "hvh", "naam": "Hoek van Holland (pieren)", "ll": [4.10000, 51.97900] },
-    { "id": "maassluis", "naam": "Maassluis", "ll": [4.25000, 51.91600] },
+    { "id": "coolhaven", "naam": "Coolhaven, Rotterdam (achter de Parksluizen)", "ll": [4.456, 51.9081] },
+    { "id": "schiedam", "naam": "Schiedam, Nieuwe Haven (WSV De Nieuwe Haven)", "ll": [4.403495, 51.909935] },
+    { "id": "vlaardingen", "naam": "Vlaardingen, Oude Haven (passanten)", "ll": [4.344404, 51.908869] },
+    { "id": "maassluis", "naam": "Maassluis", "ll": [4.25, 51.916] },
+    { "id": "hvh", "naam": "Hoek van Holland (pieren)", "ll": [4.1, 51.979] },
     { "id": "gouda", "naam": "Gouda, jachthaven WV Gouda (via Julianasluis)", "ll": [4.690545, 52.012004] },
     { "id": "schoonhoven", "naam": "Schoonhoven, buitenhaven", "ll": [4.850137, 51.942769] },
-    { "id": "vreeswijk", "naam": "Vreeswijk (Merwedekanaal, Koninginnensluis)", "ll": [5.09200, 52.00800] },
-    { "id": "maurik", "naam": "Eiland van Maurik (Nederrijn)", "ll": [5.40000, 51.96900], "opmerking": "ligging bij benadering (aanname): Nederrijn benedenstrooms van stuw en sluis Amerongen" },
-    { "id": "amerongen", "naam": "Amerongen (bovenstrooms van de stuw)", "ll": [5.42500, 51.97800] },
+    { "id": "vreeswijk", "naam": "Vreeswijk (Merwedekanaal, Koninginnensluis)", "ll": [5.092, 52.008] },
+    { "id": "maurik", "naam": "Eiland van Maurik (Nederrijn)", "ll": [5.4, 51.969], "opmerking": "ligging bij benadering (aanname): Nederrijn benedenstrooms van stuw en sluis Amerongen" },
+    { "id": "amerongen", "naam": "Amerongen (bovenstrooms van de stuw)", "ll": [5.425, 51.978] },
     { "id": "gorinchem", "naam": "Gorinchem, 1e Voorhaven", "ll": [4.964915, 51.828873] },
     { "id": "dordrecht", "naam": "Dordrecht, Wijnhaven", "ll": [4.670528, 51.818782] },
     { "id": "biesbosch", "naam": "Sliedrechtse Biesbosch, passantenhaven Moldiep", "ll": [4.764644, 51.804964] },
     { "id": "drimmelen", "naam": "Drimmelen, nieuwe jachthaven", "ll": [4.815631, 51.708395] },
-    { "id": "moerdijk", "naam": "Moerdijk (Hollandsch Diep)", "ll": [4.62000, 51.70800] },
+    { "id": "moerdijk", "naam": "Moerdijk (Hollandsch Diep)", "ll": [4.62, 51.708] },
     { "id": "hellevoetsluis", "naam": "Hellevoetsluis", "ll": [4.134324, 51.823915] },
-    { "id": "spijkenisse", "naam": "Spijkenisse (Oude Maas)", "ll": [4.33500, 51.86200] }
+    { "id": "spijkenisse", "naam": "Spijkenisse (Oude Maas)", "ll": [4.335, 51.862] }
+  ],
+  "poorten": [
+    { "id": "gouda", "naam": "Hollandse IJssel – Gouda (staande-mastroute)", "kant": "noord", "ll": [4.690545, 52.012004], "opmerking": "binnen de Julianasluis" },
+    { "id": "schoonhoven", "naam": "Lek – Schoonhoven", "kant": "oost", "ll": [4.852052, 51.941692] },
+    { "id": "woudrichem", "naam": "Merwede – Woudrichem (naar de Waal)", "kant": "oost", "ll": [5.000085, 51.82092] },
+    { "id": "biesbosch", "naam": "Biesbosch – Nieuwe Merwede", "kant": "oost", "ll": [4.775185, 51.794893] },
+    { "id": "geertruidenberg", "naam": "Bergse Maas – Geertruidenberg (naar de Maas)", "kant": "oost", "ll": [4.863817, 51.718582] },
+    { "id": "willemsdorp", "naam": "Hollands Diep – Willemsdorp (Dordtse Kil)", "kant": "zuid", "ll": [4.620769, 51.714255] },
+    { "id": "volkerak", "naam": "Volkeraksluizen (binnendoor naar Zeeland)", "kant": "zuid", "ll": [4.390108, 51.679924], "opmerking": "voorbij de jachtensluis, op het Volkerak" },
+    { "id": "spui", "naam": "Haringvliet – Spui", "kant": "zuid", "ll": [4.250547, 51.790241], "opmerking": "zuideinde van het Spui" },
+    { "id": "parksluizen", "naam": "Parksluizen – Delfshavense Schie", "kant": "west", "ll": [4.456, 51.9081], "opmerking": "Coolhaven, achter de Parksluizen" },
+    { "id": "zee", "naam": "Nieuwe Waterweg – zee (Hoek van Holland)", "kant": "west", "ll": [4.10052, 51.979811] }
   ]
 }

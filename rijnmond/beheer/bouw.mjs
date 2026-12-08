@@ -24,7 +24,7 @@ try { new vm.Script(scripts.map(lees).join('\n;\n'), { filename: 'samen.js' }); 
 
 const netwerk = JSON.parse(lees('gegevens/netwerk.json'));
 if (netwerk.formaat !== 'rijnmond-netwerk/1') stop('netwerk.json: onbekend formaat ' + netwerk.formaat);
-const plaatsen = JSON.parse(lees('gegevens/plaatsen.json')).plaatsen;
+const { plaatsen, poorten = [] } = JSON.parse(lees('gegevens/plaatsen.json'));
 const voorbeeldschepen = readdirSync(join(MAP, 'schepen')).filter(f => /^testschip_.*\.json$/.test(f)).sort().map(f => JSON.parse(lees('schepen/' + f)));
 // bekende schepen (namen en, als bekend, gegevens): openbaar volgens besluit Arjen 07-12-2026
 const schepenLijst = JSON.parse(lees('gegevens/schepen.json'));
@@ -35,7 +35,7 @@ if (new Set(bekendeSchepen.map(s => s.naam)).size !== bekendeSchepen.length) sto
 const tool = vm.runInNewContext(lees('bron/kern/00_versie.js') + ';TOOL');
 const atlas = existsSync(join(MAP, 'gegevens', 'atlas.json')) ? JSON.parse(lees('gegevens/atlas.json')) : null;
 if (atlas && atlas.formaat !== 'rijnmond-atlas/1') stop('atlas.json: onbekend formaat ' + atlas.formaat);
-const gegevens = JSON.stringify({ bouw: { tool: tool.versie, netwerk: netwerk.gemaakt }, netwerk, plaatsen, voorbeeldschepen, bekendeSchepen, atlas }).replace(/<\//g, '<\\/');
+const gegevens = JSON.stringify({ bouw: { tool: tool.versie, netwerk: netwerk.gemaakt }, netwerk, plaatsen, poorten, voorbeeldschepen, bekendeSchepen, atlas }).replace(/<\//g, '<\\/');
 
 const leafletCss = readFileSync(join(leafletMap, 'leaflet.css'), 'utf8').replace(/url\(images\/([\w-]+\.png)\)/g,
   (_, f) => `url(data:image/png;base64,${readFileSync(join(leafletMap, 'images', f)).toString('base64')})`);

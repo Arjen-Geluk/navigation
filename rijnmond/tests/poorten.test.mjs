@@ -1,0 +1,38 @@
+// Poorten en plaatsen langs de rivier (besluit Arjen 08-12-2026): tien vaste punten aan de rand van het gebied, met de klok mee
+// vanaf Gouda; elk bereikbaar vanuit de Leuvehaven, en ook als vertrekpunt. Plaatsen langs de rivier van oost naar west.
+//   npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { laadKern, laadNet, laadMomentopname, schip, lees } from './kern.mjs';
+
+const K = laadKern(), net = laadNet(K), omg = laadMomentopname(K);
+const G = JSON.parse(lees('gegevens/plaatsen.json'));
+const plek = ll => K.plekOpNet(net, ll);
+const leuvehaven = plek(G.plaatsen.find(p => p.id === 'leuvehaven').ll);
+const hoog = schip('testschip_hoog'), t = K.lokaalNaarT(2026, 12, 8, 11 * 60);
+
+test('29. Poorten: tien, met de klok mee vanaf Gouda, op het vaarwegennet en bereikbaar vanuit de Leuvehaven', () => {
+  assert.deepEqual(G.poorten.map(p => p.id), ['gouda', 'schoonhoven', 'woudrichem', 'biesbosch', 'geertruidenberg', 'willemsdorp', 'volkerak', 'spui', 'parksluizen', 'zee']);
+  assert.deepEqual([...new Set(G.poorten.map(p => p.kant))], ['noord', 'oost', 'zuid', 'west']);
+  // kompasrichting vanaf de Leuvehaven loopt op (met de klok mee vanaf Gouda)
+  const L = G.plaatsen.find(p => p.id === 'leuvehaven').ll, k = Math.cos(51.9 * Math.PI / 180);
+  const br = p => (Math.atan2((p.ll[0] - L[0]) * k, p.ll[1] - L[1]) * 180 / Math.PI + 360) % 360;
+  const b0 = br(G.poorten[0]), rel = G.poorten.map(p => (br(p) - b0 + 360) % 360);
+  assert.deepEqual(rel, [...rel].sort((a, b) => a - b), 'met de klok mee');
+  for (const p of G.poorten) {
+    const q = plek(p.ll);
+    assert.ok(q.d < 150, `${p.naam}: ${Math.round(q.d)} m van de vaarweg`);
+    const r = K.rekenRoute(net, omg, hoog, leuvehaven, q, t);
+    assert.ok(!r.fout, `${p.naam}: ${r.fout}`);
+    const terug = K.rekenRoute(net, omg, hoog, q, leuvehaven, t);
+    assert.ok(!terug.fout, `${p.naam} → Leuvehaven: ${terug.fout}`);
+  }
+});
+
+test('30. Plaatsen langs de rivier van oost naar west, met Boerengat, Schiedam en Vlaardingen; alle bereikbaar', () => {
+  assert.deepEqual(G.plaatsen.slice(0, 8).map(p => p.id), ['boerengat', 'leuvehaven', 'veerhaven', 'coolhaven', 'schiedam', 'vlaardingen', 'maassluis', 'hvh']);
+  for (const id of ['boerengat', 'schiedam', 'vlaardingen']) {
+    const r = K.rekenRoute(net, omg, hoog, leuvehaven, plek(G.plaatsen.find(p => p.id === id).ll), t);
+    assert.ok(!r.fout, `${id}: ${r.fout}`);
+  }
+});

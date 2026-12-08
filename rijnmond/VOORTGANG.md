@@ -23,6 +23,12 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **poorten** (verzoek Arjen, kaartje akkoord): tien vaste punten aan de rand van het gebied in
+  `gegevens/plaatsen.json` (`poorten`), met de klok mee vanaf Gouda: Gouda, Schoonhoven, Woudrichem, Biesbosch,
+  Geertruidenberg, Willemsdorp, Volkeraksluizen, Spui, Parksluizen, zee. Bovenaan Van ("… →") en Naar ("→ …"); de
+  vertrekpoort staat niet bij Naar. Daaronder **laatst gebruikt** (per schip vijf, alleen in de browser), dan de
+  plaatsen langs de rivier van oost naar west met Boerengat / Oude Haven, Schiedam en Vlaardingen erbij. Tests 29 en 30.
+  "via" noemt dezelfde vaarweg niet meer twee keer achter elkaar.
 - 08-12-2026: knop **Van huis** naast Naar huis (verzoek Arjen): de thuishaven van het schip wordt het vertrekpunt; stond
   de thuishaven bij Naar, dan komt het oude vertrekpunt daar; daarna kiest de schipper waarheen (geen directe berekening).
 - 08-12-2026: **staande mast uit de Leuvehaven** (verzoek Arjen): in VIN liep het enige vak uit de Leuvehaven onder de
