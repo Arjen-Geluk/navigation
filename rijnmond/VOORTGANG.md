@@ -33,6 +33,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **tijd boven de kaart zonder regelsprong** (Arjen): elke regel blijft één regel (twee regels onder
+  elkaar); het tijdvak neemt de ruimte naast de knop, en is het nog te smal dan wordt de letter kleiner (tot 11 px, bij
+  320 px breed).
 - 09-12-2026: **alleen driehoekjes voor HW en LW** (Arjen): de dwarsstreep is weg, het driehoekje (▲ HW, ▼ LW) blijft en
   schuift bij ▶ vloeiend mee. Uitleg: het getij loopt alleen landinwaarts; het volgende HW komt ruim 12 uur later bij zee.
 - 09-12-2026: **Reisplan, Kaart en Uitleg compacter** (voorstel, akkoord Arjen): Reisplan begint met *Vertrek eerder of

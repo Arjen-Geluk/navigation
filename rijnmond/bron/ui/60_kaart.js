@@ -2,7 +2,7 @@
 // stroom mee/tegen, bruggen en sluizen, bootje per half uur, en de stroompijlen van dat moment.
 const K = { kaart: null, route: null, kw: null, boot: null, hier: null, wijs: null };
 function maakKaart() {
-  if (K.kaart) { K.kaart.invalidateSize(); return; }
+  if (K.kaart) { K.kaart.invalidateSize(); pasKaartTijd(); return; }
   // alleen de kaart: geen lagenkeuze en geen zoomknoppen, zoomen gaat met de vingers (verzoek Arjen 08-12-2026)
   K.kaart = L.map('kaart', { zoomControl: false, attributionControl: true, zoomSnap: 0.25 }).setView([51.88, 4.55], 10);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(K.kaart);
@@ -16,6 +16,7 @@ function maakKaart() {
   A.laag = L.layerGroup().addTo(K.kaart);   // stroompijlen onder de route
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
   K.kaart.on('zoomend', tekenAtlas);
+  K.kaart.on('resize', pasKaartTijd);
   kaartRoute(); kaartHier(); toonWijs();
 }
 const kleurVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
