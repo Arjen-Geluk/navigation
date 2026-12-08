@@ -173,10 +173,13 @@ input.kort{width:90px}
 .tijdschuif input{flex:1 1 260px}
 .kaartknop{font:600 13px system-ui,sans-serif;padding:6px 10px;border-radius:4px;border:2px solid #0003;background:#fff;color:#0b2545;cursor:pointer;background-clip:padding-box}
 #kaart .kaartknop{height:44px}
+/* boven de kaart: tijdvak links, knop Stroomatlas rechts; op de kaart de tijdknoppen naast elkaar (08-12-2026) */
+.kaartkop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 8px}
+.kaartkop .kaartknop{flex:0 0 auto;height:38px}
+.tijdknoppen{display:flex;gap:6px}
+#kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
-#kaart .kaarttijd{margin:10px 0 0 10px;padding:5px 9px;font-size:13px;line-height:1.4;color:#0b2545;background:#fffffff0;border:2px solid #0003;border-radius:4px;background-clip:padding-box}
-#kaart .kaarttijd:empty{display:none}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}

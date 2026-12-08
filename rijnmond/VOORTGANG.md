@@ -28,6 +28,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **kaart** (Arjen): tijdvak en knop Stroomatlas boven de kaart (op de telefoon overlapten ze); onderaan op de
+  kaart −30 min, Nu/Vertrek, +30 min en ▶ (afspelen: elke seconde een half uur, met reis tot de aankomst). Stappen op hele
+  halve uren. Alleen stroomatlas: "1h30 na HW HvH op wo 9-12 16h00" en "HW HvH is op wo 9-12 14h30"; het ijk-HW springt
+  na het LW Hoek van Holland door naar het volgende HW (`getijRef`). Design system (Stroomatlaskaart) bijgewerkt.
+- 08-12-2026: poort **Voornse Sluis** (Arjen), achter de sluis in de binnenvoorhaven; met de klok mee tussen Spui en Parksluizen (nu elf poorten, test 29).
 - 08-12-2026: **keuzelijst opgeschoond** (Arjen): alleen poorten, laatst gebruikt, op de kaart aangewezen en plaatsen;
   jachthavens, havens en ligplaatsen niet meer (een al gekozen haven blijft staan). Gouda, Schoonhoven en Gorinchem staan
   niet meer bij de plaatsen (`inLijst: false`, dubbel met de poorten; de gegevens blijven voor oude keuzes en tests).
