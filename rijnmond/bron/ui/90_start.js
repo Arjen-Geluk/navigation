@@ -47,7 +47,7 @@ function koppel() {
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
 
-  $('zonderOpening').onchange = () => { opslag.zet('zonderOpening', $('zonderOpening').checked ? '1' : ''); S.vensters = null; if (S.route || S.gekozen) bereken(); };
+  $('brugBediening').onchange = () => { opslag.zet('zonderOpening', $('brugBediening').checked ? '' : '1'); S.vensters = null; if (S.route || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
     // stap van 1 in de gekozen eenheid (het model rekent in knopen)
@@ -135,7 +135,7 @@ async function start() {
   }
   opslag.weg('speling');   // het vak Speling bruggen is vervallen (08-12-2026): schrikhoogte bij het schip
   EENHEID = opslag.lees('eenheid', 'kn') === 'kmh' ? 'kmh' : 'kn';
-  $('zonderOpening').checked = opslag.lees('zonderOpening', '') === '1';
+  $('brugBediening').checked = opslag.lees('zonderOpening', '') !== '1';
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);

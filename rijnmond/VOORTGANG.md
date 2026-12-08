@@ -1,6 +1,11 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+09-12-2026: **afgerond** na de reeks van 08/09-12 (stromende lijntjes en HW/LW-lijnen op de kaart, tabblad Uitleg,
+brugkaart met passagevenster en eerstvolgende passage, schrikhoogte stil/getij, kn of km/h, aanwijzen op de kaart en Mijn
+plekken, havens eruit, uitleg bij geen route, vinkjes Schrikhoogte en Brugbediening); Uitleg bijgewerkt, lessen in
+`CLAUDE.md`. 51 tests slagen, `npm run controle` slaagt.
+
 08-12-2026 (later): Van huis, poorten in de keuzelijsten, laatst gebruikt, hoogte als beperkende factor (met stremming),
 buurbruggen samen open, aanvragen alleen bij een opening op verzoek, Maurik op de jachthaven (zie *Gedaan*); 48 tests
 slagen, `npm run controle` slaagt.
@@ -28,6 +33,12 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **afronden** (Arjen): vinkje heet "Brugbediening" en staat standaard aan (uit = zonder brugbediening; de
+  opgeslagen keuze blijft gelden). Rondgang op 375 px: "snelst" viel buiten het venster-kader (grid), de keuzelijst Mijn
+  schepen viel buiten het paneel, het label van het bootje viel bij vertrek buiten de kaart (opvulling bij `fitBounds`);
+  de vensterlijst en de tijdlijn zeggen nu ook "passagevenster" (was "doorvaart zonder opening") en tellen de verborgen
+  bruggen zoals het Reisplan (5 tegen 3). Uitleg bijgewerkt (kaart met lijntjes en HW/LW, brugkaart, schuif, geen route,
+  Schrikhoogte, Brugbediening, kn/km/h, Mijn plekken); lessen in `CLAUDE.md`.
 - 09-12-2026: **termen** (Arjen): het vinkje heet "Zonder brugbediening" (was "Zonder brugopening"; bediening is de term
   van vaarweginformatie.nl), het vinkje voor de schrikhoogte heet alleen "Schrikhoogte". De melding "geen route" op het
   Reisplan zegt erbij als er zonder brugbediening is gerekend.

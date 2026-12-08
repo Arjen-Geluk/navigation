@@ -71,6 +71,7 @@ section.tab[hidden]{display:none}
 label.vink,.velden label.vink{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:14px;margin:3px 0;color:var(--ink)}
 select,input[type=number],input[type=date],input[type=time],input[type=datetime-local],input[type=text]{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%}
 select.breed{width:min(100%,420px);min-width:0}
+.rij>label{min-width:0;max-width:100%}   /* lange scheepsnaam: keuzelijst bleef niet binnen het paneel (09-12-2026) */
 .velden label:has(select.breed){flex:1 1 280px;max-width:100%}
 input.kort{width:90px}
 .tabelvak{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -210,7 +211,8 @@ footer{padding-bottom:24px}
   .opbreed{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (max-width:700px){
-  .regel{grid-template-columns:auto 1fr 6.5em;grid-template-areas:"tijd aan verschil" "hw hw verschil" "licht licht licht" "brug brug brug";row-gap:3px}
+  .regel{grid-template-columns:auto minmax(0,1fr) 5.5em;grid-template-areas:"tijd aan verschil" "hw hw verschil" "licht licht licht" "brug brug brug";row-gap:3px;column-gap:8px}
+  .regel .aan{white-space:normal}   /* 375 px: "snelst" viel rechts buiten het kader (09-12-2026) */
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}
 /* brugkaart (08-12-2026): passagevenster op twee regels en eerstvolgende passage op één regel, ook op een telefoon van 375 px breed */
