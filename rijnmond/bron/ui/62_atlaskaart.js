@@ -109,6 +109,13 @@ function voorNa(ms) {
   return m === 0 ? u : `${u} ${m < 0 ? (TAAL === 'nl' ? 'voor' : 'before') : (TAAL === 'nl' ? 'na' : 'after')}`;
 }
 
+// elke regel van de tijd boven de kaart blijft één regel (verzoek Arjen 09-12-2026): te lang, dan de letter kleiner (tot 11 px)
+function pasKaartTijd() {
+  const vak = $('schuiftijd'); if (!vak || !vak.clientWidth) return;
+  vak.style.fontSize = '';
+  for (let px = parseFloat(getComputedStyle(vak).fontSize); px > 11 && [...vak.children].some(r => r.scrollWidth > vak.clientWidth); px -= 0.5) vak.style.fontSize = px - 0.5 + 'px';
+}
+
 function tekenKaartTijd() {
   if (!K.kaart) return;
   tekenAtlas(); tekenBoot();
@@ -128,6 +135,7 @@ function tekenKaartTijd() {
   } else if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
+  pasKaartTijd();
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');

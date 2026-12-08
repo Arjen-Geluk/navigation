@@ -226,7 +226,8 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .tijdknoppen{display:flex;gap:6px}
 #kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
-.kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
+.kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px;min-width:0;flex:1 1 auto}
+.kaarttijd>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* één regel (09-12-2026); pasKaartTijd maakt de letter zo nodig kleiner */
 .legenda{font-size:12px;margin:6px 0}
 .legendarij{display:flex;flex-wrap:wrap;gap:2px 12px}
 .legendarij span{white-space:nowrap}

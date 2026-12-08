@@ -905,7 +905,8 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .tijdknoppen{display:flex;gap:6px}
 #kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
-.kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
+.kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px;min-width:0;flex:1 1 auto}
+.kaarttijd>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* één regel (09-12-2026); pasKaartTijd maakt de letter zo nodig kleiner */
 .legenda{font-size:12px;margin:6px 0}
 .legendarij{display:flex;flex-wrap:wrap;gap:2px 12px}
 .legendarij span{white-space:nowrap}
@@ -2924,7 +2925,7 @@ function maakIcs() {
 // stroom mee/tegen, bruggen en sluizen, bootje per half uur, en de stroompijlen van dat moment.
 const K = { kaart: null, route: null, kw: null, boot: null, hier: null, wijs: null };
 function maakKaart() {
-  if (K.kaart) { K.kaart.invalidateSize(); return; }
+  if (K.kaart) { K.kaart.invalidateSize(); pasKaartTijd(); return; }
   // alleen de kaart: geen lagenkeuze en geen zoomknoppen, zoomen gaat met de vingers (verzoek Arjen 08-12-2026)
   K.kaart = L.map('kaart', { zoomControl: false, attributionControl: true, zoomSnap: 0.25 }).setView([51.88, 4.55], 10);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(K.kaart);
@@ -2938,6 +2939,7 @@ function maakKaart() {
   A.laag = L.layerGroup().addTo(K.kaart);   // stroompijlen onder de route
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
   K.kaart.on('zoomend', tekenAtlas);
+  K.kaart.on('resize', pasKaartTijd);
   kaartRoute(); kaartHier(); toonWijs();
 }
 const kleurVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -3148,6 +3150,13 @@ function voorNa(ms) {
   return m === 0 ? u : `${u} ${m < 0 ? (TAAL === 'nl' ? 'voor' : 'before') : (TAAL === 'nl' ? 'na' : 'after')}`;
 }
 
+// elke regel van de tijd boven de kaart blijft één regel (verzoek Arjen 09-12-2026): te lang, dan de letter kleiner (tot 11 px)
+function pasKaartTijd() {
+  const vak = $('schuiftijd'); if (!vak || !vak.clientWidth) return;
+  vak.style.fontSize = '';
+  for (let px = parseFloat(getComputedStyle(vak).fontSize); px > 11 && [...vak.children].some(r => r.scrollWidth > vak.clientWidth); px -= 0.5) vak.style.fontSize = px - 0.5 + 'px';
+}
+
 function tekenKaartTijd() {
   if (!K.kaart) return;
   tekenAtlas(); tekenBoot();
@@ -3167,6 +3176,7 @@ function tekenKaartTijd() {
   } else if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
+  pasKaartTijd();
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
