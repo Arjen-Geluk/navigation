@@ -28,6 +28,12 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **statusknop voor de gegevens** (Arjen): het vakje naast het schip is een knop: "Actueel", of "↻ Ververs" in
+  signaalkleur als de gegevens ouder zijn dan 1 uur (`DATA_VERS`), uit de offline-opslag komen of de modelrun ouder is
+  dan 18 uur; tijdens het ophalen "Bezig 40%". Tikken ververst en rekent opnieuw. De tijden staan in de tooltip en op
+  Bronnen & uitleg. Daar is de verversknop weg: één paneel Bronnen met per gegevenssoort de tijd, de meetstations
+  uitklapbaar en daaronder Herkomst en licenties (zonder dubbele tijden). Het schipvakje toont geen lengte en breedte
+  meer. Design system (Chip, Kopbalk) bijgewerkt.
 - 08-12-2026: **knoppen in Reis verplaatst** (Arjen): Omdraaien staat naast Vanaf hier (op de telefoon alleen "⇄", de tekst
   blijft voor schermlezers), Speling bruggen staat links van Bereken.
 - 08-12-2026: **datumvak vast op de telefoon** (Arjen): het datumvak is 9,5em breed (tijdstip 14em) en groeit niet meer mee

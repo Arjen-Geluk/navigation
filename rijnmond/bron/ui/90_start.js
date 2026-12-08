@@ -13,10 +13,12 @@ function zetThema(th) {
   localStorage.setItem('rijnmond.thema', th || '');
 }
 
-async function ververs() {
-  const vg = $('dataVoortgang'); vg.hidden = false;
-  const r = await laadOmgeving({ voortgang: (n, van) => vg.firstChild.style.width = (100 * n / van) + '%' });
-  vg.hidden = true; toonKop(); toonVersheid(); toonBronnen();
+let verversLoopt = null;
+function ververs() { return verversLoopt ??= haalOp().finally(() => { verversLoopt = null; }); }
+async function haalOp() {
+  const k = $('kopData'); k.disabled = true; k.className = 'chip'; k.textContent = tt('dataBezig') + '…';
+  const r = await laadOmgeving({ voortgang: (n, van) => { k.textContent = `${tt('dataBezig')} ${Math.round(100 * n / van)}%`; } });
+  k.disabled = false; toonKop(); toonVersheid(); toonBronnen();
   if (r.fout && !S.omg) melding($('reisMelding'), (TAAL === 'nl' ? 'Geen gegevens: ' : 'No data: ') + esc(r.fout), 'fout');
   return r;
 }
@@ -88,7 +90,8 @@ function koppel() {
   $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
-  $('ververs').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
+  $('kopData').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
+  setInterval(toonDataKnop, 60 * 1000);
   addEventListener('online', () => ververs());
 }
 

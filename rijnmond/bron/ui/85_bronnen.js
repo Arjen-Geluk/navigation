@@ -9,7 +9,7 @@ function toonVersheid() {
   }).join('');
   $('versheid').innerHTML = `
     <dl class="gegevens">
-      <dt>${TAAL === 'nl' ? 'Opgehaald' : 'Fetched'}</dt><dd>${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
+      <dt>${TAAL === 'nl' ? 'Waterstanden (RWS)' : 'Water levels (RWS)'}</dt><dd>${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
       <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}, ${TAAL === 'nl' ? 'tot' : 'until'} ${isFinite(o.rmm.tot) ? dk(o.rmm.tot) : '–'}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
       <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
       ${b.osm ? `<dt>${TAAL === 'nl' ? 'Havens (maximale lengte)' : 'Harbours (maximum length)'}</dt><dd>VIN + © OpenStreetMap-bijdragers (ODbL), ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(b.osm.opgehaald))}</dd>` : ''}
@@ -17,7 +17,7 @@ function toonVersheid() {
       ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}
     </dl>
     ${o.fouten.length ? `<div class="melding let">${o.fouten.length} ${TAAL === 'nl' ? 'reeks(en) niet opgehaald' : 'series not fetched'}</div>` : ''}
-    <div class="tabelvak"><table class="tabel"><tr><th>${TAAL === 'nl' ? 'Station' : 'Station'}</th><th>${TAAL === 'nl' ? 'laatste meting' : 'last measured'}</th><th>${TAAL === 'nl' ? 'verwachting tot' : 'forecast until'}</th><th>${TAAL === 'nl' ? 'astronomisch tot' : 'astronomical until'}</th></tr>${rijen}</table></div>`;
+    <details><summary>${tt('meetstations')} (${STATIONS.length})</summary><div class="tabelvak"><table class="tabel"><tr><th>${TAAL === 'nl' ? 'Station' : 'Station'}</th><th>${TAAL === 'nl' ? 'laatste meting' : 'last measured'}</th><th>${TAAL === 'nl' ? 'verwachting tot' : 'forecast until'}</th><th>${TAAL === 'nl' ? 'astronomisch tot' : 'astronomical until'}</th></tr>${rijen}</table></div></details>`;
 }
 
 const BRONNEN = [
@@ -33,9 +33,7 @@ const BRONNEN = [
 ];
 function dagTekst(iso) { const l = lokaal(Date.parse(iso)); return `${l.d}-${l.m}-${l.j}`; }
 function toonBronnen() {
-  const b = G.netwerk.bron;
-  const stempel = { 0: S.omg ? dk(Date.parse(S.omg.opgehaald)) : '–', 1: S.omg?.rmm.analyse ? 'run ' + dk(Date.parse(S.omg.rmm.analyse)) : (b.rmm?.run ? 'run ' + dk(Date.parse(b.rmm.run)) : '–'), 2: dk(Date.parse(b.vin.opgehaald)), 3: S.wind ? dk(S.wind.opgehaald) : '–' };
-  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.${stempel[i] ? ` ${TAAL === 'nl' ? 'Tijdstempel' : 'Timestamp'}: ${stempel[i]}.` : ''}</li>`).join('')}</ul>`;
+  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.</li>`).join('')}</ul>`;
   $('uitleg').innerHTML = TAAL === 'nl' ? `<h2>Uitleg</h2>
     <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
     <h3>Zo begin je</h3>
