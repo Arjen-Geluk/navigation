@@ -28,6 +28,7 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: statusknop toont "Data RWS actueel" in plaats van "Actueel" (Arjen).
 - 08-12-2026: **termen voor hoogtes** (Arjen): bij de brug "doorvaarthoogte bij waterstand passage" (was vrije hoogte) en
   "doorvaarthoogte bij NAP" (of het referentievlak; was onderkant brug); bij het schip "benodigde doorvaarthoogte";
   wat overblijft heet "schip – brug" (was ruimte en speling bij hoogwater). Datum en tijd breken niet meer af
