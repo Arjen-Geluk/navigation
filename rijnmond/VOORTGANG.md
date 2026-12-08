@@ -28,6 +28,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **stroom als stromende lijntjes en HW/LW-lijnen** (Arjen): de pijlen op de kaart zijn vervangen door
+  stromende streepjes zoals bij Windy (canvas in een eigen kaartlaag; sneller en donkerder waar het harder stroomt, lichter
+  bij grote foutmarge of ondergrens; even dicht bij elke zoom); de getallen blijven. Over de rivieren een dwarsstreep met
+  bolletje waar het hoogwater (oranje) of laagwater (groenblauw) is, uit de RWS-waterstanden per station, langs de vaarweg
+  naar rato van de tijd; buiten de reeksen geen lijnen. Legenda bijgewerkt, design system Stroomatlaskaart bijgewerkt.
 - 08-12-2026: **kaart** (Arjen): tijdvak en knop Stroomatlas boven de kaart (op de telefoon overlapten ze); onderaan op de
   kaart −30 min, Nu/Vertrek, +30 min en ▶ (afspelen: elke seconde een half uur, met reis tot de aankomst). Stappen op hele
   halve uren. Alleen stroomatlas: "1h30 na HW HvH op wo 9-12 16h00" en "HW HvH is op wo 9-12 14h30"; het ijk-HW springt

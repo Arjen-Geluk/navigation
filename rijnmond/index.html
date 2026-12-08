@@ -847,6 +847,9 @@ input.kort{width:90px}
 
 /* ---- kaart ---- */
 #kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
+/* stromende lijntjes (08-12-2026): canvas in een eigen kaartlaag boven de tegels, onder de lijnen, getallen en knoppen */
+#kaart .stroomlijnen{position:absolute;left:0;top:0;pointer-events:none}
+.atlasgetal.grof{color:#4d6f92}
 .atlasgetal{font:600 11px/14px system-ui,sans-serif;color:#0b2545;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .tijdschuif{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0;font-size:14px}
 .tijdschuif input{flex:1 1 260px}
@@ -986,7 +989,7 @@ footer{padding-bottom:24px}
       <div class="kaartkop"><div id="schuiftijd" class="kaarttijd num"></div><button type="button" class="kaartknop" id="atlasKnop" hidden></button></div>
       <div class="tijdknoppen" id="tijdknoppen"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="kaartknop" id="kaartNu">Nu</button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div>
       <div id="kaart"></div>
-      <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge of ondergrens</span></span>
+      <div class="legenda"><span><i style="background:#0b2545;height:3px"></i> <span data-t="atlasSnel">lijntjes stromen mee: donkerder = sneller</span></span><span><i style="background:#6f93b8;height:3px"></i> <span data-t="atlasGrof">lichter = grote foutmarge of ondergrens</span></span><span><i style="background:#b5480f;height:4px"></i> <span data-t="getijHW">hoogwater</span></span><span><i style="background:#1f7a7a;height:4px"></i> <span data-t="getijLW">laagwater</span></span>
         <span class="alleenReis"><i style="background:#c23a2b;height:3px"></i> route</span>
         <span class="alleenReis"><span class="st groen"></span><span data-t="kwGroen">brug/sluis: vrij</span></span><span class="alleenReis"><span class="st oranje"></span><span data-t="kwOranje">opening of wachten</span></span><span class="alleenReis"><span class="st rood"></span><span data-t="kwRood">onbekend of niet te passeren</span></span></div>
     </div>
@@ -2092,7 +2095,7 @@ const TEKSTEN = {
     offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
   en: {
-    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'thicker = faster', atlasGrof: 'large margin of error or lower bound',
+    titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'lines flow with the current: darker = faster', getijHW: 'high water', getijLW: 'low water', atlasGrof: 'lighter = large margin of error or lower bound',
     tabSchip: 'Vessel', tabBronnen: 'Sources & help', waarheen: 'Where to?', naarHuis: 'Go home', vanHuis: 'From home',
     ikBenHier: 'From here', dagMin: '−1 day', spelingVeld: 'Bridge margin (cm)', grafiekKort: 'Passage time per departure time (chosen day ± 1 day); tap a bar to choose that departure.', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: 'Swap', manier: 'Calculate', modusVertrek: 'Depart at',
     modusAankomst: 'Arrive before', tijdstip: 'Time', nu: 'Now', bereken: 'Calculate', waarschuwingen: 'Warnings',
@@ -2918,24 +2921,7 @@ function kaartKlik(ll) {
 // Pijlen langs de rivieras: lengte en dikte naar de snelheid, gestippeld = grote foutmarge; dezelfde correctie als in het
 // rekenen (factor en verschuiving per groep).
 const HALF = 30 * MIN;
-const A = { laag: null, t: null, hw: null, reis: true, gebied: null, richting: null };
-
-// richting van oplopende km per rekenpunt: naar het volgende punt van dezelfde tak (of weg van het vorige)
-function atlasRichtingen() {
-  if (A.richting) return A.richting;
-  const per = new Map();
-  for (const p of NET.atlas.punten.values()) { const tak = p.id.split('_')[0], km = parseFloat(p.id.split('_')[1]); (per.get(tak) || per.set(tak, []).get(tak)).push({ p, km }); }
-  A.richting = new Map();
-  for (const lijst of per.values()) {
-    lijst.sort((a, b) => a.km - b.km);
-    lijst.forEach((x, i) => {
-      const a = naarXY(x.p.ll), b = lijst[i + 1] ? naarXY(lijst[i + 1].p.ll) : null, v = lijst[i - 1] ? naarXY(lijst[i - 1].p.ll) : null;
-      const [dx, dy] = b ? [b[0] - a[0], b[1] - a[1]] : v ? [a[0] - v[0], a[1] - v[1]] : [1, 0], n = Math.hypot(dx, dy) || 1;
-      A.richting.set(x.p.id, [dx / n, dy / n]);
-    });
-  }
-  return A.richting;
-}
+const A = { laag: null, t: null, hw: null, reis: true, gebied: null };
 
 // stroom (kn, + = richting oplopende km) op rekenpunt p, uur u t.o.v. HW HvH (−6 … 6), weging w (1 = springtij, 0 = doodtij)
 function atlasKn(p, u, w) {
@@ -3064,36 +3050,226 @@ function tekenAtlas() {
   if (!K.kaart || !A.laag) return;
   A.laag.clearLayers();
   if (!NET.atlas || A.t == null) return;
-  const w = getijWeging(A.t), r = atlasRichtingen(), z = K.kaart.getZoom();
-  // stroom op het precieze tijdstip (ook tussen hele uren)
-  const uur = A.hw ? Math.max(-6, Math.min(6, (A.t - A.hw.t) / UUR)) : 0;
-  // uitdunnen naar zoom: om de 4, 2 of elke km een pijl; pijllengte (m per knoop) past bij die afstand
-  const stap = z < 10.5 ? 4 : z < 11.5 ? 2 : 1, schaal = 450 * stap;
-  // de ondergrond is altijd licht: vaste kaartkleuren (tokens atlas-pijl, atlas-pijl-licht, atlas-stil), dikte naar de snelheid
-  const kleur = kn => Math.abs(kn) < 1 ? '#0b4f8a' : '#0b2545', dikte = kn => Math.abs(kn) < 1 ? 2 : Math.abs(kn) < 2 ? 3 : 4;
-  const getallen = [];
+  // de stroom zelf: stromende lijntjes (63_stroomlijnen.js, verzoek Arjen 08-12-2026; vervangt de pijlen)
+  stroomStart(); tekenGetijlijnen();
+  // getal bij een deel van de rekenpunten: hoogstens één per GETAL_AFSTAND pixels, op elk zoomniveau, zodat er een overzicht
+  // van de stroomsnelheid ontstaat zonder dat de kaart volloopt; met een tooltip (plaats, snelheid, foutmarge)
+  const kn = stroomKnNu(), getallen = [];
   for (const p of NET.atlas.punten.values()) {
-    if (Math.round(parseFloat(p.id.split('_')[1])) % stap) continue;
-    const kn = atlasKn(p, uur, w), d = r.get(p.id), a = naarXY(p.ll), grof = p.kwaliteit !== 'goed';
-    if (Math.abs(kn) < 0.1) { L.circleMarker([p.ll[1], p.ll[0]], { radius: 2, color: '#5b6b7b', weight: 1, fillOpacity: 1 }).bindTooltip(`${p.naam}: ${TAAL === 'nl' ? 'stil' : 'slack'}`).addTo(A.laag); continue; }
-    const len = Math.min(3.5, Math.abs(kn)) * schaal, s = Math.sign(kn), ux = d[0] * s, uy = d[1] * s;
-    const kop = [a[0] + ux * len / 2, a[1] + uy * len / 2], staart = [a[0] - ux * len / 2, a[1] - uy * len / 2];
-    const pk = Math.max(len * 0.4, 0.25 * schaal), zij = pk * 0.55;
-    const v1 = [kop[0] - ux * pk - uy * zij, kop[1] - uy * pk + ux * zij], v2 = [kop[0] - ux * pk + uy * zij, kop[1] - uy * pk - ux * zij];
-    const ll = xy => naarLL(xy).reverse(), c = kleur(kn);
-    const tip = `${p.naam}: ${komma(Math.abs(kn), 1)} kn${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
-    L.polyline([ll(staart), ll(kop)], { color: c, weight: dikte(kn), dashArray: grof ? '4 4' : null }).bindTooltip(tip).addTo(A.laag);
-    L.polygon([ll(kop), ll(v1), ll(v2)], { color: c, weight: 1, fillColor: c, fillOpacity: 1 }).bindTooltip(tip).addTo(A.laag);
-    // getal bij een deel van de pijlen (verzoek Arjen 08-12-2026): hoogstens één per GETAL_AFSTAND pixels, op elk zoomniveau,
-    // zodat er een overzicht van de stroomsnelheid ontstaat zonder dat de kaart volloopt
+    const v = kn.get(p.id), grof = p.kwaliteit !== 'goed';
+    if (Math.abs(v) < 0.1) continue;
     const pt = K.kaart.latLngToContainerPoint([p.ll[1], p.ll[0]]);
-    if (!getallen.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < GETAL_AFSTAND)) {
-      getallen.push(pt);
-      L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
-    }
+    if (getallen.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < GETAL_AFSTAND)) continue;
+    getallen.push(pt);
+    const tip = `${p.naam}: ${komma(Math.abs(v), 1)} kn${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
+    L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal' + (grof ? ' grof' : ''), html: komma(Math.abs(v), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }) }).bindTooltip(tip).addTo(A.laag);
   }
 }
-const GETAL_AFSTAND = 70;   // px tussen de getallen bij de stroompijlen
+const GETAL_AFSTAND = 70;   // px tussen de getallen bij de stroom
+
+// ---- bron/ui/63_stroomlijnen.js ----
+// Stroom als stromende lijntjes, zoals bij Windy (verzoek Arjen 08-12-2026; vervangt de pijlen). Op een eigen canvas over
+// de kaart lopen korte lijntjes langs de rivieras van de stroomatlas mee met de stroom van het getoonde moment: sneller en
+// donkerder waar het harder stroomt, stil bij kentering; lichter waar de atlas een grote foutmarge heeft of een ondergrens
+// is. Alleen langs de vaarwegen: de atlas kent de stroom alleen langs de rivieras.
+const SL = { canvas: null, ctx: null, banen: null, deeltjes: [], kn: null, tKn: null, raf: 0, vorige: 0, zicht: null };
+const SL_BREED = 110;        // m: lijntjes liggen tot zo ver naast de rivieras (en minstens 5 px)
+const SL_PX_PER_KN = 40;     // px per seconde per knoop op het scherm
+const SL_PX_PER_LIJN = 22;   // px rivier in beeld per lijntje (zo blijft het bij elke zoom even dicht)
+const SL_VERVAAG = 0.95;     // per beeld blijft zoveel van het spoor over: lange, zachte staartjes
+const SL_KLEUR = '#0b2545', SL_KLEUR_GROF = '#6f93b8';   // tokens atlas-pijl en (licht) voor grote foutmarge / ondergrens
+
+// banen: per tak de rekenpunten op volgorde van km, met hun xy en de afstand langs de baan; een gat van meer dan 2,5 km
+// begint een nieuwe baan
+function stroomBanen() {
+  if (SL.banen) return SL.banen;
+  const per = new Map();
+  for (const p of NET.atlas.punten.values()) { const tak = p.id.split('_')[0], km = parseFloat(p.id.split('_')[1]); (per.get(tak) || per.set(tak, []).get(tak)).push({ p, km, xy: naarXY(p.ll) }); }
+  SL.banen = [];
+  for (const lijst of per.values()) {
+    lijst.sort((a, b) => a.km - b.km);
+    let baan = null;
+    for (const x of lijst) {
+      const v = baan?.pt[baan.pt.length - 1], d = v ? Math.hypot(x.xy[0] - v.xy[0], x.xy[1] - v.xy[1]) : 0;
+      if (!baan || d > 2500) { baan = { pt: [], s: [] }; SL.banen.push(baan); }
+      baan.s.push(baan.pt.length ? baan.s[baan.s.length - 1] + d : 0); baan.pt.push(x);
+    }
+  }
+  SL.banen = SL.banen.filter(b => b.pt.length > 1);
+  for (const b of SL.banen) b.L = b.s[b.s.length - 1];
+  return SL.banen;
+}
+
+// stroom (kn, + = oplopende km) per rekenpunt op het getoonde moment; opnieuw als de tijd verandert
+function stroomKnNu() {
+  if (SL.tKn === A.t && SL.kn) return SL.kn;
+  const w = getijWeging(A.t), uur = A.hw ? Math.max(-6, Math.min(6, (A.t - A.hw.t) / UUR)) : 0;
+  SL.kn = new Map(); for (const p of NET.atlas.punten.values()) SL.kn.set(p.id, atlasKn(p, uur, w));
+  SL.tKn = A.t; return SL.kn;
+}
+
+// plek op een baan: xy op afstand s en zijwaarts off (m), met de stroom (kn) en of het punt grof is
+function baanPlek(b, s, off, kn) {
+  let i = 0; while (i < b.s.length - 2 && b.s[i + 1] < s) i++;
+  const a = b.pt[i], c = b.pt[i + 1], f = Math.max(0, Math.min(1, (s - b.s[i]) / ((b.s[i + 1] - b.s[i]) || 1)));
+  const dx = c.xy[0] - a.xy[0], dy = c.xy[1] - a.xy[1], n = Math.hypot(dx, dy) || 1;
+  return { xy: [a.xy[0] + f * dx - dy / n * off, a.xy[1] + f * dy + dx / n * off],
+    kn: (1 - f) * (kn.get(a.p.id) || 0) + f * (kn.get(c.p.id) || 0), grof: (f < 0.5 ? a : c).p.kwaliteit !== 'goed' };
+}
+
+// in beeld? (xy, met de grenzen van de kaart in SL.zicht)
+const inZicht = xy => !SL.zicht || (xy[0] >= SL.zicht[0] && xy[0] <= SL.zicht[2] && xy[1] >= SL.zicht[1] && xy[1] <= SL.zicht[3]);
+const meterPerPx = () => 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 ** K.kaart.getZoom());
+// grenzen van het beeld, de breedte van de band (m) en het aantal lijntjes naar de lengte rivier in beeld
+function zichtBijwerken() {
+  const g = K.kaart.getBounds(), a = naarXY([g.getWest(), g.getSouth()]), b = naarXY([g.getEast(), g.getNorth()]);
+  SL.zicht = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  const mpp = meterPerPx(); SL.breed = Math.max(SL_BREED, 5 * mpp);
+  let m = 0; for (const bn of stroomBanen()) for (let i = 1; i < bn.pt.length; i++) if (inZicht(bn.pt[i].xy) || inZicht(bn.pt[i - 1].xy)) m += bn.s[i] - bn.s[i - 1];
+  const n = Math.max(20, Math.min(400, Math.round(m / mpp / SL_PX_PER_LIJN)));
+  while (SL.deeltjes.length > n) SL.deeltjes.pop();
+  while (SL.deeltjes.length < n) SL.deeltjes.push({});
+}
+// een nieuw lijntje op een willekeurige plek langs de rivieren, bij voorkeur in beeld
+function nieuwDeeltje(d) {
+  const banen = stroomBanen(), totaal = banen.reduce((s, b) => s + b.L, 0);
+  let b, s, off;
+  for (let k = 0; k < 25; k++) {
+    let r = Math.random() * totaal; b = banen[0];
+    for (const x of banen) { if (r < x.L) { b = x; break; } r -= x.L; }
+    s = Math.random() * b.L; off = (Math.random() * 2 - 1) * (SL.breed || SL_BREED);
+    if (inZicht(baanPlek(b, s, off, SL.kn || new Map()).xy)) break;
+  }
+  return Object.assign(d || {}, { b, s, off, leeftijd: 0, max: 90 + Math.random() * 120, px: null });
+}
+
+function stroomCanvas() {
+  if (SL.canvas) return;
+  const c = SL.canvas = document.createElement('canvas'); c.className = 'stroomlijnen';
+  // in een eigen kaartlaag boven de tegels (200) en onder de lijnen en getallen (400+); de laag schuift mee met de kaart,
+  // dus het canvas telkens terugzetten op de linkerbovenhoek van het beeld
+  const laag = K.kaart.createPane('stroomlijnen'); laag.style.zIndex = 350; laag.style.pointerEvents = 'none';
+  laag.appendChild(c); SL.ctx = c.getContext('2d');
+  const plaats = () => L.DomUtil.setPosition(c, K.kaart.containerPointToLayerPoint([0, 0]));
+  const maat = () => { const s = K.kaart.getSize(), r = devicePixelRatio || 1; c.width = s.x * r; c.height = s.y * r; c.style.width = s.x + 'px'; c.style.height = s.y + 'px'; SL.ctx.setTransform(r, 0, 0, r, 0, 0); };
+  maat(); plaats(); K.kaart.on('resize', maat);
+  // tijdens schuiven en zoomen de sporen wissen en de lijntjes opnieuw laten beginnen
+  K.kaart.on('move zoom', () => { plaats(); SL.ctx.clearRect(0, 0, c.width, c.height); for (const d of SL.deeltjes) d.px = null; });
+  // na schuiven of zoomen alle lijntjes opnieuw in beeld verdelen
+  K.kaart.on('moveend', () => { zichtBijwerken(); for (const d of SL.deeltjes) nieuwDeeltje(d); });
+  zichtBijwerken(); for (const d of SL.deeltjes) nieuwDeeltje(d);
+}
+
+// starten (na elke tijdstap of zoom); de lus stopt vanzelf als de kaart niet in beeld is
+function stroomStart() {
+  if (!K.kaart || !NET.atlas || A.t == null) return;
+  stroomCanvas();
+  if (!SL.raf) { SL.vorige = performance.now(); SL.raf = requestAnimationFrame(stroomStap); }
+}
+function stroomStap(nu) {
+  if (document.hidden || $('tab-kaart').hidden) { SL.raf = 0; return; }
+  const dt = Math.min(0.1, (nu - SL.vorige) / 1000); SL.vorige = nu;
+  const ctx = SL.ctx, c = SL.canvas, kn = stroomKnNu();
+  const mpp = meterPerPx();
+  // sporen laten vervagen
+  ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = `rgba(0,0,0,${SL_VERVAAG})`; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+  for (const d of SL.deeltjes) {
+    const p = baanPlek(d.b, d.s, d.off, kn), a = Math.min(1, Math.abs(p.kn) / 2.5);
+    d.s += Math.sign(p.kn) * Math.min(3.5, Math.abs(p.kn)) * SL_PX_PER_KN * mpp * dt; d.leeftijd++;
+    const xy = baanPlek(d.b, d.s, d.off, kn).xy;
+    if (d.s < 0 || d.s > d.b.L || d.leeftijd > d.max || !inZicht(xy)) { nieuwDeeltje(d); continue; }
+    const q = K.kaart.latLngToContainerPoint(naarLL(xy).reverse());
+    if (d.px && Math.abs(p.kn) >= 0.1) {
+      ctx.strokeStyle = p.grof ? SL_KLEUR_GROF : SL_KLEUR; ctx.globalAlpha = 0.35 + 0.65 * a; ctx.lineWidth = 1.2 + 1.3 * a;
+      ctx.beginPath(); ctx.moveTo(d.px.x, d.px.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    }
+    d.px = q;
+  }
+  ctx.globalAlpha = 1;
+  SL.raf = requestAnimationFrame(stroomStap);
+}
+
+// ---- bron/ui/64_getijlijnen.js ----
+// Lijnen hoog- en laagwater over de kaart (verzoek Arjen 08-12-2026): op elke rivier een dwarsstreep met een bolletje waar
+// het op het getoonde moment hoogwater (HW) of laagwater (LW) is. Uit de waterstanden van RWS per meetstation (gemeten,
+// verwachting, astronomisch): per paar stations langs een rivier het HW (LW) bij het zeewaartse station en hetzelfde HW
+// (LW) bij het station stroomopwaarts; daartussen ligt de lijn naar rato van de tijd, langs de vaarweg. Buiten de reeksen
+// (ongeveer een week vooruit) geen lijnen. Op de Merwedes alleen goed bij lage rivierafvoer, net als de stroom daar.
+const GL = { laag: null, paden: new Map(), ext: new Map(), omg: null };
+// zeewaarts → stroomopwaarts; het tij komt de Noord binnen vanuit de Lek/Nieuwe Maas (Krimpen a/d Lek → Dordrecht)
+const GETIJ_PAREN = [['HOEK', 'MAAS'], ['MAAS', 'VLAA'], ['VLAA', 'ROTT'], ['ROTT', 'KRIY'], ['KRIY', 'GOUD'], ['KRIY', 'KRIL'], ['KRIL', 'HAGO'],
+  ['VLAA', 'SPIJ'], ['SPIJ', 'GOID'], ['GOID', 'DORD'], ['KRIL', 'DORD'], ['DORD', 'WERK'], ['DORD', 'MOER'], ['MOER', 'KEIZ']];
+const GL_KLEUR = { hw: '#b5480f', lw: '#1f7a7a' };   // tokens getij-hw en getij-lw (kaartondergrond is altijd licht)
+const GL_HALF_PX = 16;   // px: halve lengte van de dwarsstreep op het scherm (bij elke zoom even lang)
+
+// HW's en LW's van een station uit alle reeksen (gemeten, verwachting, astronomisch, in die voorkeur); een dubbel laagwater
+// (agger) telt als één LW: het laagste binnen 5 uur
+function getijExtremen(code) {
+  if (GL.omg !== S.omg) { GL.omg = S.omg; GL.ext.clear(); }
+  if (GL.ext.has(code)) return GL.ext.get(code);
+  const st = S.omg?.stations?.[code], uit = { hw: [], lw: [] };
+  for (const r of st ? [st.meting, st.verw, st.astro] : []) {
+    if (!r?.a?.length) continue;
+    const hw = hwUitReeks(r), lw = hwUitReeks({ ...r, a: Float32Array.from(r.a, v => -v) }).map(e => ({ t: e.t, h: -e.h }));
+    for (const e of hw) if (!uit.hw.some(x => Math.abs(x.t - e.t) < 3 * UUR)) uit.hw.push(e);
+    for (const e of lw) if (!uit.lw.some(x => Math.abs(x.t - e.t) < 3 * UUR)) uit.lw.push(e);
+  }
+  uit.hw.sort((a, b) => a.t - b.t); uit.lw.sort((a, b) => a.t - b.t);
+  const lw = [];
+  for (const e of uit.lw) { const v = lw[lw.length - 1]; if (v && e.t - v.t < 5 * UUR) { if (e.h < v.h) lw[lw.length - 1] = e; } else lw.push(e); }
+  uit.lw = lw; GL.ext.set(code, uit); return uit;
+}
+
+// de vaarweg tussen twee stations (xy-lijn met afstanden), eenmalig met een laag schip gerekend
+function getijPad(a, b) {
+  const sl = a + '|' + b; if (GL.paden.has(sl)) return GL.paden.get(sl);
+  const st = c => STATIONS.find(s => s.code === c), schip = { hoogte: 1, diepgang: 0.5, snelheid: 6 };
+  let pad = null;
+  const r = rekenRoute(NET, S.omg, schip, plekOpNet(NET, st(a).ll), plekOpNet(NET, st(b).ll), Date.now());
+  if (!r.fout && r.spoor?.length > 1) {
+    const xy = r.spoor.map(p => p[1]), s = [0];
+    for (let i = 1; i < xy.length; i++) s.push(s[i - 1] + Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]));
+    pad = { xy, s, L: s[s.length - 1] };
+  }
+  GL.paden.set(sl, pad); return pad;
+}
+function opPad(pad, f) {
+  const d = f * pad.L; let i = 0; while (i < pad.s.length - 2 && pad.s[i + 1] < d) i++;
+  const a = pad.xy[i], b = pad.xy[i + 1], g = Math.max(0, Math.min(1, (d - pad.s[i]) / ((pad.s[i + 1] - pad.s[i]) || 1)));
+  const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+  return { xy: [a[0] + g * dx, a[1] + g * dy], r: [dx / n, dy / n] };
+}
+
+// waar is het nu HW (LW)? per paar: het HW bij het zeewaartse station vóór t en hetzelfde HW stroomopwaarts na t
+function getijFronten(t, soort) {
+  const uit = [];
+  for (const [a, b] of GETIJ_PAREN) {
+    const ea = getijExtremen(a)[soort], eb = getijExtremen(b)[soort];
+    for (const x of ea) {
+      if (x.t > t) break;
+      const y = eb.find(e => e.t >= x.t - 0.5 * UUR && e.t <= x.t + 5 * UUR);
+      if (!y || y.t < t || y.t <= x.t) continue;
+      const pad = getijPad(a, b); if (!pad) continue;
+      uit.push({ ...opPad(pad, (t - x.t) / (y.t - x.t)), van: a, naar: b, tA: x.t, tB: y.t });
+    }
+  }
+  return uit;
+}
+
+function tekenGetijlijnen() {
+  if (!K.kaart || !S.omg || A.t == null) return;
+  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); K.kaart.on('zoomend', tekenGetijlijnen); }
+  GL.laag.clearLayers();
+  const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse();
+  const half = GL_HALF_PX * 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 ** K.kaart.getZoom());   // m
+  for (const soort of ['hw', 'lw']) for (const f of getijFronten(A.t, soort)) {
+    const [rx, ry] = f.r, a = [f.xy[0] - ry * half, f.xy[1] + rx * half], b = [f.xy[0] + ry * half, f.xy[1] - rx * half];
+    const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
+    L.polyline([ll(a), ll(b)], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag);
+    L.circleMarker(ll(f.xy), { radius: 5, color: '#fff', weight: 2, fillColor: GL_KLEUR[soort], fillOpacity: 1 }).bindTooltip(tip).addTo(GL.laag);
+  }
+}
 
 // ---- bron/ui/80_schip.js ----
 // Schip invoeren en bewaren (alleen in deze browser), deellink en stremmingen.
