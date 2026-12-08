@@ -1,10 +1,10 @@
 // Stroom als stromende lijntjes, zoals bij Windy (verzoek Arjen 08-12-2026; vervangt de pijlen). Op een eigen canvas over
-// de kaart lopen korte lijntjes langs de rivieras van de stroomatlas mee met de stroom van het getoonde moment: sneller en
-// donkerder waar het harder stroomt, stil bij kentering; lichter waar de atlas een grote foutmarge heeft of een ondergrens
+// de kaart lopen korte lijntjes langs de rivieras van de stroomatlas mee met de stroom van het getoonde moment: hoe harder
+// het stroomt, hoe sneller ze lopen (de snelheid is de aanwijzing, verzoek Arjen 09-12-2026; dikte vast), stil bij kentering; lichter waar de atlas een grote foutmarge heeft of een ondergrens
 // is. Alleen langs de vaarwegen: de atlas kent de stroom alleen langs de rivieras.
 const SL = { canvas: null, ctx: null, banen: null, deeltjes: [], kn: null, tKn: null, raf: 0, vorige: 0, zicht: null };
 const SL_BREED = 110;        // m: lijntjes liggen tot zo ver naast de rivieras (en minstens 5 px)
-const SL_PX_PER_KN = 40;     // px per seconde per knoop op het scherm
+const SL_PX_PER_KN = 40;     // px per seconde per knoop op het scherm (recht evenredig: 2 kn loopt twee keer zo snel als 1 kn)
 const SL_PX_PER_LIJN = 22;   // px rivier in beeld per lijntje (zo blijft het bij elke zoom even dicht)
 const SL_VERVAAG = 0.95;     // per beeld blijft zoveel van het spoor over: lange, zachte staartjes
 const SL_KLEUR = '#0b2545', SL_KLEUR_GROF = '#6f93b8';   // tokens atlas-pijl en (licht) voor grote foutmarge / ondergrens
@@ -106,12 +106,12 @@ function stroomStap(nu) {
   ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
   for (const d of SL.deeltjes) {
     const p = baanPlek(d.b, d.s, d.off, kn), a = Math.min(1, Math.abs(p.kn) / 2.5);
-    d.s += Math.sign(p.kn) * Math.min(3.5, Math.abs(p.kn)) * SL_PX_PER_KN * mpp * dt; d.leeftijd++;
+    d.s += Math.sign(p.kn) * Math.min(4, Math.abs(p.kn)) * SL_PX_PER_KN * mpp * dt; d.leeftijd++;
     const xy = baanPlek(d.b, d.s, d.off, kn).xy;
     if (d.s < 0 || d.s > d.b.L || d.leeftijd > d.max || !inZicht(xy)) { nieuwDeeltje(d); continue; }
     const q = K.kaart.latLngToContainerPoint(naarLL(xy).reverse());
     if (d.px && Math.abs(p.kn) >= 0.1) {
-      ctx.strokeStyle = p.grof ? SL_KLEUR_GROF : SL_KLEUR; ctx.globalAlpha = 0.35 + 0.65 * a; ctx.lineWidth = 1.2 + 1.3 * a;
+      ctx.strokeStyle = p.grof ? SL_KLEUR_GROF : SL_KLEUR; ctx.globalAlpha = 0.6 + 0.4 * a; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(d.px.x, d.px.y); ctx.lineTo(q.x, q.y); ctx.stroke();
     }
     d.px = q;

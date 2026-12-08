@@ -33,6 +33,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **stroomsterkte = snelheid van de lijntjes** (Arjen: intuïtiever dan de dikte): dikte vast 1,8 px, kleur
+  nog maar licht (alpha 0,6 tot 1); de snelheid blijft recht evenredig met de stroom (40 px/s per knoop, tot 4 kn).
+  Legenda en Uitleg: "hoe sneller ze lopen, hoe harder de stroom".
 - 09-12-2026: **schuif tot 12 uur** (Arjen: langer door kunnen klikken): −30/+30 min en de schuif op het Reisplan gaan nu
   tot 12 uur eerder of later (een heel getij), was 4 uur (`VERSCHUIF_MAX` 24).
 - 09-12-2026: **HW/LW op de kaart** (Arjen): driehoekje in plaats van bolletje (▲ hoogwater, ▼ laagwater, ook in de
