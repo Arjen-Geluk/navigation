@@ -90,7 +90,10 @@ function brugRegel(net, omg, schip, g, tv) {
   const marge = schip.speling || 0;
   const venster = speling != null && speling < marge ? passageVenster(net, omg, k, schip, g.tAan) : null;
   const hwNa = hw ? volgendHoogwater(net, omg, k, g.tAf ?? g.tAan) : null;
-  const extra = speling != null ? { spelingHW: speling, hw, venster, hwNa, dvhNa: hwNa ? hRef - hwNa.h : null } : {};
+  const dvhNa = hwNa ? hRef - hwNa.h : null;
+  // te laag bij het komende hoogwater (verzoek Arjen 08-12-2026): het eerstvolgende moment daarna dat de brug weer past
+  const volgende = dvhNa != null && dvhNa < schip.hoogte + marge ? passageVenster(net, omg, k, schip, hwNa.t)?.van ?? null : null;
+  const extra = speling != null ? { spelingHW: speling, hw, venster, hwNa, dvhNa, volgende } : {};
   if (['opening', 'getij', 'onbekend'].includes(g.status)) return { tonen: true, reden: g.status, ...extra };
   if (speling == null) return { tonen: true, reden: 'onbekend' };
   return { tonen: speling < BRUGGRENS + marge, reden: speling < BRUGGRENS + marge ? 'krap' : null, ...extra };

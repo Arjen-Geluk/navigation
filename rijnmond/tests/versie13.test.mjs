@@ -129,3 +129,19 @@ test('23. Op afroep zonder termijn: geen aanvraagmoment, wel herkend (ook uit de
   assert.deepEqual([b.min, b.dagen, !!b.afroep], [1440, 1, false], 'met termijn: geen afroep-melding maar een aanvraagmoment');
   assert.equal(vm('Bediening op verzoek via marifoon kanaal 20.').afroep, undefined);
 });
+
+test('19b. Brug te laag bij het komende hoogwater: eerstvolgende passage daarna', () => {
+  let gezien = 0;
+  for (let u = 6; u < 30 && !gezien; u += 2) {
+    const tv = K.tijdvak(L(2026, 12, 7, 12)), r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 7, u));
+    if (r.fout) continue;
+    const g = nieuweLeuvebrug(r); if (!g) continue;
+    const regel = K.brugRegel(net, omg, krap, g, tv); if (!regel.volgende) continue;
+    const k = net.kunstwerken.find(x => x.id === g.id), hRef = k.hDicht ?? k.hVast, past = t => hRef - K.waterOp(net, omg, k, t).h >= krap.hoogte;
+    assert.ok(regel.dvhNa < krap.hoogte, 'alleen als de brug bij het komende hoogwater te laag is');
+    assert.ok(regel.volgende > regel.hwNa.t && past(regel.volgende), 'na het hoogwater en de brug past');
+    assert.ok(!past(regel.volgende - K.STAP), 'het eerste moment');
+    gezien++;
+  }
+  assert.ok(gezien, 'minstens één vertrek met een eerstvolgende passage');
+});
