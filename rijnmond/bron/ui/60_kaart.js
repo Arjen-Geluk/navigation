@@ -3,11 +3,12 @@
 const K = { kaart: null, route: null, kw: null, boot: null, hier: null, wijs: null };
 function maakKaart() {
   if (K.kaart) { K.kaart.invalidateSize(); return; }
-  K.kaart = L.map('kaart', { zoomControl: true, attributionControl: true, zoomSnap: 0.25 }).setView([51.88, 4.55], 10);
-  const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(K.kaart);
-  const lucht = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' });
-  const zee = L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenSeaMap' }).addTo(K.kaart);
-  L.control.layers({ Kaart: topo, Luchtfoto: lucht }, { OpenSeaMap: zee }).addTo(K.kaart);
+  // alleen de kaart: geen lagenkeuze en geen zoomknoppen, zoomen gaat met de vingers (verzoek Arjen 08-12-2026)
+  K.kaart = L.map('kaart', { zoomControl: false, attributionControl: true, zoomSnap: 0.25 }).setView([51.88, 4.55], 10);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(K.kaart);
+  // de tijd (HW HvH, vertrektijd) linksboven op de kaart: de kaartinformatie zit vooral in de horizontale verdeling
+  const Tijd = L.Control.extend({ onAdd() { const d = $('schuiftijd'); L.DomEvent.disableClickPropagation(d); return d; } });
+  new Tijd({ position: 'topleft' }).addTo(K.kaart);
   // knop Alleen stroomatlas op de kaart (verzoek Arjen 08-12-2026); alleen zichtbaar met een geplande reis
   const AtlasKnop = L.Control.extend({ onAdd() {
     const b = L.DomUtil.create('button', 'kaartknop'); b.type = 'button'; b.id = 'atlasKnop'; b.hidden = true;

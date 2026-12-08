@@ -91,16 +91,23 @@ function tekenBoot() {
     .bindTooltip(`${p.traject ? esc(p.traject.naam) + ': ' : ''}${stroom}`, { permanent: true, direction: 'top', offset: [0, -10] }).addTo(K.kaart);
 }
 
+// "3h15 voor" / "1h30 na" (Engels: before/after); precies op het moment zelf alleen "0h00"
+function voorNa(ms) {
+  const m = Math.round(ms / MIN), a = Math.abs(m), u = `${Math.floor(a / 60)}h${String(a % 60).padStart(2, '0')}`;
+  return m === 0 ? u : `${u} ${m < 0 ? (TAAL === 'nl' ? 'voor' : 'before') : (TAAL === 'nl' ? 'na' : 'after')}`;
+}
+
 function tekenKaartTijd() {
   if (!K.kaart) return;
   tekenAtlas(); tekenBoot();
   const nl = TAAL === 'nl', d = A.hw ? A.t - A.hw.t : null, h = S.route;
   // weergave (verzoek Arjen 08-12-2026), onder elkaar:
-  //   HW HvH 14h25 (+1h30)                het HW en het getoonde moment t.o.v. dat HW (alleen stroomatlas: "= 15h55" erachter)
-  //   vertrektijd 15h00 (+1h40) = 16h40   alleen met reis: het vertrek, de tijd sinds vertrek en de werkelijke tijd
+  //   HW HvH 14h25 (1h30 na)                het HW en het getoonde moment t.o.v. dat HW (alleen stroomatlas: "= 15h55" erachter)
+  //   vertrektijd 15h00 (1h40 na) = 16h40   alleen met reis: het vertrek, de tijd sinds vertrek en de werkelijke tijd
+  // "voor" en "na" in plaats van − en + (verzoek Arjen 08-12-2026)
   const regels = [];
-  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${deltaH(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
-  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${deltaH(A.t - h.vertrek)}) = ${klokH(A.t)}`);
+  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
+  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
@@ -121,6 +128,7 @@ function tekenAtlas() {
   const stap = z < 10.5 ? 4 : z < 11.5 ? 2 : 1, schaal = 450 * stap;
   // de ondergrond is altijd licht: vaste kaartkleuren (tokens atlas-pijl, atlas-pijl-licht, atlas-stil), dikte naar de snelheid
   const kleur = kn => Math.abs(kn) < 1 ? '#0b4f8a' : '#0b2545', dikte = kn => Math.abs(kn) < 1 ? 2 : Math.abs(kn) < 2 ? 3 : 4;
+  const getallen = [];
   for (const p of NET.atlas.punten.values()) {
     if (Math.round(parseFloat(p.id.split('_')[1])) % stap) continue;
     const kn = atlasKn(p, uur, w), d = r.get(p.id), a = naarXY(p.ll), grof = p.kwaliteit !== 'goed';
@@ -133,6 +141,13 @@ function tekenAtlas() {
     const tip = `${p.naam}: ${komma(Math.abs(kn), 1)} kn${p.kwaliteit === ATLAS_ONDERGRENS ? ` (${TAAL === 'nl' ? 'ondergrens: getij bij lage rivierafvoer' : 'lower bound: tide at low river discharge'})` : grof ? ` (${TAAL === 'nl' ? 'grote foutmarge' : 'large margin of error'})` : ''}`;
     L.polyline([ll(staart), ll(kop)], { color: c, weight: dikte(kn), dashArray: grof ? '4 4' : null }).bindTooltip(tip).addTo(A.laag);
     L.polygon([ll(kop), ll(v1), ll(v2)], { color: c, weight: 1, fillColor: c, fillOpacity: 1 }).bindTooltip(tip).addTo(A.laag);
-    if (z >= 11.75) L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
+    // getal bij een deel van de pijlen (verzoek Arjen 08-12-2026): hoogstens één per GETAL_AFSTAND pixels, op elk zoomniveau,
+    // zodat er een overzicht van de stroomsnelheid ontstaat zonder dat de kaart volloopt
+    const pt = K.kaart.latLngToContainerPoint([p.ll[1], p.ll[0]]);
+    if (!getallen.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < GETAL_AFSTAND)) {
+      getallen.push(pt);
+      L.marker([p.ll[1], p.ll[0]], { icon: L.divIcon({ className: 'atlasgetal', html: komma(Math.abs(kn), 1), iconSize: [30, 14], iconAnchor: [-6, 7] }), interactive: false }).addTo(A.laag);
+    }
   }
 }
+const GETAL_AFSTAND = 70;   // px tussen de getallen bij de stroompijlen
