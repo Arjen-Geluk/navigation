@@ -11,6 +11,8 @@ function maakKaart() {
   $('atlasKnop').onclick = () => zetReis(!A.reis);
   const Tijdknoppen = L.Control.extend({ onAdd() { const d = $('tijdknoppen'); L.DomEvent.disableClickPropagation(d); return d; } });
   new Tijdknoppen({ position: 'bottomleft' }).addTo(K.kaart);
+  // bronvermelding rechtsboven: onderaan zat hij tegen de afspeelknop (verzoek Arjen 09-12-2026)
+  K.kaart.attributionControl.setPosition('topright');
   A.laag = L.layerGroup().addTo(K.kaart);   // stroompijlen onder de route
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
   K.kaart.on('zoomend', tekenAtlas);

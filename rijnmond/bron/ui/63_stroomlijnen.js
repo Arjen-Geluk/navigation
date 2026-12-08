@@ -7,7 +7,7 @@ const SL_BREED = 110;        // m: lijntjes liggen tot zo ver naast de rivieras 
 const SL_PX_PER_KN = 40;     // px per seconde per knoop op het scherm (recht evenredig: 2 kn loopt twee keer zo snel als 1 kn)
 const SL_PX_PER_LIJN = 22;   // px rivier in beeld per lijntje (zo blijft het bij elke zoom even dicht)
 const SL_VERVAAG = 0.95;     // per beeld blijft zoveel van het spoor over: lange, zachte staartjes
-const SL_KLEUR = '#0b2545', SL_KLEUR_GROF = '#6f93b8';   // tokens atlas-pijl en (licht) voor grote foutmarge / ondergrens
+const SL_KLEUR = '#0b4f8a', SL_KLEUR_GROF = '#7fa6cc';   // tokens atlas-pijl (= accent, 09-12-2026: navy was te donker) en (licht) voor grote foutmarge / ondergrens
 
 // banen: per tak de rekenpunten op volgorde van km, met hun xy en de afstand langs de baan; een gat van meer dan 2,5 km
 // begint een nieuwe baan

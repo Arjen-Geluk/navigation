@@ -33,6 +33,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **kaart past op het scherm** (Arjen): hoogte schermhoogte min 300 px (300 tot 560 px); de bronvermelding
+  (Leaflet, Esri) staat rechtsboven, niet meer tegen de afspeelknop; stroomlijntjes in accentblauw #0b4f8a (navy was te
+  donker), de lichte variant #7fa6cc.
 - 09-12-2026: **stroomsterkte = snelheid van de lijntjes** (Arjen: intuïtiever dan de dikte): dikte vast 1,8 px, kleur
   nog maar licht (alpha 0,6 tot 1); de snelheid blijft recht evenredig met de stroom (40 px/s per knoop, tot 4 kn).
   Legenda en Uitleg: "hoe sneller ze lopen, hoe harder de stroom".

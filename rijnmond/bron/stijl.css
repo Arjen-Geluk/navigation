@@ -204,7 +204,8 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .grafiek .vensterband.gekozen{fill-opacity:.28}
 
 /* ---- kaart ---- */
-#kaart{height:min(70vh,560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
+/* kaart past in één keer op het scherm: schermhoogte min de kop erboven (verzoek Arjen 09-12-2026) */
+#kaart{height:clamp(300px,calc(100svh - 300px),560px);border-radius:8px;border:1px solid var(--line);background:#e9e6de}
 /* stromende lijntjes (08-12-2026): canvas in een eigen kaartlaag boven de tegels, onder de lijnen, getallen en knoppen */
 #kaart .stroomlijnen{position:absolute;left:0;top:0;pointer-events:none}
 .atlasgetal.grof{color:#4d6f92}
