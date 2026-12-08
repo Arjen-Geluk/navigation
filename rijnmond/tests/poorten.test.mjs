@@ -29,9 +29,9 @@ test('29. Poorten: tien, met de klok mee vanaf Gouda, op het vaarwegennet en ber
   }
 });
 
-test('30. Plaatsen langs de rivier van oost naar west, met Boerengat, Schiedam en Vlaardingen; ook Hitland, De Heen, Maurik; alle bereikbaar', () => {
+test('30. Plaatsen langs de rivier van oost naar west, met Boerengat, Schiedam en Vlaardingen; ook Hitland, Benedensas, Maurik; alle bereikbaar', () => {
   assert.deepEqual(G.plaatsen.slice(0, 8).map(p => p.id), ['boerengat', 'leuvehaven', 'veerhaven', 'coolhaven', 'schiedam', 'vlaardingen', 'maassluis', 'hvh']);
-  for (const id of ['boerengat', 'schiedam', 'vlaardingen', 'hitland', 'deheen', 'maurik']) {
+  for (const id of ['boerengat', 'schiedam', 'vlaardingen', 'hitland', 'benedensas', 'maurik']) {
     const q = plek(G.plaatsen.find(p => p.id === id).ll);
     if (id !== 'maurik') assert.ok(q.d < 300, `${id}: ${Math.round(q.d)} m van de vaarweg`);   // Maurik: ligging bij benadering (versie 1)
     const r = K.rekenRoute(net, omg, hoog, leuvehaven, plek(G.plaatsen.find(p => p.id === id).ll), t);

@@ -21,7 +21,7 @@
     { "id": "biesbosch", "naam": "Sliedrechtse Biesbosch, passantenhaven Moldiep", "ll": [4.764644, 51.804964] },
     { "id": "drimmelen", "naam": "Drimmelen, nieuwe jachthaven", "ll": [4.815631, 51.708395] },
     { "id": "moerdijk", "naam": "Moerdijk (Hollandsch Diep)", "ll": [4.62, 51.708] },
-    { "id": "deheen", "naam": "De Heen, WSV De Vlije (achter de Volkeraksluizen)", "ll": [4.258855, 51.623925] },
+    { "id": "benedensas", "naam": "Benedensas, De Heen (Volkerak, vóór de sluis)", "ll": [4.254464, 51.626693], "opmerking": "Ligplaats recreatievaart Benedensas (VIN), achter de Volkeraksluizen" },
     { "id": "hellevoetsluis", "naam": "Hellevoetsluis", "ll": [4.134324, 51.823915] },
     { "id": "spijkenisse", "naam": "Spijkenisse (Oude Maas)", "ll": [4.335, 51.862] }
   ],
