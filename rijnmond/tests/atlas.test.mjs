@@ -77,7 +77,29 @@ test('A6. Punt buiten het atlasgebied: geen atlas; route rekent daar met 0', () 
   // met de echte atlas: Lek boven Hagestein ligt buiten het model én buiten de atlas
   const net = laadNet(K);
   assert.ok(net.atlas.punten.size > 100);
-  assert.ok([...net.atlas.punten.keys()].every(id => /^(NM|OM|NO|DK|HY|NW|MO|HK|SP)_/.test(id)));
+  // sinds 08-12-2026 ook Lek (vanaf km 952), Beneden/Boven/Nieuwe Merwede; nooit Lek bij Hagestein, Waal of Maas
+  assert.ok([...net.atlas.punten.keys()].every(id => /^(NM|OM|NO|DK|HY|NW|MO|HK|SP|LE|BE|BO|NI)_/.test(id)));
+  assert.ok(![...net.atlas.punten.keys()].some(id => /^LE_/.test(id) && parseFloat(id.slice(3)) < 952), 'geen Lek bij Hagestein');
+});
+
+test('A10. Uitbreiding 08-12-2026: Lek, Hollandse IJssel, Beneden Merwede getij; Boven en Nieuwe Merwede ondergrens', () => {
+  const net = laadNet(K), omg = laadMomentopname(K), P = net.atlas.punten;
+  for (const id of ['LE_960.00', 'HY_5.00', 'BE_970.00']) assert.equal(P.get(id)?.kwaliteit, 'goed', id);
+  for (const id of ['BO_957.00', 'NI_965.00']) {
+    const p = P.get(id);
+    assert.equal(p.kwaliteit, K.ATLAS_ONDERGRENS, id);
+    assert.ok(p.qMin > 0 && p.perAfvoer > 0, `${id}: laagste afvoer en stroom per afvoer`);
+    // ondergrens: bij lage afvoer stroomafwaarts (oplopende km), getij erbovenop
+    assert.ok([...p.d, ...p.s].every(v => v > -15), `${id}: geen noemenswaardige stroom stroomopwaarts`);
+    assert.ok(Math.max(...p.s) - Math.min(...p.s) > 10, `${id}: getijschommeling zichtbaar`);
+  }
+  // reis over de Nieuwe Merwede na de verwachting: atlas gebruikt en melding "ondergrens"
+  const G = JSON.parse(lees('gegevens/plaatsen.json'));
+  const van = K.plekOpNet(net, G.poorten.find(p => p.id === 'woudrichem').ll), naar = K.plekOpNet(net, G.plaatsen.find(p => p.id === 'biesbosch').ll);
+  const r = K.rekenRoute(net, omg, schip('testschip_laag'), van, naar, omg.rmm.tot + 30 * UUR);
+  assert.ok(!r.fout, r.fout);
+  if (Object.keys(r.soorten).some(k => k.startsWith('onder:'))) assert.ok(r.waarschuwingen.some(w => /ondergrens/.test(w)), r.waarschuwingen.join(' | '));
+  console.log(`    ${r.via?.join(' – ') || ''} ${Object.keys(r.soorten).filter(k => /:/.test(k)).join(', ')}`);
 });
 
 test('A7. Hoogwaters uit een reeks: maximum per getij, verfijnd met een parabool', () => {

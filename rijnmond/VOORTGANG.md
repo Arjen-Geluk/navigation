@@ -28,6 +28,19 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **stroomatlas uitgebreid** (Arjen). Eerst gemeten (scratchpad, niet in de repo): op de Lek vanaf km 952, de
+  Hollandse IJssel en de Beneden Merwede overheerst het getij (restfout t.o.v. het RWS-model 0,1–0,2 kn, de stroom kentert);
+  op de Boven en Nieuwe Merwede is de stroom vooral afvoer (0,4–1,1 kn per getijdag binnen drie weken, getij ±0,2–0,3 kn).
+  Toegevoegd in `atlas/maak.mjs`:
+  - groep "Lek, Hollandse IJssel, Beneden Merwede": getijtabel zonder correctie, kwaliteit goed;
+  - groep "Boven en Nieuwe Merwede": kwaliteit `ondergrens` (`ATLAS_ONDERGRENS`). De fit heeft een afvoerterm
+    b·(Q − Qmin), met Q gemiddeld over een getijdag (anders neemt de afvoerterm het getij over); de tabel is het getij bij
+    de laagste afvoer in de periode. Melding in het reisplan, gestreepte pijlen met tooltip "ondergrens" op de kaart.
+  Atlas opnieuw gemaakt uit 96 runs (220 punten); de bestaande punten veranderden hoogstens 1 cm/s.
+- 08-12-2026: **waarmee is de stroom gerekend** (Arjen): bovenaan het reisplan staat "actuele RWS-verwachting (loopt tot …)",
+  "stroomatlas voor de lange termijn" of "deels … (atlas vanaf …)"; bij elk traject de bron (RWS-verwachting, stroomatlas,
+  grove schatting, ondergrens). De vertrekregel staat altijd bovenaan. Bron & uitleg: per vaarweg hoe je de atlas leest.
+  De hoogtemelding toont de hoogte waarmee gerekend is (niet die van het schip nu). Test A10; A6 aangepast.
 - 08-12-2026: **Eiland van Maurik** op de ligging van Arjen (51.970330 N, 5.409160 O), in de jachthaven. Die ligt in de
   plas buiten het netwerk; de route eindigt op de Nederrijn, 343 m verderop. Test 30: grens 500 m voor Maurik.
 - 08-12-2026: **aanvragen alleen bij een opening op verzoek** (Arjen): bij een brug of sluis die op vaste tijden opengaat en

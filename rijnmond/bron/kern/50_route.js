@@ -133,6 +133,7 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
       t += stap / sog * 1000; s += r * stap;
       stroomSom += cl * stap; afst += stap; soorten[c.soort] = (soorten[c.soort] || 0) + stap;
       if (c.kwaliteit === ATLAS_GROF) soorten['grof:' + c.groep] = (soorten['grof:' + c.groep] || 0) + stap;
+      if (c.kwaliteit === ATLAS_ONDERGRENS) soorten['onder:' + c.groep] = (soorten['onder:' + c.groep] || 0) + stap;
       spoor.push([t, puntOpTak(tak, s), cl]);
     }
     if (j < kw.length) {
@@ -157,7 +158,7 @@ function hoogteOorzaak(net, omg, schip, van, naar, vertrek, opties) {
   if (!bruggen.length) return null;
   const H = schip.hoogte + (schip.speling || 0);
   return { fout: `Te hoog: de doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor, bij ${bruggen.map(b => b.naam).join(', ')}`,
-    redenen: bruggen.map(b => b.tekst), hoogte: bruggen, ondiep: [] };
+    redenen: bruggen.map(b => b.tekst), hoogte: bruggen, gerekendeHoogte: H, ondiep: [] };
 }
 
 // Plek op het netwerk: { tak, s }
@@ -241,6 +242,8 @@ function maakReisplan(net, omg, schip, vertrek, aankomst, delen, extra = {}) {
   if (trajecten.some(t => t.donker)) waarschuwingen.push('Een deel van de reis valt in het donker.');
   const grof = Object.keys(soorten).filter(k => k.startsWith('grof:') && soorten[k] >= 500).map(k => k.slice(5));
   if (grof.length) waarschuwingen.push(`Stroom ${grof.join(', ')}: grove schatting (stroomatlas), kan 0,5–1 kn en tot een uur afwijken.`);
+  const onder = Object.keys(soorten).filter(k => k.startsWith('onder:') && soorten[k] >= 500).map(k => k.slice(6));
+  if (onder.length) waarschuwingen.push(`Stroom ${onder.join(', ')}: ondergrens uit de stroomatlas (getij bij lage rivierafvoer). Bij hogere afvoer stroomt het daar 0,5–1 kn of meer harder stroomafwaarts: stroomafwaarts ben je dan eerder, stroomopwaarts later.`);
   if ((soorten.geen || 0) > 0.2 * afst) waarschuwingen.push(`Voor ${Math.round(100 * soorten.geen / afst)}% van de afstand is geen stroming bekend (gerekend met 0).`);
   return { vertrek, aankomst, reistijd: aankomst - vertrek, afstand: afst, schip, trajecten, gebeurtenissen, spoor, waarschuwingen, soorten,
     openingen: gebeurtenissen.filter(g => g.status === 'opening').length, wacht: gebeurtenissen.reduce((s, g) => s + (g.wacht || 0), 0), ondiep: extra.ondiep || [] };
