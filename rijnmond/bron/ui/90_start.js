@@ -60,6 +60,14 @@ function koppel() {
     if ($('van').value === thuis) $('van').value = $('naar').value;
     $('naar').value = thuis; $('modus').value = 'vensters'; toonModus(); $('dag').value = naarInvoer(Date.now()).slice(0, 10); toonDagKnoppen(); bereken();
   };
+  // Van huis (verzoek Arjen 08-12-2026): de thuishaven van het schip als vertrekpunt; daarna kiest de schipper waarheen
+  $('vanHuis').onclick = () => {
+    const thuis = actiefSchip().thuis || 'p:leuvehaven', was = $('van').value;
+    $('van').value = thuis;
+    if ($('naar').value === thuis && was !== thuis && was !== 'hier') $('naar').value = was;
+    melding($('reisMelding'), '');
+    $('naar').focus();
+  };
   $('agenda').onclick = maakIcs;
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
