@@ -28,6 +28,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **schip en bronnen** (Arjen): bij Schip "Kruiphoogte max (+mast) (m)" en "Kruiphoogte gestreken (m)",
+  zonder opmerking over een leeg vak. Op Uitleg onder Bronnen "Bediening bruggen en sluizen": per brug en sluis op de
+  geplande route een link naar de objectpagina op vaarweginformatie.nl (BRIDGE/LOCK + VIN-nummer: bedientijden,
+  marifoon, berichten), plus de berichten aan de scheepvaart. Havenbron (OpenStreetMap) zonder link.
 - 08-12-2026: **schip: eenheid en schrikhoogte** (Arjen): bij Schip een keuzeknop kn / km/h voor alle snelheden op de
   pagina (schip, gemiddelde stroom, reisplan, bootje, getallen op de stroomkaart, wat-als ±1 in die eenheid); wind blijft
   in kn en Bft. Schrikhoogte bij het schip voor stil water (vast peil: kanaalpeil of geen getijstation) en getijdewater;

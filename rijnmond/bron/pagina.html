@@ -129,8 +129,8 @@
         <button type="button" class="knop stil klein" id="schipWeg" data-t="verwijder">Verwijderen</button></div>
       <div class="velden">
         <label><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label>
-        <label><span data-t="hoogte">Kruiphoogte (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
-        <label><span data-t="hoogteGestreken">Kruiphoogte met gestreken mast (m, leeg = n.v.t.)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
+        <label><span data-t="hoogte">Kruiphoogte max (+mast) (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
+        <label><span data-t="hoogteGestreken">Kruiphoogte gestreken (m)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
         <label><span data-t="schrikStil">Schrikhoogte stil water (cm)</span> <input type="number" id="sSchrikStil" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
         <label><span data-t="schrikGetij">Schrikhoogte getijdewater (cm)</span> <input type="number" id="sSchrikGetij" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
         <label><span data-t="diepgang">Diepgang (m)</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6" class="kort"></label>
@@ -167,6 +167,8 @@
     <div class="paneel tekst">
       <h2 data-t="bronnen">Bronnen</h2>
       <div id="versheid"></div>
+      <h3 data-t="bediening">Bediening bruggen en sluizen</h3>
+      <div id="bedieningLijst"></div>
       <h3 data-t="herkomst">Herkomst en licenties</h3>
       <div id="bronnenLijst"></div>
     </div>

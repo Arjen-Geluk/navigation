@@ -24,7 +24,7 @@ const BRONNEN = [
   { naam: 'Waterstanden (gemeten, verwachting, astronomisch)', eigenaar: 'Rijkswaterstaat', link: 'https://waterinfo.rws.nl', via: 'RWsOS-API rwsos.rws.nl/wb-api', licentie: 'open data (CC0)' },
   { naam: 'Stroming en waterstand per rivierkilometer: model Rijn-Maasmonding (fews_rmm_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
   { naam: 'Vaarwegen, bruggen (doorvaarthoogte), sluizen, bedientijden, marifoon, jachthavens, havens en ligplaatsen (maximale lengte), vaarwegdiepte', eigenaar: 'Rijkswaterstaat, vaarweginformatie.nl (FIS)', link: 'https://www.vaarweginformatie.nl', via: 'FIS-dataservice 1.3', licentie: 'open data (CC0)' },
-  { naam: 'Havens en ligplaatsen met maximale lengte (aanvulling op VIN: jachthavens, havens, ligplaatsen)', eigenaar: '© OpenStreetMap-bijdragers', link: 'https://www.openstreetmap.org/copyright', via: 'Overpass API (maxlength), statisch in de pagina', licentie: 'ODbL 1.0' },
+  { naam: 'Havens en ligplaatsen met maximale lengte (aanvulling op VIN: jachthavens, havens, ligplaatsen)', eigenaar: '© OpenStreetMap-bijdragers', link: null, via: 'Overpass API (maxlength), statisch in de pagina', licentie: 'ODbL 1.0' },
   { naam: 'Windverwachting', eigenaar: 'Open-Meteo', link: 'https://open-meteo.com', via: 'api.open-meteo.com', licentie: 'CC BY 4.0' },
   { naam: 'Kaart', eigenaar: 'Esri (World Topo Map)', link: 'https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f', via: 'kaarttegels', licentie: '© Esri' },
   { naam: 'Kaartbibliotheek', eigenaar: 'Leaflet', link: 'https://leafletjs.com', via: 'inline in de pagina', licentie: 'BSD-2' },
@@ -32,8 +32,22 @@ const BRONNEN = [
     eigenaar: 'Rijkswaterstaat (gegevens), eigen bewerking', link: 'https://noos.matroos.rws.nl', via: 'gegevens/atlas.json, statisch in de pagina', licentie: 'open data (CC0); bewerking CC BY-NC-ND 4.0' }] : [])
 ];
 function dagTekst(iso) { const l = lokaal(Date.parse(iso)); return `${l.d}-${l.m}-${l.j}`; }
+// Bediening bruggen en sluizen (verzoek Arjen 08-12-2026): per brug en sluis op de geplande route een link naar de pagina
+// op vaarweginformatie.nl met bedientijden, openingen, marifoon en berichten (op het VIN-nummer)
+const vinPagina = k => `https://www.vaarweginformatie.nl/frp/main/#/geo/detail/${k.soort === 'sluis' ? 'LOCK' : 'BRIDGE'}/${k.vin}`;
+function toonBediening() {
+  const nl = TAAL === 'nl', ids = [...new Set((S.route?.gebeurtenissen || []).filter(g => g.soort === 'brug' || g.soort === 'sluis').map(g => g.id))];
+  const kw = ids.map(id => NET.kunstwerken.find(k => k.id === id)).filter(k => k?.vin);
+  const soort = k => k.soort === 'sluis' ? (nl ? 'sluis' : 'lock') : (nl ? 'brug' : 'bridge');
+  $('bedieningLijst').innerHTML = (kw.length
+    ? `<p class="sub">${nl ? 'Bedientijden, openingen, marifoon en berichten op vaarweginformatie.nl, voor de bruggen en sluizen op de geplande route:' : 'Operating times, openings, VHF and notices on vaarweginformatie.nl, for the bridges and locks on the planned trip:'}</p>
+      <ul class="bedienlijst">${kw.map(k => `<li><a href="${vinPagina(k)}" target="_blank" rel="noopener">${esc(k.naam)}</a> <span class="sub">${soort(k)}${k.plaats ? ' · ' + esc(k.plaats) : ''}</span></li>`).join('')}</ul>`
+    : `<p class="sub">${nl ? 'Plan een reis: dan staan hier de bruggen en sluizen op de route, met een link naar hun bedientijden op vaarweginformatie.nl.' : 'Plan a trip to list the bridges and locks on the route here, with a link to their operating times on vaarweginformatie.nl.'}</p>`) +
+    `<p class="sub"><a href="https://www.vaarweginformatie.nl/frp/main/#/nts" target="_blank" rel="noopener">${nl ? 'vaarweginformatie.nl – berichten aan de scheepvaart (stremmingen)' : 'vaarweginformatie.nl – notices to skippers (closures)'}</a></p>`;
+}
 function toonBronnen() {
-  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.</li>`).join('')}</ul>`;
+  toonBediening();
+  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}${x.link ? `, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a>` : ''} (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.</li>`).join('')}</ul>`;
   $('uitleg').innerHTML = TAAL === 'nl' ? `<h2>Uitleg</h2>
     <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
     <h3>Zo begin je</h3>
