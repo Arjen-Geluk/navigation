@@ -222,15 +222,16 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 #kaart .kaartknop{height:44px}
 /* boven de kaart: tijdvak links, knop Stroomatlas rechts; op de kaart de tijdknoppen naast elkaar (08-12-2026) */
 .kaartkop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 8px}
-.kaartkop .kaartknop{flex:0 0 auto;height:38px}
+.kaartkop .kaartknop{flex:0 0 auto;min-height:38px;line-height:1.15}
 .tijdknoppen{display:flex;gap:6px}
 #kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px;min-width:0;flex:1 1 auto}
 .kaarttijd>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* één regel (09-12-2026); pasKaartTijd maakt de letter zo nodig kleiner */
-.legenda{font-size:12px;margin:6px 0}
-.legendarij{display:flex;flex-wrap:wrap;gap:2px 12px}
-.legendarij span{white-space:nowrap}
+.legenda{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:12px;margin:6px 0}
+.legenda>span{white-space:nowrap}
+.legenda i{height:4px}
+.linkknop{font:inherit;color:var(--accent);background:none;border:0;padding:4px 0;margin-left:auto;cursor:pointer;text-decoration:underline}
 /* Uitleg in inklapbare blokken, alleen het eerste open (09-12-2026) */
 .uitlegblok>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
 .uitlegblok>summary::-webkit-details-marker{display:none}

@@ -20,6 +20,8 @@ function maakKaart() {
   kaartRoute(); kaartHier(); toonWijs();
 }
 const kleurVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// routekleuren (tokens stroom-mee en stroom-tegen licht, kaart-route); onder ROUTE_GEEN kn heet het geen stroom
+const ROUTE_KLEUR = { mee: '#1f8a5b', tegen: '#c23a2b', geen: '#1d4fd8' }, ROUTE_GEEN = 0.2;
 // route, bruggen en sluizen (alleen met Reis weergeven aan); daarna de kaart begrenzen of op de route zetten, tijd op het vertrek
 function kaartRoute() {
   if (!K.kaart) return;
@@ -27,9 +29,18 @@ function kaartRoute() {
   const h = S.route;
   if (h && A.reis) {
     K.route = L.layerGroup().addTo(K.kaart); K.kw = L.layerGroup().addTo(K.kaart);
-    // de route als dunne rode lijn (verzoek Arjen 08-12-2026); de stroom staat in de pijlen en bij het bootje.
-    // Vaste kleur (token atlas-reis): de kaartondergrond is altijd licht.
-    L.polyline(h.spoor.map(p => naarLL(p[1]).reverse()), { color: '#c23a2b', weight: 3, opacity: 0.9 }).addTo(K.route);
+    // de route gekleurd naar de stroom ter plekke (verzoek Arjen 09-12-2026): groen = mee, rood = tegen, blauw = geen
+    // (minder dan 0,2 kn, of onbekend). Per stuk van het spoor (p[2] = stroom langs de koers in m/s over het stuk dat in
+    // p eindigt); opeenvolgende stukken van dezelfde soort worden één lijn. Vaste kleuren: de kaartondergrond is altijd licht.
+    const soortVan = c => c >= ROUTE_GEEN * KN ? 'mee' : c <= -ROUTE_GEEN * KN ? 'tegen' : 'geen';
+    let stuk = null;
+    for (let i = 1; i < h.spoor.length; i++) {
+      const p = h.spoor[i - 1][1], q = h.spoor[i][1];
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1) continue;   // stilstaan (wachten, begin van een traject): geen stuk
+      const sl = soortVan(h.spoor[i][2]), a = naarLL(p).reverse(), b = naarLL(q).reverse();
+      if (stuk && stuk.sl === sl) stuk.pt.push(b); else { stuk && L.polyline(stuk.pt, { color: ROUTE_KLEUR[stuk.sl], weight: 4, opacity: 0.95 }).addTo(K.route); stuk = { sl, pt: [a, b] }; }
+    }
+    if (stuk) L.polyline(stuk.pt, { color: ROUTE_KLEUR[stuk.sl], weight: 4, opacity: 0.95 }).addTo(K.route);
     for (const g of (S.relevant?.tonen || h.gebeurtenissen)) {
       if (!g.ll) continue;
       const [k, woord] = kaartStatus(g);

@@ -901,15 +901,16 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 #kaart .kaartknop{height:44px}
 /* boven de kaart: tijdvak links, knop Stroomatlas rechts; op de kaart de tijdknoppen naast elkaar (08-12-2026) */
 .kaartkop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 8px}
-.kaartkop .kaartknop{flex:0 0 auto;height:38px}
+.kaartkop .kaartknop{flex:0 0 auto;min-height:38px;line-height:1.15}
 .tijdknoppen{display:flex;gap:6px}
 #kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px;min-width:0;flex:1 1 auto}
 .kaarttijd>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* één regel (09-12-2026); pasKaartTijd maakt de letter zo nodig kleiner */
-.legenda{font-size:12px;margin:6px 0}
-.legendarij{display:flex;flex-wrap:wrap;gap:2px 12px}
-.legendarij span{white-space:nowrap}
+.legenda{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:12px;margin:6px 0}
+.legenda>span{white-space:nowrap}
+.legenda i{height:4px}
+.linkknop{font:inherit;color:var(--accent);background:none;border:0;padding:4px 0;margin-left:auto;cursor:pointer;text-decoration:underline}
 /* Uitleg in inklapbare blokken, alleen het eerste open (09-12-2026) */
 .uitlegblok>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
 .uitlegblok>summary::-webkit-details-marker{display:none}
@@ -1050,9 +1051,8 @@ footer{padding-bottom:24px}
       <div class="kaartkop"><div id="schuiftijd" class="kaarttijd num"></div><button type="button" class="kaartknop" id="atlasKnop" hidden></button></div>
       <div class="tijdknoppen" id="tijdknoppen"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="kaartknop" id="kaartNu">Nu</button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div>
       <div id="kaart"></div>
-      <!-- legenda op twee regels (voorstel, akkoord Arjen 09-12-2026): stroom en getij; route en status bij een reis -->
-      <div class="legenda"><div class="legendarij"><span><i style="background:#0b4f8a;height:3px"></i> <span data-t="atlasSnel">sneller = harder stroom</span></span><span><i style="background:#7fa6cc;height:3px"></i> <span data-t="atlasGrof">lichter = onzeker</span></span><span><b class="getijteken" style="color:#b5480f">▲</b> <span data-t="getijHW">HW</span></span><span><b class="getijteken" style="color:#1f7a7a">▼</b> <span data-t="getijLW">LW</span></span></div>
-        <div class="legendarij alleenReis"><span><i style="background:#c23a2b;height:3px"></i> route</span><span><span class="st groen"></span><span data-t="kwGroen">vrij</span></span><span><span class="st oranje"></span><span data-t="kwOranje">opening/wachten</span></span><span><span class="st rood"></span><span data-t="kwRood">niet/onbekend</span></span></div></div>
+      <!-- legenda klein, één regel (verzoek Arjen 09-12-2026); de volledige uitleg staat op het tabblad Uitleg -->
+      <div class="legenda"><span><b class="getijteken" style="color:#b5480f">▲</b> HW</span><span><b class="getijteken" style="color:#1f7a7a">▼</b> LW</span><span class="alleenReis"><i style="background:#1f8a5b"></i> <span data-t="routeMee">mee</span></span><span class="alleenReis"><i style="background:#c23a2b"></i> <span data-t="routeTegen">tegen</span></span><span class="alleenReis"><i style="background:#1d4fd8"></i> <span data-t="routeGeen">geen</span></span><button type="button" class="linkknop" id="legendaUitleg" data-t="legendaMeer">uitleg ›</button></div>
     </div>
   </section>
 
@@ -2161,7 +2161,7 @@ const TEKSTEN = {
     modusAankomst: 'Aankomen vóór', tijdstip: 'Tijdstip', nu: 'Nu', bereken: 'Bereken', waarschuwingen: 'Waarschuwingen',
     periode: 'Periode', groen: 'groen: goed', oranje: 'oranje: haalbaar met opening/wachten',
     rood: 'rood: niet haalbaar', bruggenSluizen: 'Bruggen en sluizen', agenda: 'Herinnering in agenda (.ics)', deelReis: 'Reis delen',
-    tijdlijn: 'Reisplan', stroomMee: 'stroom mee', stroomTegen: 'stroom tegen', stroomGeen: 'geen of onbekende stroom', kwGroen: 'vrij',
+    tijdlijn: 'Reisplan', stroomMee: 'stroom mee', stroomTegen: 'stroom tegen', stroomGeen: 'geen of onbekende stroom', routeMee: 'mee', routeTegen: 'tegen', routeGeen: 'geen', legendaMeer: 'uitleg ›', kwGroen: 'vrij',
     kwOranje: 'opening/wachten', kwRood: 'niet/onbekend', opKaart: '📍 op de kaart', modusVensters: 'Vertrekvensters', dag: 'Dag', vandaag: 'Vandaag',
     gekozenVertrek: 'Gekozen vertrek', eerderLater: 'Vertrek eerder of later', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
     schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Kruiphoogte max (+mast) (m)',
@@ -2183,7 +2183,7 @@ const TEKSTEN = {
     modusAankomst: 'Arrive before', tijdstip: 'Time', nu: 'Now', bereken: 'Calculate', waarschuwingen: 'Warnings',
     periode: 'Period', groen: 'green: good', oranje: 'orange: possible with opening/waiting',
     rood: 'red: not possible', bruggenSluizen: 'Bridges and locks', agenda: 'Calendar reminder (.ics)', deelReis: 'Share trip',
-    tijdlijn: 'Passage plan', stroomMee: 'fair current', stroomTegen: 'foul current', stroomGeen: 'no or unknown current', kwGroen: 'clear',
+    tijdlijn: 'Passage plan', stroomMee: 'fair current', stroomTegen: 'foul current', stroomGeen: 'no or unknown current', routeMee: 'fair', routeTegen: 'foul', routeGeen: 'none', legendaMeer: 'help ›', kwGroen: 'clear',
     kwOranje: 'opening/waiting', kwRood: 'impassable/unknown', opKaart: '📍 on the map', modusVensters: 'Departure windows', dag: 'Day', vandaag: 'Today',
     gekozenVertrek: 'Chosen departure', eerderLater: 'Depart earlier or later', terugNaarVenster: 'back to the window', watAls: 'What if, speed:', lengte: 'Length (m)', breedte: 'Beam (m)',
     schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft max (+mast) (m)',
@@ -2943,6 +2943,8 @@ function maakKaart() {
   kaartRoute(); kaartHier(); toonWijs();
 }
 const kleurVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// routekleuren (tokens stroom-mee en stroom-tegen licht, kaart-route); onder ROUTE_GEEN kn heet het geen stroom
+const ROUTE_KLEUR = { mee: '#1f8a5b', tegen: '#c23a2b', geen: '#1d4fd8' }, ROUTE_GEEN = 0.2;
 // route, bruggen en sluizen (alleen met Reis weergeven aan); daarna de kaart begrenzen of op de route zetten, tijd op het vertrek
 function kaartRoute() {
   if (!K.kaart) return;
@@ -2950,9 +2952,18 @@ function kaartRoute() {
   const h = S.route;
   if (h && A.reis) {
     K.route = L.layerGroup().addTo(K.kaart); K.kw = L.layerGroup().addTo(K.kaart);
-    // de route als dunne rode lijn (verzoek Arjen 08-12-2026); de stroom staat in de pijlen en bij het bootje.
-    // Vaste kleur (token atlas-reis): de kaartondergrond is altijd licht.
-    L.polyline(h.spoor.map(p => naarLL(p[1]).reverse()), { color: '#c23a2b', weight: 3, opacity: 0.9 }).addTo(K.route);
+    // de route gekleurd naar de stroom ter plekke (verzoek Arjen 09-12-2026): groen = mee, rood = tegen, blauw = geen
+    // (minder dan 0,2 kn, of onbekend). Per stuk van het spoor (p[2] = stroom langs de koers in m/s over het stuk dat in
+    // p eindigt); opeenvolgende stukken van dezelfde soort worden één lijn. Vaste kleuren: de kaartondergrond is altijd licht.
+    const soortVan = c => c >= ROUTE_GEEN * KN ? 'mee' : c <= -ROUTE_GEEN * KN ? 'tegen' : 'geen';
+    let stuk = null;
+    for (let i = 1; i < h.spoor.length; i++) {
+      const p = h.spoor[i - 1][1], q = h.spoor[i][1];
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1) continue;   // stilstaan (wachten, begin van een traject): geen stuk
+      const sl = soortVan(h.spoor[i][2]), a = naarLL(p).reverse(), b = naarLL(q).reverse();
+      if (stuk && stuk.sl === sl) stuk.pt.push(b); else { stuk && L.polyline(stuk.pt, { color: ROUTE_KLEUR[stuk.sl], weight: 4, opacity: 0.95 }).addTo(K.route); stuk = { sl, pt: [a, b] }; }
+    }
+    if (stuk) L.polyline(stuk.pt, { color: ROUTE_KLEUR[stuk.sl], weight: 4, opacity: 0.95 }).addTo(K.route);
     for (const g of (S.relevant?.tonen || h.gebeurtenissen)) {
       if (!g.ll) continue;
       const [k, woord] = kaartStatus(g);
@@ -3180,7 +3191,7 @@ function tekenKaartTijd() {
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
-  if (knop) { knop.hidden = !h; knop.textContent = A.reis ? (nl ? 'Stroomatlas' : 'Current atlas') : (nl ? '+ Reis' : '+ Trip'); }
+  if (knop) { knop.hidden = !h; knop.innerHTML = A.reis ? (nl ? 'Stroom-<br>atlas' : 'Current<br>atlas') : (nl ? '+ Reis' : '+ Trip'); }   // atlas op twee regels: smaller (09-12-2026)
   $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
@@ -3603,7 +3614,7 @@ function toonBronnen() {
     </details>
     <details class="uitlegblok"><summary><h3>Goed om te weten</h3></summary>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding. Gaat een brug op vaste tijden open en daarbuiten op verzoek (zoals de Spoorbrug Dordrecht), dan staat de aanvraag alleen bij een opening op verzoek.</li>
-    <li><b>Kaart</b>: de stroming uit de stroomatlas als <b>stromende lijntjes</b>, per half uur: hoe sneller de lijntjes lopen, hoe harder de stroom; lichter waar de atlas onzeker is. Langs de rivieren staan de snelheden in getallen. De <b>driehoekjes</b> (▲ hoogwater, ▼ laagwater) laten zien waar het op dat moment hoogwater of laagwater is; met ▶ zie je ze vloeiend de rivier op lopen (het getij loopt alleen landinwaarts; het volgende hoogwater komt ruim 12 uur later weer bij zee binnen). Met een geplande reis zie je ook de route en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> zie je alleen de stroming rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
+    <li id="uitlegKaart"><b>Kaart</b>: de stroming uit de stroomatlas als <b>stromende lijntjes</b> (blauw), per half uur: hoe sneller de lijntjes lopen, hoe harder de stroom; lichter blauw waar de atlas onzeker is (grove schatting of ondergrens). Langs de rivieren staan de snelheden in getallen. De <b>driehoekjes</b> (▲ hoogwater, ▼ laagwater) laten zien waar het op dat moment hoogwater of laagwater is; met ▶ zie je ze vloeiend de rivier op lopen (het getij loopt alleen landinwaarts; het volgende hoogwater komt ruim 12 uur later weer bij zee binnen). Met een geplande reis zie je ook de route, gekleurd naar de stroom (groen = stroom mee, rood = stroom tegen, blauw = geen stroom: minder dan 0,2 kn), en het bootje. De <b>bolletjes</b> bij bruggen en sluizen: groen = vrij, oranje = opening of wachten, rood = onbekend of niet te passeren; tik erop voor de details. Het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> zie je alleen de stroming rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
     <li><b>Schrikhoogte</b> (vinkje op Reis): rekenen met extra ruimte onder bruggen, de schrikhoogte voor stil water en voor getijdewater die je bij Schip invult. Zonder vinkje is de marge 0.</li>
     <li><b>Brugbediening</b> (vinkje op Reis, aan): bruggen mogen open. Zet je het uit, dan rekent de tool alleen met onder de dichte brug door, en wacht hij zo nodig op lager water. Het vinkje staat er niet als je met staande mast rekent terwijl je die kunt strijken.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> (Reisplan) een hele reis.</li>
@@ -3628,7 +3639,7 @@ function toonBronnen() {
     </details>
     <p>Werkt zonder internet: de pagina en de laatst opgehaalde gegevens blijven bewaard (de datum staat bovenaan). Op de telefoon: "Toevoegen aan beginscherm".</p>`
     : `<h2>Help</h2><p>The tool computes the fastest passage over the fairway network around Rotterdam, with the current along the fairway and waiting at bridges and locks.</p>
-    <details class="uitlegblok" open><summary><h3>Getting started</h3></summary><p>Choose your vessel at the top (vessels from the harbour are listed; fill in missing details once under Vessel — they stay in your own browser). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use the pin 📍 next to From or To to pick a point yourself and save it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing lines (the faster they move, the stronger the current), the speeds as numbers and the high- and low-water triangles (▲ high, ▼ low water). Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p></details>
+    <details class="uitlegblok" open><summary><h3>Getting started</h3></summary><p>Choose your vessel at the top (vessels from the harbour are listed; fill in missing details once under Vessel — they stay in your own browser). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use the pin 📍 next to From or To to pick a point yourself and save it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing blue lines (the faster they move, the stronger the current; lighter = uncertain), the speeds as numbers, the high- and low-water triangles (▲ high, ▼ low water), the route coloured by the current (green = fair, red = foul, blue = none, under 0.2 kn) and the bridges and locks as dots (green = clear, orange = opening or waiting, red = unknown or impassable). Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p></details>
     <details class="uitlegblok"><summary><h3>How it computes</h3></summary><p>Bridge clearance = bridge underside (m NAP) − local water level (m NAP), with <b>no margin</b> unless you tick <i>Safety clearance</i> (Trip; values for still and tidal water under Vessel): the clearance shown in cm is what remains, the skipper decides. Untick <i>Bridge operation</i> (Trip) to calculate without bridge openings: then only waiting for lower water counts. Water level: measured until now, then forecast, then astronomical. Current: RWS Rhine-Meuse estuary model (about 7 days ahead); beyond that a current atlas derived from RWS model runs (HW−6 … HW+6 Hoek van Holland, spring and neap; rough on the Nieuwe Waterweg, Hartelkanaal and Spui; on the Lek, Hollandsche IJssel and Beneden Merwede not independently tested; on the Boven and Nieuwe Merwede a lower bound: tide at low river discharge, with higher discharge the current downstream is 0.5–1 kn or more stronger). The trip plan shows which one was used. Each departure also shows its time relative to high water Hoek van Holland. This is an aid, not a replacement for your own checks on board; official notices to skippers always prevail.</p></details>`;
 }
 
@@ -3662,6 +3673,8 @@ function koppel() {
   $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); if (S.gekozen) rekenGekozen(); };
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
+  // legenda op de kaart → de uitleg over de kaart (09-12-2026)
+  $('legendaUitleg').onclick = () => { toonTab('bronnen'); const li = $('uitlegKaart'); if (li) { li.closest('details').open = true; li.scrollIntoView({ block: 'start' }); } };
   $('bereken').onclick = () => bereken();
   $('modus').onchange = toonModus;
   $('van').addEventListener('change', verbergStartPoort);

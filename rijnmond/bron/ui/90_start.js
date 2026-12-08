@@ -27,6 +27,8 @@ function koppel() {
   $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); if (S.gekozen) rekenGekozen(); };
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
+  // legenda op de kaart → de uitleg over de kaart (09-12-2026)
+  $('legendaUitleg').onclick = () => { toonTab('bronnen'); const li = $('uitlegKaart'); if (li) { li.closest('details').open = true; li.scrollIntoView({ block: 'start' }); } };
   $('bereken').onclick = () => bereken();
   $('modus').onchange = toonModus;
   $('van').addEventListener('change', verbergStartPoort);
