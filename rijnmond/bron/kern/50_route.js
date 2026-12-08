@@ -61,9 +61,10 @@ function passeerBrug(net, omg, k, t, ctx) {
   return { t: c.t, item: { ...basis, ...c, tAf: c.t, vrijNu: vrij, hRef, wacht: c.t - t } };
 }
 
-// Vaarwegen voor "via": de stukken langer dan 1,5 km; bij een korte tocht zonder zo'n stuk de langste vaarweg.
+// Vaarwegen voor "via": de stukken langer dan 1,5 km, zonder dezelfde naam twee keer achter elkaar; bij een korte tocht
+// zonder zo'n stuk de langste vaarweg.
 function viaNamen(trajecten) {
-  const lang = trajecten.filter(t => t.afst > 1500).map(t => t.naam);
+  const lang = trajecten.filter(t => t.afst > 1500).map(t => t.naam).filter((n, i, a) => n !== a[i - 1]);
   return lang.length || !trajecten.length ? lang : [trajecten.reduce((a, b) => b.afst > a.afst ? b : a).naam];
 }
 

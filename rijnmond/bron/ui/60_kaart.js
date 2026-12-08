@@ -68,7 +68,7 @@ function kaartKlik(ll) {
   const p = naarXY(ll), lengte = actiefSchip().lengte;
   let beste = null;
   for (const h of PLAATSEN) {
-    if (h.groep !== 'plaats' && !havenPast(h, lengte)) continue;
+    if (h.groep === 'poort' || (h.groep !== 'plaats' && !havenPast(h, lengte))) continue;
     const q = naarXY(h.ll), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (d <= WIJS_HAVEN && (!beste || d < beste.d)) beste = { id: h.id, d, ll: h.ll };
   }
