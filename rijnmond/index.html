@@ -904,6 +904,9 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
 .bootje{background:var(--accent);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0006}
 
+/* HW/LW op de kaart als driehoekje (09-12-2026): punt omhoog = hoogwater, punt omlaag = laagwater */
+.leaflet-marker-icon.getijpunt{background:none;border:0}
+.legenda .getijteken{font-size:13px;line-height:1}
 /* ---- schip en bronnen ---- */
 dl.gegevens{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:6px 0}
 dl.gegevens dt{font-weight:600}dl.gegevens dd{margin:0}
@@ -1031,7 +1034,7 @@ footer{padding-bottom:24px}
       <div class="kaartkop"><div id="schuiftijd" class="kaarttijd num"></div><button type="button" class="kaartknop" id="atlasKnop" hidden></button></div>
       <div class="tijdknoppen" id="tijdknoppen"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="kaartknop" id="kaartNu">Nu</button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div>
       <div id="kaart"></div>
-      <div class="legenda"><span><i style="background:#0b2545;height:3px"></i> <span data-t="atlasSnel">lijntjes stromen mee: donkerder = sneller</span></span><span><i style="background:#6f93b8;height:3px"></i> <span data-t="atlasGrof">lichter = grote foutmarge of ondergrens</span></span><span><i style="background:#b5480f;height:4px"></i> <span data-t="getijHW">hoogwater</span></span><span><i style="background:#1f7a7a;height:4px"></i> <span data-t="getijLW">laagwater</span></span>
+      <div class="legenda"><span><i style="background:#0b2545;height:3px"></i> <span data-t="atlasSnel">lijntjes stromen mee: donkerder = sneller</span></span><span><i style="background:#6f93b8;height:3px"></i> <span data-t="atlasGrof">lichter = grote foutmarge of ondergrens</span></span><span><b class="getijteken" style="color:#b5480f">▲</b> <span data-t="getijHW">hoogwater</span></span><span><b class="getijteken" style="color:#1f7a7a">▼</b> <span data-t="getijLW">laagwater</span></span>
         <span class="alleenReis"><i style="background:#c23a2b;height:3px"></i> route</span>
         <span class="alleenReis"><span class="st groen"></span><span data-t="kwGroen">brug/sluis: vrij</span></span><span class="alleenReis"><span class="st oranje"></span><span data-t="kwOranje">opening of wachten</span></span><span class="alleenReis"><span class="st rood"></span><span data-t="kwRood">onbekend of niet te passeren</span></span></div>
     </div>
@@ -3053,7 +3056,7 @@ function kaartGrens() {
 
 // ---- tijd: A.t, met het dichtstbijzijnde HW Hoek van Holland (astronomisch) in A.hw ----
 function kaartTijd(t) {
-  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
+  A.t = t; A.tGezet = performance.now(); A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
   tekenKaartTijd();
 }
 // HW Hoek van Holland waar de tekst naar verwijst (verzoek Arjen 08-12-2026): na een HW blijft dat HW het ijkpunt tot het
@@ -3090,7 +3093,9 @@ function speel(aan = !A.speel) {
   if (aan) {
     if (reisAan() && A.t >= S.route.aankomst) kaartTijd(S.route.vertrek);
     A.speel = setInterval(() => { if (reisAan() && A.t >= S.route.aankomst) return speel(false); kaartStap(1); }, SPEEL_MS);
+    A.tGezet = performance.now();
   }
+  getijAnimatie();   // HW- en LW-lijnen lopen vloeiend mee tussen de halve uren
   const b = $('kaartSpeel'); if (b) { b.textContent = A.speel ? '⏸' : '▶'; b.setAttribute('aria-label', A.speel ? (TAAL === 'nl' ? 'stoppen' : 'pause') : (TAAL === 'nl' ? 'afspelen' : 'play')); }
 }
 // de reis is de standaard (route, bootje en stroompijlen); knop Alleen stroomatlas (aan/uit): alleen de pijlen, kaart begrensd
@@ -3360,19 +3365,45 @@ function getijFronten(t, soort) {
   return uit;
 }
 
-function tekenGetijlijnen() {
-  if (!K.kaart || !S.omg || A.t == null) return;
-  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); K.kaart.on('zoomend', tekenGetijlijnen); }
-  GL.laag.clearLayers();
-  const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse();
+// Driehoekje in plaats van een bolletje (verzoek Arjen 09-12-2026): punt omhoog = hoogwater, punt omlaag = laagwater
+const glIcoon = soort => L.divIcon({ className: 'getijpunt', iconSize: [16, 14], iconAnchor: [8, 7],
+  html: `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${soort === 'hw' ? 'M8 1 L15 13 L1 13 Z' : 'M8 13 L15 1 L1 1 Z'}" fill="${GL_KLEUR[soort]}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>` });
+
+// Tekenen op tijdstip t. De lijnen en driehoekjes blijven bestaan en schuiven alleen op (per front een sleutel), zodat ze
+// bij afspelen vloeiend over de rivier lopen in plaats van per half uur te springen (verzoek Arjen 09-12-2026).
+function tekenGetijOp(t) {
+  if (!K.kaart || !S.omg || t == null) return;
+  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); GL.items = new Map(); K.kaart.on('zoomend', () => tekenGetijOp(GL.t)); }
+  GL.t = t;
+  const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse(), gezien = new Set();
   const half = GL_HALF_PX * 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 ** K.kaart.getZoom());   // m
-  for (const soort of ['hw', 'lw']) for (const f of getijFronten(A.t, soort)) {
-    const [rx, ry] = f.r, a = [f.xy[0] - ry * half, f.xy[1] + rx * half], b = [f.xy[0] + ry * half, f.xy[1] - rx * half];
-    const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
-    L.polyline([ll(a), ll(b)], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag);
-    L.circleMarker(ll(f.xy), { radius: 5, color: '#fff', weight: 2, fillColor: GL_KLEUR[soort], fillOpacity: 1 }).bindTooltip(tip).addTo(GL.laag);
+  for (const soort of ['hw', 'lw']) for (const f of getijFronten(t, soort)) {
+    const sl = `${soort}|${f.van}|${f.naar}|${f.tA}`; gezien.add(sl);
+    const [rx, ry] = f.r, a = ll([f.xy[0] - ry * half, f.xy[1] + rx * half]), b = ll([f.xy[0] + ry * half, f.xy[1] - rx * half]);
+    let it = GL.items.get(sl);
+    if (!it) {
+      const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
+      it = { lijn: L.polyline([a, b], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag),
+        punt: L.marker(ll(f.xy), { icon: glIcoon(soort), keyboard: false }).bindTooltip(tip).addTo(GL.laag) };
+      GL.items.set(sl, it);
+    } else { it.lijn.setLatLngs([a, b]); it.punt.setLatLng(ll(f.xy)); }
   }
+  for (const [sl, it] of GL.items) if (!gezien.has(sl)) { GL.laag.removeLayer(it.lijn); GL.laag.removeLayer(it.punt); GL.items.delete(sl); }
 }
+// Bij afspelen loopt de getijtijd elk beeldje mee van het getoonde halfuur naar het volgende; anders staat hij op A.t
+function getijAnimatie() {
+  cancelAnimationFrame(GL.raf); GL.raf = null;
+  if (!A.speel) return tekenGetijOp(A.t);
+  const stap = () => {
+    if (!A.speel) { GL.raf = null; return tekenGetijOp(A.t); }
+    let t = A.t + Math.min(1, (performance.now() - (A.tGezet ?? 0)) / SPEEL_MS) * HALF;
+    if (reisAan()) t = Math.min(t, S.route.aankomst);
+    if (document.visibilityState === 'visible') tekenGetijOp(t);
+    GL.raf = requestAnimationFrame(stap);
+  };
+  GL.raf = requestAnimationFrame(stap);
+}
+function tekenGetijlijnen() { getijAnimatie(); }
 
 // ---- bron/ui/80_schip.js ----
 // Schip invoeren en bewaren (alleen in deze browser), deellink en stremmingen.
@@ -3544,7 +3575,7 @@ function toonBronnen() {
       <li><b>Reisplan</b>: de tijdlijn met de stroming per stuk en elke brug en sluis, met <i>Herinnering in agenda</i> en <i>Reis delen</i>.</li></ul></li></ol>
     <h3>Goed om te weten</h3>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding. Gaat een brug op vaste tijden open en daarbuiten op verzoek (zoals de Spoorbrug Dordrecht), dan staat de aanvraag alleen bij een opening op verzoek.</li>
-    <li><b>Kaart</b>: de stroming uit de stroomatlas als <b>stromende lijntjes</b>, per half uur: hoe sneller de stroom, hoe sneller en donkerder de lijntjes; lichter waar de atlas onzeker is. Langs de rivieren staan de snelheden in getallen. De <b>hoogwater- en laagwaterlijnen</b> (een streep met een stip) laten zien waar het op dat moment hoogwater of laagwater is. Met een geplande reis zie je ook de route en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> zie je alleen de stroming rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
+    <li><b>Kaart</b>: de stroming uit de stroomatlas als <b>stromende lijntjes</b>, per half uur: hoe sneller de stroom, hoe sneller en donkerder de lijntjes; lichter waar de atlas onzeker is. Langs de rivieren staan de snelheden in getallen. De <b>hoogwater- en laagwaterlijnen</b> (een streep met een driehoekje: ▲ hoogwater, ▼ laagwater) laten zien waar het op dat moment hoogwater of laagwater is; met ▶ zie je ze vloeiend de rivier op lopen. Met een geplande reis zie je ook de route en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> zie je alleen de stroming rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
     <li><b>Schrikhoogte</b> (vinkje op Reis): rekenen met extra ruimte onder bruggen, de schrikhoogte voor stil water en voor getijdewater die je bij Schip invult. Zonder vinkje is de marge 0.</li>
     <li><b>Brugbediening</b> (vinkje op Reis, aan): bruggen mogen open. Zet je het uit, dan rekent de tool alleen met onder de dichte brug door, en wacht hij zo nodig op lager water. Het vinkje staat er niet als je met staande mast rekent terwijl je die kunt strijken.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> (Reisplan) een hele reis.</li>

@@ -33,6 +33,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **HW/LW op de kaart** (Arjen): driehoekje in plaats van bolletje (▲ hoogwater, ▼ laagwater, ook in de
+  legenda); bij afspelen (▶) lopen de lijnen vloeiend mee tussen de halve uren (`getijAnimatie`: per beeldje de getijtijd
+  tussen dit en het volgende halfuur; lijnen en driehoekjes blijven bestaan en schuiven op).
 - 09-12-2026: **Reis en Schip compact** (schets akkoord Arjen): Waarheen met snelkeuzes, Van/Naar met speldje 📍 en
   wisselknop ⇅, schakelaars Gestreken mast / Schrikhoogte / Brugbediening op één regel, rekenwijze + Bereken met de dag
   (‹ datum ›) eronder; knop Vandaag vervalt. Op 375 px beginnen de vensters ruim 200 px hoger. Schip in groepjes:

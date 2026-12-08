@@ -64,16 +64,42 @@ function getijFronten(t, soort) {
   return uit;
 }
 
-function tekenGetijlijnen() {
-  if (!K.kaart || !S.omg || A.t == null) return;
-  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); K.kaart.on('zoomend', tekenGetijlijnen); }
-  GL.laag.clearLayers();
-  const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse();
+// Driehoekje in plaats van een bolletje (verzoek Arjen 09-12-2026): punt omhoog = hoogwater, punt omlaag = laagwater
+const glIcoon = soort => L.divIcon({ className: 'getijpunt', iconSize: [16, 14], iconAnchor: [8, 7],
+  html: `<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="${soort === 'hw' ? 'M8 1 L15 13 L1 13 Z' : 'M8 13 L15 1 L1 1 Z'}" fill="${GL_KLEUR[soort]}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>` });
+
+// Tekenen op tijdstip t. De lijnen en driehoekjes blijven bestaan en schuiven alleen op (per front een sleutel), zodat ze
+// bij afspelen vloeiend over de rivier lopen in plaats van per half uur te springen (verzoek Arjen 09-12-2026).
+function tekenGetijOp(t) {
+  if (!K.kaart || !S.omg || t == null) return;
+  if (!GL.laag) { GL.laag = L.layerGroup().addTo(K.kaart); GL.items = new Map(); K.kaart.on('zoomend', () => tekenGetijOp(GL.t)); }
+  GL.t = t;
+  const nl = TAAL === 'nl', ll = xy => naarLL(xy).reverse(), gezien = new Set();
   const half = GL_HALF_PX * 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 ** K.kaart.getZoom());   // m
-  for (const soort of ['hw', 'lw']) for (const f of getijFronten(A.t, soort)) {
-    const [rx, ry] = f.r, a = [f.xy[0] - ry * half, f.xy[1] + rx * half], b = [f.xy[0] + ry * half, f.xy[1] - rx * half];
-    const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
-    L.polyline([ll(a), ll(b)], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag);
-    L.circleMarker(ll(f.xy), { radius: 5, color: '#fff', weight: 2, fillColor: GL_KLEUR[soort], fillOpacity: 1 }).bindTooltip(tip).addTo(GL.laag);
+  for (const soort of ['hw', 'lw']) for (const f of getijFronten(t, soort)) {
+    const sl = `${soort}|${f.van}|${f.naar}|${f.tA}`; gezien.add(sl);
+    const [rx, ry] = f.r, a = ll([f.xy[0] - ry * half, f.xy[1] + rx * half]), b = ll([f.xy[0] + ry * half, f.xy[1] - rx * half]);
+    let it = GL.items.get(sl);
+    if (!it) {
+      const tip = `${soort === 'hw' ? (nl ? 'Hoogwater' : 'High water') : (nl ? 'Laagwater' : 'Low water')}: ${STATIONS.find(s => s.code === f.van).naam} ${klokH(f.tA)} → ${STATIONS.find(s => s.code === f.naar).naam} ${klokH(f.tB)}`;
+      it = { lijn: L.polyline([a, b], { color: GL_KLEUR[soort], weight: 4, opacity: 0.9 }).bindTooltip(tip).addTo(GL.laag),
+        punt: L.marker(ll(f.xy), { icon: glIcoon(soort), keyboard: false }).bindTooltip(tip).addTo(GL.laag) };
+      GL.items.set(sl, it);
+    } else { it.lijn.setLatLngs([a, b]); it.punt.setLatLng(ll(f.xy)); }
   }
+  for (const [sl, it] of GL.items) if (!gezien.has(sl)) { GL.laag.removeLayer(it.lijn); GL.laag.removeLayer(it.punt); GL.items.delete(sl); }
 }
+// Bij afspelen loopt de getijtijd elk beeldje mee van het getoonde halfuur naar het volgende; anders staat hij op A.t
+function getijAnimatie() {
+  cancelAnimationFrame(GL.raf); GL.raf = null;
+  if (!A.speel) return tekenGetijOp(A.t);
+  const stap = () => {
+    if (!A.speel) { GL.raf = null; return tekenGetijOp(A.t); }
+    let t = A.t + Math.min(1, (performance.now() - (A.tGezet ?? 0)) / SPEEL_MS) * HALF;
+    if (reisAan()) t = Math.min(t, S.route.aankomst);
+    if (document.visibilityState === 'visible') tekenGetijOp(t);
+    GL.raf = requestAnimationFrame(stap);
+  };
+  GL.raf = requestAnimationFrame(stap);
+}
+function tekenGetijlijnen() { getijAnimatie(); }
