@@ -83,6 +83,7 @@ input.kort{width:90px}
 
 /* ---- startscherm ---- */
 .startknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.velden label.speling{flex:0 0 auto}
 .dagveld{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;flex:0 0 auto}
 .velden .dagveld label,.velden label#tijdVeld{flex:0 0 auto}
 #dag{width:9.5em;min-width:9.5em}#tijdstip{width:14em;min-width:14em}
@@ -197,6 +198,7 @@ footer{padding-bottom:24px}
   .paneel{padding:12px}
   dl.gegevens{grid-template-columns:1fr}
   .knop.klein{padding:6px 10px}
+  .opbreed{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (max-width:700px){
   .regel{grid-template-columns:auto 1fr 6.5em;grid-template-areas:"tijd aan verschil" "hw hw verschil" "licht licht licht" "brug brug brug";row-gap:3px}
