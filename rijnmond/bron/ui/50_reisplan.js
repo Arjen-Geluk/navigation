@@ -92,7 +92,7 @@ function geenRouteHtml(f) {
   } else tekst = `<div>${esc(f.fout)}</div>`;
   const tip = `<div class="sub">${esc(nl ? 'Kies met de schuif een ander vertrek, of ga terug naar het venster.' : 'Pick another departure with the slider, or go back to the window.')}</div>`;
   // gekozen "zonder brugopening" (verzoek Arjen 09-12-2026): zeg het, want met opening is er misschien wel een route
-  const open = schip.zonderOpening ? `<div>${nl ? 'Gerekend <b>zonder brugopening</b>: zet dat uit op het tabblad Reis om bruggen te laten openen.' : 'Calculated <b>without bridge openings</b>: switch it off on the Trip tab to allow openings.'}</div>` : '';
+  const open = schip.zonderOpening ? `<div>${nl ? 'Gerekend <b>zonder brugbediening</b>: zet dat uit op het tabblad Reis om bruggen te laten openen.' : 'Calculated <b>without bridge operation</b>: switch it off on the Trip tab to allow openings.'}</div>` : '';
   return `<div class="melding fout" style="grid-column:1/-1">${kop}${tekst}${open}${tip}</div>`;
 }
 function toonReisplan() {
