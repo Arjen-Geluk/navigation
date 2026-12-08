@@ -55,7 +55,13 @@ function passeerBrug(net, omg, k, t, ctx) {
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
   if (tOpen != null) kies.push({ t: tOpen + OPENINGSDUUR, status: 'opening', tOpen, aanvragen: aanvraagMoment(vm, tOpen), voormelding: vm, btOnbekend, water: w });
-  if (!kies.length) return { fout: `${k.naam}: past niet (vrije hoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m) en geen opening binnen ${MAX_WACHT / UUR} uur` };
+  if (!kies.length) {
+    const geen = k.beweegbaar ? geenBedieningReden(net, k.bt, t) : null;
+    const fout = `${k.naam}: past niet (vrije hoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m) en ${geen ? 'gaat niet open: ' + geen.replace(/.$/, '') : `geen opening binnen ${MAX_WACHT / UUR} uur`}`;
+    // bij het zoeken naar de beperkende bruggen: doorvaren met een straf, zodat de route zo min mogelijk te lage bruggen neemt
+    if (ctx.hoogteStraf) return { t: t + HOOGTE_STRAF, item: { ...basis, tAf: t, status: 'tehoog', vrijNu: vrij, hRef, tekst: fout, geenBediening: geen } };
+    return { fout };
+  }
   kies.sort((a, b) => a.t - b.t);
   const c = kies[0];
   return { t: c.t, item: { ...basis, ...c, tAf: c.t, vrijNu: vrij, hRef, wacht: c.t - t } };
@@ -127,9 +133,24 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
   return { t, items, spoor, afst, stroomSom, soorten };
 }
 
+// Geen route: is de hoogte de beperkende factor? (verzoek Arjen 08-12-2026) Opnieuw rekenen waarbij een te lage brug niet
+// afsluit maar een straf van 6 uur geeft: de route met zo min mogelijk te lage bruggen. Die bruggen zijn de knelpunten
+// (vast te laag, of geen opening binnen de wachttijd). Anders null.
+const HOOGTE_STRAF = 6 * UUR;
+function hoogteOorzaak(net, omg, schip, van, naar, vertrek, opties) {
+  if (schip.hoogte == null || opties.hoogteStraf) return null;
+  const z = rekenRoute(net, omg, schip, van, naar, vertrek, { ...opties, hoogteStraf: true, maxDuur: 10 * DAG });
+  if (z.fout) return null;
+  const bruggen = z.gebeurtenissen.filter(g => g.status === 'tehoog').map(g => ({ id: g.id, naam: g.naam, ll: g.ll, hoogte: g.hRef, tekst: g.tekst, geenBediening: g.geenBediening }));
+  if (!bruggen.length) return null;
+  const H = schip.hoogte + (schip.speling || 0);
+  return { fout: `Te hoog: de doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor, bij ${bruggen.map(b => b.naam).join(', ')}`,
+    redenen: bruggen.map(b => b.tekst), hoogte: bruggen, ondiep: [] };
+}
+
 // Plek op het netwerk: { tak, s }
 function rekenRoute(net, omg, schip, van, naar, vertrek, opties = {}) {
-  const ctx = { schip, vertrek };
+  const ctx = { schip, vertrek, hoogteStraf: !!opties.hoogteStraf };
   // toestand = knoop + naam van de vaarweg waarover je aankomt (nodig voor de wisselstraf: ook het terugdraaien uit een zijtak telt)
   const toestand = new Map(), klaar = new Set(), sleutel = (u, naam) => u + '' + naam;
   const straf = (naam, z) => z && z.naam !== naam ? WISSEL_STRAF : 0;
@@ -171,7 +192,7 @@ function rekenRoute(net, omg, schip, van, naar, vertrek, opties = {}) {
       zet(v, tak.naam, r.t, k + (r.t - t) + straf(tak.naam, z), sl, { tak: ti, sA, sB, t0: t, ...r });
     }
   }
-  if (!best) return { fout: 'Geen route gevonden', redenen: [...fouten.keys()].slice(0, 6), ondiep };
+  if (!best) return hoogteOorzaak(net, omg, schip, van, naar, vertrek, opties) || { fout: 'Geen route gevonden', redenen: [...fouten.keys()].slice(0, 6), ondiep };
   let delen = best.delen;
   if (!delen) { delen = [best.laatste]; let sl = best.eind; while (sl != null) { const z = toestand.get(sl); delen.unshift(z.deel); sl = z.van; } }
   return maakReisplan(net, omg, schip, vertrek, best.t, delen, { ondiep });

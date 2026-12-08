@@ -23,6 +23,12 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **hoogte als beperkende factor** (Arjen): geen route omdat het schip te hoog is, dan rekent `hoogteOorzaak`
+  opnieuw en laat de route door te lage bruggen gaan met een straf van 6 uur per brug. Zo komen alleen de bruggen in
+  beeld waar je niet omheen kunt. De melding (vensters en enkel vertrek) noemt de doorvaarthoogte, de bruggen met hun
+  hoogte dicht, en bij een schip met strijkbare mast de tip *Rekenen met gestreken mast*. Staat er een bedienregel "geen
+  bediening" met een toelichting (`geenBedieningReden`), dan staat die erbij. Voorbeeld: de Merwedebrug Papendrecht,
+  "Geen bediening i.v.m. werkzaamheden tot nader bericht." Tests 32 en 33.
 - 08-12-2026: **Amer altijd diep genoeg** (Arjen): `ALTIJD_DIEP` in `beheer/maak_netwerk.mjs`; het Amer krijgt in het
   Biesbosch-vlak geen bodem meer, dus geen dieptetoets. Netwerk opnieuw gemaakt: alleen de zes Amer-takken veranderd
   (en `rmmWater` vijf punten korter). Test 31.

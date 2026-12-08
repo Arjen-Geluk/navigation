@@ -23,6 +23,16 @@ function bediend(net, btId, t) {
   return r.regels.some(x => x.advies !== 'GEEN' && r.minDag >= x.van && r.minDag < tot(x));
 }
 
+// Toelichting bij een regel "geen bediening" die op t geldt (bv. "Geen bediening i.v.m. werkzaamheden tot nader bericht."),
+// anders null. Zo ziet de schipper waarom een brug niet opengaat (verzoek Arjen 08-12-2026, Merwedebrug Papendrecht).
+function geenBedieningReden(net, btId, t) {
+  const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return null;
+  const r = regelsOp(bt, t); if (!r) return null;
+  const tot = x => x.tot >= 1439 ? 1440 : x.tot;
+  const g = r.regels.find(x => x.advies === 'GEEN' && x.note && r.minDag >= x.van && r.minDag < tot(x));
+  return g ? g.note.trim() : null;
+}
+
 // Eerste moment ≥ t waarop bediend wordt (stappen van 5 min, hoogstens 'max' ms vooruit); null als niet gevonden
 function volgendeBediening(net, btId, t, max = 3 * DAG) {
   const b0 = bediend(net, btId, t); if (b0 === null) return null; if (b0) return t;

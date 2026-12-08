@@ -164,8 +164,8 @@ function toonVensters() {
   if (!R) { el.innerHTML = ''; return; }
   const nl = TAAL === 'nl';
   if (!R.vensters.length) {
-    const fout = R.reeks.find(x => x.fout)?.fout;
-    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (nl ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (nl ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period'))}</b>${fout ? '<br>' + esc(fout) : ''}</div>`;
+    const f = R.reeks.find(x => x.hoogte) || R.reeks.find(x => x.fout), fout = f?.fout;
+    el.innerHTML = `<div class="melding fout"><b>${esc(R.tijdvak.tot <= Date.now() ? (nl ? 'Deze dag is voorbij: kies vandaag of later' : 'This day has passed: choose today or later') : (nl ? 'Geen haalbaar vertrek in dit tijdvak' : 'No feasible departure in this period'))}</b>${f?.hoogte ? hoogteHint(f) : fout ? '<br>' + esc(fout) : ''}</div>`;
     return;
   }
   const V = R.vensters, snelst = Math.min(...V.map(v => v.reistijd)), langst = Math.max(...V.map(v => v.reistijd));
@@ -300,10 +300,20 @@ async function berekenAankomst(r) {
   S.schuif = 0; rekenGekozen();
 }
 
+// bij te hoog (verzoek Arjen 08-12-2026): de doorvaarthoogte is de beperkende factor, bij welke bruggen (met hun
+// doorvaarthoogte dicht), en de gestreken mast als het schip die heeft
+function hoogteHint(f) {
+  if (!f?.hoogte?.length) return '';
+  const nl = TAAL === 'nl', s = actiefSchip(), H = rekenSchip();
+  const kop = nl ? `De doorvaarthoogte (${komma(H.hoogte + (H.speling || 0), 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H.hoogte + (H.speling || 0), 2)} m) is the limiting factor at:`;
+  const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'dicht' : 'closed'} ${komma(b.hoogte, 2)} m NAP)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
+  const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
+  return `<div>${kop}</div>${lijst}${tip}`;
+}
 function toonUitkomst(h, laatste) {
   const u = $('uitkomst');
   if (h.fout) {
-    u.innerHTML = `<div class="melding fout"><b>${esc(tt('geenRoute'))}</b>: ${esc(h.fout)}${h.redenen?.length ? '<ul>' + h.redenen.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : ''}</div>`;
+    u.innerHTML = `<div class="melding fout"><b>${esc(tt('geenRoute'))}</b>${h.hoogte ? hoogteHint(h) : ': ' + esc(h.fout) + ( h.redenen?.length ? '<ul>' + h.redenen.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '')}</div>`;
     $('kortBruggen').innerHTML = ''; $('waarschuwingPaneel').hidden = true; return;
   }
   const stroomKn = h.afstand ? h.trajecten.reduce((s, x) => s + x.stroomSom, 0) / h.afstand / KN : 0;
