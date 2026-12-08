@@ -103,6 +103,7 @@ async function laadOmgeving({ voortgang } = {}) {
 }
 
 
+KLOK_TEKEN = 'h';   // tijden op de pagina als "02h15" (verzoek Arjen 09-12-2026)
 // ---- tijd in invoervelden (lokale tijd Europe/Amsterdam) ----
 const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
 const uitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], +m[4] * 60 + +m[5]) : null; };

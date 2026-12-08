@@ -212,7 +212,8 @@ footer{padding-bottom:24px}
 }
 @media (max-width:700px){
   .regel{grid-template-columns:auto minmax(0,1fr) 5.5em;grid-template-areas:"tijd aan verschil" "hw hw verschil" "licht licht licht" "brug brug brug";row-gap:3px;column-gap:8px}
-  .regel .aan{white-space:normal}   /* 375 px: "snelst" viel rechts buiten het kader (09-12-2026) */
+  .regel .aan{white-space:normal}
+  .regel .aan .heel{white-space:nowrap}   /* breekt tussen "aan 04h56" en "· 2u41", niet erin */   /* 375 px: "snelst" viel rechts buiten het kader (09-12-2026) */
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}
 /* brugkaart (08-12-2026): passagevenster op twee regels en eerstvolgende passage op één regel, ook op een telefoon van 375 px breed */

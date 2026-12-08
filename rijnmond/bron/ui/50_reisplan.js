@@ -95,6 +95,14 @@ function geenRouteHtml(f) {
   const open = schip.zonderOpening ? `<div>${nl ? 'Gerekend <b>zonder brugbediening</b>: zet het vinkje <i>Brugbediening</i> op het tabblad Reis aan om bruggen te laten openen.' : 'Calculated <b>without bridge operation</b>: tick <i>Bridge operation</i> on the Trip tab to allow openings.'}</div>` : '';
   return `<div class="melding fout" style="grid-column:1/-1">${kop}${tekst}${open}${tip}</div>`;
 }
+// rivierkilometers van een stuk, kort (09-12-2026): "km 1001 → 994" als de rivier de naam van het stuk is, anders
+// "Nieuwe Maas km 1000 → 1001"; over twee rivieren "Nieuwe Maas km 994 → Hollandsche IJssel km 0"
+function kmTraject(naam, van, tot) {
+  const deel = x => { const m = String(x).replace(/^.*_/, '').match(/^(.*?)\s*km\s*(.+)$/); return m ? [m[1], m[2]] : ['', x]; };
+  const [ra, ka] = deel(van), [rb, kb] = deel(tot);
+  if (ra !== rb) return `${van} → ${tot}`;
+  return `${ra && ra !== naam ? ra + ' ' : ''}km ${ka} → ${kb}`;
+}
 function toonReisplan() {
   const h = S.route; if (!h) { $('brugkaartjes').innerHTML = S.gekozen && S.geenRoute ? geenRouteHtml(S.geenRoute) : ''; $('tijdlijn').innerHTML = ''; return; }
   const rel = S.relevant || { tonen: h.gebeurtenissen, verborgen: [] }, weg = rel.verborgen.filter(g => g.regel.reden !== 'sluis').length;
@@ -103,7 +111,7 @@ function toonReisplan() {
   const regels = [{ t: h.vertrek, eerst: true, html: `<b>${tt('vertrek')}</b> ${esc(plaatsBijId($('van').value)?.naam || '')}${stroomBronKop(h)}` }];
   for (const tr of h.trajecten) {
     const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${snelheidTekst(s)} ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${snelheidTekst(-s)} ${tt('tegen')}</span>` : '';
-    const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · km ${esc(tr.kmVan.replace(/^.*_/, ''))} → ${esc(tr.kmTot.replace(/^.*_/, ''))}` : '';
+    const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · ${esc(kmTraject(tr.naam, tr.kmVan, tr.kmTot))}` : '';
     const sb = stroomBronTekst(tr.soorten, tr.afst), soort = sb ? ` · <span class="sub">${esc(sb)}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });
   }

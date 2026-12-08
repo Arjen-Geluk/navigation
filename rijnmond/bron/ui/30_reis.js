@@ -182,7 +182,7 @@ function toonVensters() {
     const licht = lichtTekst(v);
     let html = `<button type="button" class="regel ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-expanded="${gekozen && !S.dicht}">
       <span class="tijd">${klok(v.vertrek)} <small>±15 min</small></span>
-      <span class="aan">${nl ? 'aan' : 'arr.'} ${klok(v.aankomst)} · ${duurKort(v.reistijd)}</span>
+      <span class="aan"><span class="heel">${nl ? 'aan' : 'arr.'} ${klok(v.aankomst)}</span> <span class="heel">· ${duurKort(v.reistijd)}</span></span>
       <span class="hw">${esc(hwRegel(v.vertrek))}</span>
       ${licht ? `<span class="licht">${esc(licht)}</span>` : ''}
       <span class="brug">${kortBrug(v.relevant.tonen)}</span>
@@ -312,7 +312,7 @@ function hoogteHint(f) {
   const kop = nl ? `De kruiphoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
   const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugbediening</i>; zet het vinkje <i>Brugbediening</i> aan om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge operation</i>; tick <i>Bridge operation</i> to allow openings or waiting for lower water.'}</div>` : '';
-  const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
+  const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer het vinkje <i>Gestreken mast</i>' : 'Try ticking <i>Mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
   return `<div>${kop}</div>${lijst}${tipOpen}${tip}`;
 }
 function toonUitkomst(h, laatste) {
