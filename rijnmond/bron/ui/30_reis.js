@@ -134,6 +134,7 @@ function verborgenTekst(n) {
 // HW HvH met het vertrek t.o.v. dat HW, licht/donker (burgerlijke schemering), de brug of sluis die ertoe doet, en rechts het
 // verschil met het snelste venster (tekst + balkje). Het gekozen venster klapt open met de route en alle bruggen en sluizen.
 const klokH = t => klok(t).replace(':', 'h');
+const dagH = t => dk(t).replace(':', 'h');   // "wo 9-12 15h50", niet af te breken
 const duurKort = ms => { const m = Math.round(ms / MIN); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}u${String(m % 60).padStart(2, '0')}`; };
 const deltaH = ms => { const m = Math.round(ms / MIN), a = Math.abs(m); return `${m < 0 ? '−' : '+'}${Math.floor(a / 60)}h${String(a % 60).padStart(2, '0')}`; };
 const DAGDEELWOORD = { nl: { nacht: 'nacht', vroeg: 'vroeg', ochtend: 'ochtend', middag: 'middag', avond: 'avond' }, en: { nacht: 'night', vroeg: 'early', ochtend: 'morning', middag: 'afternoon', avond: 'evening' } };

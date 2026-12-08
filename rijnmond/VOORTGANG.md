@@ -28,6 +28,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **brugkaart in de opbouw van Arjen**: "bij passage: 02h17", "is de doorvaarthoogte = 420 cm", "schip – brug =
+  160 cm", passagevenster (oranje melding) "tussen wo 9-12 08h20 en wo 9-12 15h20", "bij eerstvolgend hoogwater: wo 9-12
+  15h50" met de doorvaarthoogte dan. Bij wachten op lager water of een opening eerst "bij aankomst" met de doorvaarthoogte
+  (te laag). Eerstvolgend hoogwater: nieuw `volgendHoogwater` in `kern/65_vensters.js`, de eerste top van de waterstand bij
+  de brug binnen 15 uur na de passage (de brugregel zelf blijft het hoogste water in het tijdvak gebruiken).
 - 08-12-2026: statusknop toont "Data RWS actueel" in plaats van "Actueel" (Arjen).
 - 08-12-2026: **termen voor hoogtes** (Arjen): bij de brug "doorvaarthoogte bij waterstand passage" (was vrije hoogte) en
   "doorvaarthoogte bij NAP" (of het referentievlak; was onderkant brug); bij het schip "benodigde doorvaarthoogte";

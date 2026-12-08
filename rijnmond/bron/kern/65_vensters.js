@@ -67,6 +67,18 @@ function hoogwaterBijBrug(net, omg, k, tv) {
   for (let t = tv.van; t <= tv.tot; t += STAP) { const w = waterOp(net, omg, k, t); if (w && (!max || w.h > max.h)) max = { ...w, t }; }
   omg._hwBrug.set(sleutel, max); return max;
 }
+// Eerstvolgend hoogwater bij de brug na tijdstip t (verzoek Arjen 08-12-2026): de eerste top van de waterstand binnen
+// 15 uur, in stappen van 10 minuten. Null als er geen waterstand is of geen top in die tijd.
+function volgendHoogwater(net, omg, k, t) {
+  let vorige = null, stijgt = false;
+  for (let s = Math.ceil(t / STAP) * STAP; s <= t + 15 * UUR; s += STAP) {
+    const w = waterOp(net, omg, k, s); if (!w) return null;
+    if (vorige && w.h < vorige.h && stijgt) return vorige;
+    if (vorige && w.h > vorige.h) stijgt = true;
+    vorige = { ...w, t: s };
+  }
+  return null;
+}
 function brugRegel(net, omg, schip, g, tv) {
   if (g.soort === 'diepte') return g.status === 'past' && g.ruimte >= KIELSPELING ? { tonen: false, reden: 'diep' } : { tonen: true };
   if (g.soort !== 'brug') return { tonen: true };
@@ -77,7 +89,8 @@ function brugRegel(net, omg, schip, g, tv) {
   // past de brug niet bij hoogwater: het tijdsvenster waarin de vaste doorvaarthoogte genoeg is, rond de passage
   const marge = schip.speling || 0;
   const venster = speling != null && speling < marge ? passageVenster(net, omg, k, schip, g.tAan) : null;
-  const extra = speling != null ? { spelingHW: speling, hw, venster } : {};
+  const hwNa = hw ? volgendHoogwater(net, omg, k, g.tAf ?? g.tAan) : null;
+  const extra = speling != null ? { spelingHW: speling, hw, venster, hwNa, dvhNa: hwNa ? hRef - hwNa.h : null } : {};
   if (['opening', 'getij', 'onbekend'].includes(g.status)) return { tonen: true, reden: g.status, ...extra };
   if (speling == null) return { tonen: true, reden: 'onbekend' };
   return { tonen: speling < BRUGGRENS + marge, reden: speling < BRUGGRENS + marge ? 'krap' : null, ...extra };
