@@ -10,7 +10,7 @@ const TEKSTEN = {
     tijdlijn: 'Reisplan', stroomMee: 'stroom mee', stroomTegen: 'stroom tegen', stroomGeen: 'geen of onbekende stroom', kwGroen: 'brug/sluis: vrij',
     kwOranje: 'opening of wachten', kwRood: 'onbekend of niet te passeren', opKaart: '📍 op de kaart', modusVensters: 'Vertrekvensters op dag', dag: 'Dag', vandaag: 'Vandaag',
     gekozenVertrek: 'Gekozen vertrek', eerderLater: 'Vertrek eerder of later', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
-    schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Doorvaarthoogte (m)',
+    schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Benodigde doorvaarthoogte (m)',
     hoogteGestreken: 'Gestreken mast (m, leeg = n.v.t.)', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
     tot: 'Tot', toevoegen: 'Toevoegen',
@@ -18,7 +18,7 @@ const TEKSTEN = {
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
     alternatieven: 'Andere routes', kies: 'kies', laatsteVertrek: 'Laatste vertrek', uiterlijk: 'aankomen uiterlijk', rekenen: 'Rekenen…',
     geenRoute: 'Geen route gevonden', mee: 'mee', tegen: 'tegen', past: 'past', getij: 'wachten op lager water', opening: 'opening nodig',
-    bediend: 'bediend', wachten: 'wachten op bediening', onbekend: 'onbekend, zelf controleren', ruimte: 'ruimte', vrijeHoogte: 'vrije hoogte',
+    bediend: 'bediend', wachten: 'wachten op bediening', onbekend: 'onbekend, zelf controleren', ruimte: 'ruimte', vrijeHoogte: 'doorvaarthoogte bij waterstand passage', schipBrug: 'schip – brug', dvhBij: 'doorvaarthoogte bij', hoogteSchip: 'benodigde doorvaarthoogte',
     water: 'waterstand', aanvragen: 'aanvragen om', donker: 'donker', geenStroom: 'zonder stroomgegevens', gegevensOud: 'gegevens van',
     offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
   },
@@ -40,7 +40,7 @@ const TEKSTEN = {
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
     alternatieven: 'Other routes', kies: 'choose', laatsteVertrek: 'Latest departure', uiterlijk: 'arrive by', rekenen: 'Calculating…',
     geenRoute: 'No route found', mee: 'fair', tegen: 'foul', past: 'clear', getij: 'wait for lower water', opening: 'opening needed',
-    bediend: 'operated', wachten: 'wait for operation', onbekend: 'unknown, check yourself', ruimte: 'clearance', vrijeHoogte: 'air gap',
+    bediend: 'operated', wachten: 'wait for operation', onbekend: 'unknown, check yourself', ruimte: 'clearance', vrijeHoogte: 'clearance at passage water level', schipBrug: 'ship – bridge', dvhBij: 'clearance at', hoogteSchip: 'air draft',
     water: 'water level', aanvragen: 'request at', donker: 'dark', geenStroom: 'without current data', gegevensOud: 'data from',
     offline: 'offline', gegevensVers: 'data', hier: 'My location', kiesVertrek: 'choose this departure'
   }

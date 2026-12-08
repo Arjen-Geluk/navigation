@@ -100,7 +100,7 @@ async function laadOmgeving({ voortgang } = {}) {
 const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
 const uitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], +m[4] * 60 + +m[5]) : null; };
 const datumUitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], 0) : null; };
-const dk = t => dagKlok(t, TAAL);
+const dk = t => dagKlok(t, TAAL).replace(/ /g, '\u00a0').replace(/-/g, '\u2011');   // niet afbreken (verzoek Arjen 08-12-2026)
 const cm = m => Math.round(m * 100);
 const pauze = () => new Promise(r => setTimeout(r, 0));
 

@@ -25,14 +25,15 @@ function brugkaart(g) {
   r.push(`<div class="kop">${esc(g.naam)}</div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
   r.push(`<div class="groot"><span class="st ${kl}"></span>${esc(woord)}</div>`);
   if (g.soort === 'brug') {
-    if (g.status === 'past') r.push(`<div>${tt('ruimte')} <b>${cm(g.ruimte)} cm</b> (${tt('vrijeHoogte')} ${komma(g.vrij, 2)} m)</div>`);
-    if (g.status === 'getij') r.push(`<div>${TAAL === 'nl' ? 'nu' : 'now'} ${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m; ${TAAL === 'nl' ? 'vanaf' : 'from'} <b>${klok(g.tAf)}</b> ${tt('ruimte')} <b>${cm(g.ruimte)} cm</b></div>`);
+    if (g.status === 'past') r.push(`<div>${tt('schipBrug')} <b>${cm(g.ruimte)} cm</b></div><div>${tt('vrijeHoogte')} ${komma(g.vrij, 2)} m</div>`);
+    if (g.status === 'getij') r.push(`<div>${TAAL === 'nl' ? 'nu' : 'now'} ${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m; ${TAAL === 'nl' ? 'vanaf' : 'from'} <b>${klok(g.tAf)}</b> ${tt('schipBrug')} <b>${cm(g.ruimte)} cm</b></div>`);
     if (g.status === 'opening') r.push(`<div>${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m (${TAAL === 'nl' ? 'te laag' : 'too low'}); ${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.vast ? (TAAL === 'nl' ? ' (vaste opening)' : ' (scheduled opening)') : ''}${g.voormelding?.mee ? ` (${TAAL === 'nl' ? 'samen met' : 'together with'} ${esc(g.voormelding.mee)})` : ''}${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b> (${esc(g.voormelding.tekst)})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
-    if (g.status === 'onbekend') r.push(`<div>${esc(g.reden || '')}${g.hRef != null ? ` · ${TAAL === 'nl' ? 'onderkant' : 'underside'} ${komma(g.hRef, 2)} m ${esc(g.ref || '')}` : ''}</div>`);
+    if (g.status === 'onbekend') r.push(`<div>${esc(g.reden || '')}${g.hRef != null ? ` · ${tt('dvhBij')} ${esc(g.ref || 'NAP')} ${komma(g.hRef, 2)} m` : ''}</div>`);
     if (g.status === 'sluis') r.push(`<div>${TAAL === 'nl' ? 'brug over het sluishoofd' : 'bridge over the lock head'}</div>`);
     if (g.regel?.venster) r.push(`<div class="melding let"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>`);
-    if (g.regel?.spelingHW != null) r.push(`<div>${TAAL === 'nl' ? 'speling bij hoogwater' : 'clearance at high water'} <b>${cm(g.regel.spelingHW)} cm</b> (${dk(g.regel.hw.t)}, ${komma(g.regel.hw.h, 2)} m NAP)</div>`);
-    const w = g.water; if (w) r.push(`<div class="sub">${tt('water')} ${komma(w.h, 2)} m ${w.soort === 'peil' ? 'KP' : 'NAP'} (${soortTekst(w.soort)})${g.hRef != null ? ` · ${TAAL === 'nl' ? 'onderkant brug' : 'bridge underside'} ${komma(g.hRef, 2)} m ${esc(g.ref)}` : ''}</div>`);
+    if (g.regel?.spelingHW != null) r.push(`<div>${tt('schipBrug')} ${TAAL === 'nl' ? 'bij hoogwater' : 'at high water'} <b>${cm(g.regel.spelingHW)} cm</b> (${dk(g.regel.hw.t)}, ${komma(g.regel.hw.h, 2)} m NAP)</div>`);
+    const w = g.water, hs = rekenSchip().hoogte;
+    r.push(`<div class="sub">${hs ? `${tt('hoogteSchip')} ${komma(hs, 2)} m` : ''}${g.hRef != null ? `${hs ? ' · ' : ''}${tt('dvhBij')} ${esc(g.ref || 'NAP')} ${komma(g.hRef, 2)} m` : ''}${w ? ` · ${tt('water')} ${komma(w.h, 2)} m ${w.soort === 'peil' ? 'KP' : 'NAP'} (${soortTekst(w.soort)})` : ''}</div>`);
   }
   if (g.soort === 'sluis') {
     if (g.kolk) r.push(`<div class="sub">${TAAL === 'nl' ? 'kolk' : 'chamber'} ${g.kolk.l != null ? komma(g.kolk.l, 1) : '?'} × ${g.kolk.b != null ? komma(g.kolk.b, 2) : '?'} m${g.kolkOnbekend ? (TAAL === 'nl' ? ' (maat onbekend, zelf controleren)' : ' (size unknown)') : ''}</div>`);
@@ -78,7 +79,7 @@ function toonReisplan() {
     const sb = stroomBronTekst(tr.soorten, tr.afst), soort = sb ? ` · <span class="sub">${esc(sb)}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });
   }
-  for (const g of rel.tonen) { const [kl, woord] = kaartStatus(g); regels.push({ t: g.tAan, kw: true, html: `<span class="st ${kl}"></span><b>${esc(g.naam)}</b>: ${esc(woord)}${g.ruimte != null ? `, ${tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.wacht > 0 ? `, ${TAAL === 'nl' ? 'verder om' : 'continue at'} ${klok(g.tAf)}` : ''}` +
+  for (const g of rel.tonen) { const [kl, woord] = kaartStatus(g); regels.push({ t: g.tAan, kw: true, html: `<span class="st ${kl}"></span><b>${esc(g.naam)}</b>: ${esc(woord)}${g.ruimte != null ? `, ${g.soort === 'brug' ? tt('schipBrug') : tt('ruimte')} ${cm(g.ruimte)} cm` : ''}${g.wacht > 0 ? `, ${TAAL === 'nl' ? 'verder om' : 'continue at'} ${klok(g.tAf)}` : ''}` +
     `${g.status === 'opening' && g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b>` : ''}${g.status === 'opening' && g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b>` : ''}${g.regel?.venster ? `<div class="sub"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>` : ''}` }); }
   regels.sort((a, b) => a.t - b.t || (b.eerst ? 1 : 0) - (a.eerst ? 1 : 0) || (a.kw ? 1 : 0) - (b.kw ? 1 : 0));   // vertrek altijd bovenaan
   regels.push({ t: h.aankomst, html: `<b>${tt('aankomst')}</b> ${esc(plaatsBijId($('naar').value)?.naam || '')}` });
