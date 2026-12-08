@@ -109,7 +109,7 @@ const bandWoord = b => ({ groen: TAAL === 'nl' ? 'goed' : 'good', oranje: TAAL =
 function regelTekst(g) {
   const [, woord] = kaartStatus(g);
   if (g.soort === 'brug' && g.regel?.spelingHW != null)
-    return `${g.status === 'past' ? `${woord}, ${tt('ruimte')} ${cm(g.ruimte)} cm` : g.status === 'opening' ? `${woord} ${klok(g.tOpen)}` : woord}; ${TAAL === 'nl' ? 'bij hoogwater' : 'at high water'} ${dk(g.regel.hw.t)}: ${cm(g.regel.spelingHW)} cm` +
+    return `${g.status === 'past' ? `${woord}, ${tt('schipBrug')} ${cm(g.ruimte)} cm` : g.status === 'opening' ? `${woord} ${klok(g.tOpen)}` : woord}; ${tt('schipBrug')} ${TAAL === 'nl' ? 'bij hoogwater' : 'at high water'} ${dk(g.regel.hw.t)}: ${cm(g.regel.spelingHW)} cm` +
       (g.regel.venster ? `; ${doorvaartTekst(g.regel.venster)}` : '');
   if (g.soort === 'sluis' && g.status === 'wachten') return `${woord}, ${TAAL === 'nl' ? 'bediening vanaf' : 'operated from'} ${klok(g.tBediening)}`;
   if (g.status === 'opening') return `${woord} ${klok(g.tOpen)}`;
@@ -117,7 +117,7 @@ function regelTekst(g) {
 }
 // tijdsvenster waarin de brug zonder opening te passeren is (brug te laag bij hoogwater)
 function doorvaartTekst(v) {
-  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}⁠–⁠${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
+  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}–${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
 }
 // verschil in reistijd t.o.v. het gekozen vertrek: "12 min sneller", "1 u 05 langzamer", "even snel"
 function verschilHtml(d, [sneller, langzamer, gelijk] = TAAL === 'nl' ? ['sneller', 'langzamer', 'even snel'] : ['faster', 'slower', 'same time']) {
@@ -127,7 +127,7 @@ function verschilHtml(d, [sneller, langzamer, gelijk] = TAAL === 'nl' ? ['snelle
   return `<span class="verschil ${m < 0 ? 'sneller' : 'langzamer'}">${tekst} ${m < 0 ? sneller : langzamer}</span>`;
 }
 function verborgenTekst(n) {
-  return n ? (TAAL === 'nl' ? `${n} ${n === 1 ? 'brug' : 'bruggen'} met 50 cm of meer speling bij hoogwater niet vermeld.` : `${n} bridge(s) with 50 cm or more clearance at high water not listed.`) : '';
+  return n ? (TAAL === 'nl' ? `${n} ${n === 1 ? 'brug' : 'bruggen'} met schip – brug bij hoogwater van 50 cm of meer niet vermeld.` : `${n} bridge(s) with 50 cm or more clearance at high water not listed.`) : '';
 }
 
 // Vensterlijst per dag en dagdeel (schets akkoord 08-12-2026): per venster één vertrektijd (± 15 min), aankomst en reisduur,
@@ -308,8 +308,8 @@ function hoogteHint(f) {
   if (!f?.hoogte?.length) return '';
   // de hoogte waarmee gerekend is (niet die van het schip nu: de uitkomst kan van vóór een wijziging zijn)
   const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + (Hs.speling || 0);
-  const kop = nl ? `De doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
-  const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'dicht' : 'closed'} ${komma(b.hoogte, 2)} m NAP)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
+  const kop = nl ? `De benodigde doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
+  const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
   const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
   return `<div>${kop}</div>${lijst}${tip}`;
 }

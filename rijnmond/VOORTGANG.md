@@ -28,6 +28,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **termen voor hoogtes** (Arjen): bij de brug "doorvaarthoogte bij waterstand passage" (was vrije hoogte) en
+  "doorvaarthoogte bij NAP" (of het referentievlak; was onderkant brug); bij het schip "benodigde doorvaarthoogte";
+  wat overblijft heet "schip – brug" (was ruimte en speling bij hoogwater). Datum en tijd breken niet meer af
+  (`dk` met harde spatie en niet-brekend streepje).
 - 08-12-2026: **statusknop voor de gegevens** (Arjen): het vakje naast het schip is een knop: "Actueel", of "↻ Ververs" in
   signaalkleur als de gegevens ouder zijn dan 1 uur (`DATA_VERS`), uit de offline-opslag komen of de modelrun ouder is
   dan 18 uur; tijdens het ophalen "Bezig 40%". Tikken ververst en rekent opnieuw. De tijden staan in de tooltip en op
