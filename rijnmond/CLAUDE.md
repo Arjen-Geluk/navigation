@@ -136,4 +136,10 @@ Controleer de pagina ook visueel (bijvoorbeeld met een headless browser en een s
 - **Telefoonformaat met een script controleren:** per tabblad elk element dat rechts buiten zijn `.paneel` valt. Lange
   scheepsnamen en `white-space:nowrap` in een grid zijn de gewone oorzaken.
 - **Bewerken op Windows:** reeksen vervangingen met een klein `.cjs`-script dat elk oud stuk precies één keer moet vinden
-  (alles of niets), niet met `sed`; backslashes in `node -e` gaan verloren.
+  (alles of niets), niet met `sed`; backslashes in `node -e` gaan verloren. Bronbestanden hebben CRLF: een script dat
+  een stuk met `\n` zoekt, vindt het niet; dan de Edit-tool.
+- **Invoer compact en in groepjes** (Reis en Schip, 09-12-2026): wat bij elkaar hoort naast elkaar onder één groepskop
+  (kruiphoogte max | gestreken, schrikhoogte stil | getij, diepgang | lengte | breedte); knoppen met één teken (📍 ⇅ ‹ › +)
+  met `data-tl` voor aria-label en tooltip; vinkjes als schakelaars op één regel. Doel: op een telefoon staan de vensters
+  zonder scrollen in beeld. Eerst een schets laten zien (layout), dan bouwen; daarna op 375 px én breed bekijken: een
+  knop met `margin-left:auto` belandt breed helemaal rechts.

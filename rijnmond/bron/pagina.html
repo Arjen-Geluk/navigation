@@ -42,28 +42,31 @@
   <section class="tab" id="tab-reis">
     <div class="paneel">
       <h2 data-t="waarheen">Waarheen?</h2>
+      <!-- compact (09-12-2026): snelkeuzes, van/naar met speldje en wisselknop, schakelaars op één regel, rekenregel;
+           de vensters staan zo snel mogelijk in beeld -->
       <div class="startknoppen">
         <button type="button" class="knop klein" id="naarHuis" data-t="naarHuis">Naar huis</button>
         <button type="button" class="knop klein" id="vanHuis" data-t="vanHuis">Van huis</button>
         <button type="button" class="knop stil klein" id="ikBenHier" data-t="ikBenHier">Vanaf hier</button>
-        <button type="button" class="knop stil klein" id="omdraaien"><span aria-hidden="true">⇄</span> <span class="opbreed" data-t="omdraaien">Omdraaien</span></button>
       </div>
-      <div class="velden">
-        <div class="plaatsveld"><label><span data-t="van">Van</span> <select id="van" class="breed"></select></label>
-          <button type="button" class="knop stil klein" data-wijs="van" data-t="opKaart">📍 op de kaart</button></div>
-        <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
-          <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
-        <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Gestreken mast</span></label>
-        <label class="vink" id="reisSchrikVeld" hidden><input type="checkbox" id="reisSchrik"> <span data-t="rekenSchrik">Schrikhoogte</span></label>
+      <div class="vannaar">
+        <div class="vnrijen">
+          <div class="vnrij"><label for="van" data-t="van">Van</label><select id="van"></select>
+            <button type="button" class="knop stil klein ikoon" data-wijs="van" data-tl="opKaart" aria-label="op de kaart" title="op de kaart">📍</button></div>
+          <div class="vnrij"><label for="naar" data-t="naar">Naar</label><select id="naar"></select>
+            <button type="button" class="knop stil klein ikoon" data-wijs="naar" data-tl="opKaart" aria-label="op de kaart" title="op de kaart">📍</button></div>
+        </div>
+        <button type="button" class="knop stil klein ikoon wissel" id="omdraaien" data-tl="omdraaien" aria-label="Omdraaien" title="Omdraaien">⇅</button>
       </div>
-      <div class="velden" style="margin-top:10px">
-        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
-        <label class="vink" id="zonderOpeningVeld" hidden><input type="checkbox" id="brugBediening" checked> <span data-t="brugBediening">Brugbediening</span></label>
-        <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
-          <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
-        <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
-        <button type="button" class="knop stil klein" id="tijdNu" data-t="vandaag">Vandaag</button>
-
+      <div class="schakelaars">
+        <label class="vink schakel" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Gestreken mast</span></label>
+        <label class="vink schakel" id="reisSchrikVeld" hidden><input type="checkbox" id="reisSchrik"> <span data-t="rekenSchrik">Schrikhoogte</span></label>
+        <label class="vink schakel" id="zonderOpeningVeld" hidden><input type="checkbox" id="brugBediening" checked> <span data-t="brugBediening">Brugbediening</span></label>
+      </div>
+      <div class="rekenrij">
+        <select id="modus" data-tl="manier" aria-label="Rekenen"><option value="vensters" data-t="modusVensters">Vertrekvensters</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select>
+        <span id="dagVeld" class="dagveld"><button type="button" class="knop stil klein ikoon" id="dagMin" data-tl="dagMin" aria-label="−1 dag" title="−1 dag">‹</button><input type="date" id="dag" data-tl="dag" aria-label="Dag"><button type="button" class="knop stil klein ikoon" id="dagPlus" data-tl="dagPlus" aria-label="+1 dag" title="+1 dag">›</button></span>
+        <span id="tijdVeld" class="dagveld" hidden><input type="datetime-local" id="tijdstip" data-tl="tijdstip" aria-label="Tijdstip"></span>
         <button type="button" class="knop" id="bereken" data-t="bereken">Bereken</button>
       </div>
       <div class="voortgang" id="vensterVoortgang" hidden><i></i></div>
@@ -124,23 +127,29 @@
   <section class="tab" id="tab-schip" hidden>
     <div class="paneel">
       <h2 data-t="schip">Schip</h2>
-      <div class="rij"><label><span data-t="mijnSchepen">Mijn schepen</span> <select id="schipKeuze" class="breed"></select></label>
-        <button type="button" class="knop stil klein" id="schipNieuw" data-t="nieuwSchip">Nieuw schip</button>
-        <button type="button" class="knop stil klein" id="schipWeg" data-t="verwijder">Verwijderen</button></div>
-      <div class="velden">
-        <label><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label>
-        <label><span data-t="hoogte">Kruiphoogte max (+mast) (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
-        <label><span data-t="hoogteGestreken">Kruiphoogte gestreken (m)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
-        <label><span data-t="schrikStil">Schrikhoogte stil water (cm)</span> <input type="number" id="sSchrikStil" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
-        <label><span data-t="schrikGetij">Schrikhoogte getijdewater (cm)</span> <input type="number" id="sSchrikGetij" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
-        <label><span data-t="diepgang">Diepgang (m)</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6" class="kort"></label>
-        <label><span data-t="lengte">Lengte (m)</span> <input type="number" id="sLengte" step="0.1" min="2" max="200" class="kort"></label>
-        <label><span data-t="breedte">Breedte (m)</span> <input type="number" id="sBreedte" step="0.05" min="1" max="30" class="kort"></label>
-        <label><span data-t="snelheid">Snelheid door het water</span> <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort"><span id="sEenheidTekst">kn</span></span></label>
-        <div class="veldgroep"><span data-t="snelhedenIn">Snelheden in</span> <span class="keuzeknop" role="group"><button type="button" class="knop klein" data-eenheid="kn">kn</button><button type="button" class="knop klein stil" data-eenheid="kmh">km/h</button></span></div>
-        <div class="plaatsveld"><label><span data-t="thuishaven">Thuishaven</span> <select id="sThuis" class="breed"></select></label>
-          <button type="button" class="knop stil klein" data-wijs="thuis" data-t="opKaart">📍 op de kaart</button></div>
-        <button type="button" class="knop" id="schipBewaar" data-t="bewaar">Bewaren</button>
+      <!-- compact in groepjes (09-12-2026): wat bij elkaar hoort naast elkaar, korte labels onder een groepskop -->
+      <div class="vnrij schipkeuze"><select id="schipKeuze" data-tl="mijnSchepen" aria-label="Mijn schepen"></select>
+        <button type="button" class="knop stil klein ikoon" id="schipNieuw" data-tl="nieuwSchip" aria-label="Nieuw schip" title="Nieuw schip">+</button>
+        <button type="button" class="knop stil klein ikoon" id="schipWeg" data-tl="verwijder" aria-label="Verwijderen" title="Verwijderen">🗑</button></div>
+      <div class="schipvelden">
+        <div class="groep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
+        <div class="groep"><span class="groepkop" data-t="kruiphoogteM">Kruiphoogte (m)</span>
+          <label><span data-t="hoogteMax">max (+mast)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40"></label>
+          <label><span data-t="hoogteGestrekenKort">gestreken</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40"></label></div>
+        <div class="groep"><span class="groepkop" data-t="schrikhoogteCm">Schrikhoogte (cm)</span>
+          <label><span data-t="stilWater">stil water</span> <input type="number" id="sSchrikStil" step="5" min="0" max="300" inputmode="numeric"></label>
+          <label><span data-t="getijdewater">getijdewater</span> <input type="number" id="sSchrikGetij" step="5" min="0" max="300" inputmode="numeric"></label></div>
+        <div class="groep drie"><span class="groepkop" data-t="matenM">Maten (m)</span>
+          <label><span data-t="diepgangKort">diepgang</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6"></label>
+          <label><span data-t="lengteKort">lengte</span> <input type="number" id="sLengte" step="0.1" min="2" max="200"></label>
+          <label><span data-t="breedteKort">breedte</span> <input type="number" id="sBreedte" step="0.05" min="1" max="30"></label></div>
+        <div class="groep"><span class="groepkop" data-t="snelheid">Snelheid door het water</span>
+          <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort" data-tl="snelheid" aria-label="Snelheid door het water"><span id="sEenheidTekst">kn</span></span>
+          <span class="keuzeknop" role="group" data-tl="snelhedenIn" aria-label="Snelheden in"><button type="button" class="knop klein" data-eenheid="kn">kn</button><button type="button" class="knop klein stil" data-eenheid="kmh">km/h</button></span></div>
+        <div class="groep"><span class="groepkop" data-t="thuishaven">Thuishaven</span>
+          <span class="vnrij vol"><select id="sThuis" data-tl="thuishaven" aria-label="Thuishaven"></select>
+          <button type="button" class="knop stil klein ikoon" data-wijs="thuis" data-tl="opKaart" aria-label="op de kaart" title="op de kaart">📍</button></span></div>
+        <div class="rij"><button type="button" class="knop" id="schipBewaar" data-t="bewaar">Bewaren</button></div>
       </div>
 
       <div class="melding" id="schipMelding" hidden></div>
