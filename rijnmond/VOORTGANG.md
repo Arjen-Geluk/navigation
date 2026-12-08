@@ -28,6 +28,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **aanwijzen op de kaart** (Arjen: je zag niet goed wat je aantikte): na een tik staat het gekozen punt
+  groot op de kaart met "Naar: …" erboven (stippellijn vanaf de tik als het punt naar een haven of de vaarweg sprong), de
+  kaart blijft staan, en boven de kaart "Gebruiken" of opnieuw tikken / annuleren.
 - 08-12-2026: **schip en bronnen** (Arjen): bij Schip "Kruiphoogte max (+mast) (m)" en "Kruiphoogte gestreken (m)",
   zonder opmerking over een leeg vak. Op Uitleg onder Bronnen "Bediening bruggen en sluizen": per brug en sluis op de
   geplande route een link naar de objectpagina op vaarweginformatie.nl (BRIDGE/LOCK + VIN-nummer: bedientijden,

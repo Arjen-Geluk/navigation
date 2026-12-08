@@ -49,15 +49,43 @@ function kaartHier() {
 // ---- aanwijzen op de kaart (1.1): vertrekpunt, bestemming of thuishaven; springt naar een haven (≤ 500 m) of naar de vaarweg ----
 const WIJS_HAVEN = 500;
 function startWijs(wat) {
-  S.wijs = wat; toonTab('kaart'); toonWijs();
+  S.wijs = wat; S.wijsKeuze = null; K.wijsLaag?.remove(); toonTab('kaart'); toonWijs();
+}
+// Na een tik (verzoek Arjen 08-12-2026: je zag niet goed wat je aantikte): het gekozen punt groot op de kaart met de naam
+// erboven, een stippellijn vanaf de plek waar je tikte als het punt is versprongen, en boven de kaart "Gebruiken" of
+// opnieuw tikken. Pas met Gebruiken gaat de keuze naar Van, Naar of Thuishaven.
+const WIJS_WAT = { van: ['Van', 'From'], naar: ['Naar', 'To'], thuis: ['Thuishaven', 'Home port'] };
+function tekenWijsPunt(tik, b) {
+  K.wijsLaag?.remove(); K.wijsLaag = L.layerGroup().addTo(K.kaart);
+  const kl = kleurVar('--accent'), naam = plaatsBijId(b.id).naam, wat = WIJS_WAT[S.wijs][TAAL === 'nl' ? 0 : 1];
+  if (b.d > 25) {
+    L.circleMarker([tik[1], tik[0]], { radius: 4, color: kl, weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(K.wijsLaag);
+    L.polyline([[tik[1], tik[0]], [b.ll[1], b.ll[0]]], { color: kl, weight: 2, dashArray: '4 4' }).addTo(K.wijsLaag);
+  }
+  L.circleMarker([b.ll[1], b.ll[0]], { radius: 11, color: '#fff', weight: 3, fillColor: kl, fillOpacity: 1 })
+    .bindTooltip(`${wat}: ${esc(naam)}`, { permanent: true, direction: 'top', offset: [0, -12], className: 'wijslabel' }).addTo(K.wijsLaag);
+}
+function gebruikWijs() {
+  const b = S.wijsKeuze, wat = S.wijs; if (!b) return;
+  S.wijs = null; S.wijsKeuze = null; toonWijs();
+  K.wijsLaag?.eachLayer(l => { if (l instanceof L.Polyline && !(l instanceof L.CircleMarker)) l.remove(); });
+  if (wat === 'thuis') { vulPlaatsKeuzes(); $('sThuis').value = b.id; bewaarSchip(); toonTab('schip'); return; }
+  vulPlaatsKeuzes(); $(wat).value = b.id; S.vensters = null;
+  toonTab('reis'); melding($('reisMelding'), `${wat === 'van' ? tt('van') : tt('naar')}: ${esc(plaatsBijId(b.id).naam)}`, 'ok');
 }
 function toonWijs() {
   const m = $('wijsMelding'); if (!m) return;
   const wat = { van: TAAL === 'nl' ? 'het vertrekpunt' : 'the departure point', naar: TAAL === 'nl' ? 'de bestemming' : 'the destination', thuis: TAAL === 'nl' ? 'de thuishaven' : 'the home port' }[S.wijs];
   m.hidden = !S.wijs;
-  m.innerHTML = S.wijs ? `${TAAL === 'nl' ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${TAAL === 'nl' ? 'De keuze springt naar de dichtstbijzijnde haven (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest harbour (within 500 m) or else to the fairway.'} <button type="button" class="knop stil klein" id="wijsStop">${TAAL === 'nl' ? 'annuleren' : 'cancel'}</button>` : '';
-  if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; toonWijs(); };
-  if (K.kaart) { K.kaart.getContainer().style.cursor = S.wijs ? 'crosshair' : ''; kaartGrens(); }
+  const nl = TAAL === 'nl', stop = `<button type="button" class="knop stil klein" id="wijsStop">${nl ? 'annuleren' : 'cancel'}</button>`;
+  m.innerHTML = !S.wijs ? '' : S.wijsKeuze
+    ? `<div>${WIJS_WAT[S.wijs][nl ? 0 : 1]}: <b>${esc(plaatsBijId(S.wijsKeuze.id).naam)}</b></div><div class="sub">${nl ? 'Klopt het niet? Tik opnieuw op de kaart.' : 'Not right? Tap the map again.'}</div>
+      <div class="rij"><button type="button" class="knop klein" id="wijsGebruik">${nl ? 'Gebruiken' : 'Use'}</button>${stop}</div>`
+    : `${nl ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${nl ? 'De keuze springt naar de dichtstbijzijnde haven (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest harbour (within 500 m) or else to the fairway.'} ${stop}`;
+  if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; S.wijsKeuze = null; K.wijsLaag?.remove(); toonWijs(); };
+  if (S.wijsKeuze) $('wijsGebruik').onclick = gebruikWijs;
+  // na een tik blijft de kaart staan waar je was (niet opnieuw passen op de route)
+  if (K.kaart) { K.kaart.getContainer().style.cursor = S.wijs ? 'crosshair' : ''; if (!S.wijsKeuze) kaartGrens(); }
 }
 function kaartKlik(ll) {
   if (!S.wijs) return;
@@ -69,10 +97,5 @@ function kaartKlik(ll) {
     if (d <= WIJS_HAVEN && (!beste || d < beste.d)) beste = { id: h.id, d, ll: h.ll };
   }
   if (!beste) { const plek = plekOpNet(NET, ll); beste = { id: kaartId(plek.ll), ll: plek.ll, d: plek.d }; kaartPunt(beste.id); }
-  const wat = S.wijs; S.wijs = null; toonWijs();
-  K.wijsPunt?.remove();
-  K.wijsPunt = L.circleMarker([beste.ll[1], beste.ll[0]], { radius: 8, color: kleurVar('--accent'), weight: 3, fillOpacity: 0.5 }).bindPopup(esc(plaatsBijId(beste.id).naam)).addTo(K.kaart);
-  if (wat === 'thuis') { vulPlaatsKeuzes(); $('sThuis').value = beste.id; bewaarSchip(); toonTab('schip'); return; }
-  vulPlaatsKeuzes(); $(wat).value = beste.id; S.vensters = null;
-  toonTab('reis'); melding($('reisMelding'), `${wat === 'van' ? tt('van') : tt('naar')}: ${esc(plaatsBijId(beste.id).naam)}`, 'ok');
+  S.wijsKeuze = beste; tekenWijsPunt(ll, beste); toonWijs();
 }
