@@ -23,6 +23,8 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: knop **Van huis** naast Naar huis (verzoek Arjen): de thuishaven van het schip wordt het vertrekpunt; stond
+  de thuishaven bij Naar, dan komt het oude vertrekpunt daar; daarna kiest de schipper waarheen (geen directe berekening).
 - 08-12-2026: **staande mast uit de Leuvehaven** (verzoek Arjen): in VIN liep het enige vak uit de Leuvehaven onder de
   vaste Erasmusbrug Noord (12,5 m) door. `beheer/maak_netwerk.mjs` kent nu `OVERSTEKEN` over open water; de eerste:
   monding Leuvehaven → monding Koningshaven (453 m, Nieuwe Maas), zodat een schip met staande mast door de Nieuwe
