@@ -33,6 +33,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **vier verbeteringen** (Arjen): vinkje "Gestreken mast"; rivierkilometers in de tijdlijn kort ("km 1001 →
+  994", rivier alleen als die anders heet dan het stuk); tijden overal als "02h15" (`KLOK_TEKEN` in de kern, de pagina
+  zet 'h', tests houden ':'); in de vensterlijst breekt "aan 04h56 · 2u41" alleen tussen de twee delen.
 - 09-12-2026: **afronden** (Arjen): vinkje heet "Brugbediening" en staat standaard aan (uit = zonder brugbediening; de
   opgeslagen keuze blijft gelden). Rondgang op 375 px: "snelst" viel buiten het venster-kader (grid), de keuzelijst Mijn
   schepen viel buiten het paneel, het label van het bootje viel bij vertrek buiten de kaart (opvulling bij `fitBounds`);

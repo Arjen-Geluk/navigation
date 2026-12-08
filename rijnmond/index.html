@@ -891,7 +891,8 @@ footer{padding-bottom:24px}
 }
 @media (max-width:700px){
   .regel{grid-template-columns:auto minmax(0,1fr) 5.5em;grid-template-areas:"tijd aan verschil" "hw hw verschil" "licht licht licht" "brug brug brug";row-gap:3px;column-gap:8px}
-  .regel .aan{white-space:normal}   /* 375 px: "snelst" viel rechts buiten het kader (09-12-2026) */
+  .regel .aan{white-space:normal}
+  .regel .aan .heel{white-space:nowrap}   /* breekt tussen "aan 04h56" en "· 2u41", niet erin */   /* 375 px: "snelst" viel rechts buiten het kader (09-12-2026) */
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}
 /* brugkaart (08-12-2026): passagevenster op twee regels en eerstvolgende passage op één regel, ook op een telefoon van 375 px breed */
@@ -933,7 +934,7 @@ footer{padding-bottom:24px}
           <button type="button" class="knop stil klein" data-wijs="van" data-t="opKaart">📍 op de kaart</button></div>
         <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
           <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
-        <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Rekenen met gestreken mast</span></label>
+        <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Gestreken mast</span></label>
         <label class="vink" id="reisSchrikVeld" hidden><input type="checkbox" id="reisSchrik"> <span data-t="rekenSchrik">Schrikhoogte</span></label>
       </div>
       <div class="velden" style="margin-top:10px">
@@ -1143,7 +1144,9 @@ function zonHoogte(t, lat, lon) {
 const isDonker = (t, lat = 51.9, lon = 4.5) => zonHoogte(t, lat, lon) < -0.833;   // na zonsondergang / voor zonsopkomst
 
 // ---- weergave ----
-function klok(t) { const l = lokaal(t); return String(l.u).padStart(2, '0') + ':' + String(l.min).padStart(2, '0'); }
+// scheidingsteken van uur en minuut: ':' in de kern en de tests, de pagina zet 'h' ("02h15", overal gelijk, 09-12-2026)
+let KLOK_TEKEN = ':';
+function klok(t) { const l = lokaal(t); return String(l.u).padStart(2, '0') + KLOK_TEKEN + String(l.min).padStart(2, '0'); }
 const DAGEN = { nl: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 // vaste spaties: dag, datum en tijd breken niet over twee regels
 function dagKlok(t, taal = 'nl') { const l = lokaal(t); return `${DAGEN[taal][l.wd]} ${l.d}-${l.m} ${klok(t)}`; }
@@ -2100,7 +2103,7 @@ const TEKSTEN = {
     gekozenVertrek: 'Gekozen vertrek', eerderLater: 'Vertrek eerder of later', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
     schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Kruiphoogte max (+mast) (m)',
     hoogteGestreken: 'Kruiphoogte gestreken (m)', bediening: 'Bediening bruggen en sluizen', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
-    bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', rekenSchrik: 'Schrikhoogte', mijnPlekken: 'Mijn plekken', mijnPlekkenUitleg: 'Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.', schrikStil: 'Schrikhoogte stil water (cm)', schrikGetij: 'Schrikhoogte getijdewater (cm)', snelhedenIn: 'Snelheden in', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
+    bewaar: 'Bewaren', rekenGestreken: 'Gestreken mast', rekenSchrik: 'Schrikhoogte', mijnPlekken: 'Mijn plekken', mijnPlekkenUitleg: 'Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.', schrikStil: 'Schrikhoogte stil water (cm)', schrikGetij: 'Schrikhoogte getijdewater (cm)', snelhedenIn: 'Snelheden in', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
     tot: 'Tot', toevoegen: 'Toevoegen',
     versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen', herkomst: 'Herkomst en licenties', brugBediening: 'Brugbediening', actueel: 'Data RWS actueel', verversKort: 'Ververs', dataBezig: 'Bezig', meetstations: 'Meetstations',
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
@@ -2122,7 +2125,7 @@ const TEKSTEN = {
     gekozenVertrek: 'Chosen departure', eerderLater: 'Depart earlier or later', terugNaarVenster: 'back to the window', watAls: 'What if, speed:', lengte: 'Length (m)', breedte: 'Beam (m)',
     schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft max (+mast) (m)',
     hoogteGestreken: 'Air draft mast lowered (m)', bediening: 'Operation of bridges and locks', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
-    bewaar: 'Save', rekenGestreken: 'Calculate with mast lowered', rekenSchrik: 'Safety clearance', mijnPlekken: 'My places', mijnPlekkenUitleg: 'Places you tapped on the map and saved, in this browser only. They are listed under From, To and Home port.', schrikStil: 'Safety clearance, still water (cm)', schrikGetij: 'Safety clearance, tidal water (cm)', snelhedenIn: 'Speeds in', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
+    bewaar: 'Save', rekenGestreken: 'Mast lowered', rekenSchrik: 'Safety clearance', mijnPlekken: 'My places', mijnPlekkenUitleg: 'Places you tapped on the map and saved, in this browser only. They are listed under From, To and Home port.', schrikStil: 'Safety clearance, still water (cm)', schrikGetij: 'Safety clearance, tidal water (cm)', snelhedenIn: 'Speeds in', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
     tot: 'Until', toevoegen: 'Add',
     versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources', herkomst: 'Origin and licences', brugBediening: 'Bridge operation', actueel: 'RWS data up to date', verversKort: 'Refresh', dataBezig: 'Loading', meetstations: 'Gauging stations',
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
@@ -2248,6 +2251,7 @@ async function laadOmgeving({ voortgang } = {}) {
 }
 
 
+KLOK_TEKEN = 'h';   // tijden op de pagina als "02h15" (verzoek Arjen 09-12-2026)
 // ---- tijd in invoervelden (lokale tijd Europe/Amsterdam) ----
 const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
 const uitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], +m[4] * 60 + +m[5]) : null; };
@@ -2467,7 +2471,7 @@ function toonVensters() {
     const licht = lichtTekst(v);
     let html = `<button type="button" class="regel ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-expanded="${gekozen && !S.dicht}">
       <span class="tijd">${klok(v.vertrek)} <small>±15 min</small></span>
-      <span class="aan">${nl ? 'aan' : 'arr.'} ${klok(v.aankomst)} · ${duurKort(v.reistijd)}</span>
+      <span class="aan"><span class="heel">${nl ? 'aan' : 'arr.'} ${klok(v.aankomst)}</span> <span class="heel">· ${duurKort(v.reistijd)}</span></span>
       <span class="hw">${esc(hwRegel(v.vertrek))}</span>
       ${licht ? `<span class="licht">${esc(licht)}</span>` : ''}
       <span class="brug">${kortBrug(v.relevant.tonen)}</span>
@@ -2597,7 +2601,7 @@ function hoogteHint(f) {
   const kop = nl ? `De kruiphoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
   const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugbediening</i>; zet het vinkje <i>Brugbediening</i> aan om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge operation</i>; tick <i>Bridge operation</i> to allow openings or waiting for lower water.'}</div>` : '';
-  const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
+  const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer het vinkje <i>Gestreken mast</i>' : 'Try ticking <i>Mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
   return `<div>${kop}</div>${lijst}${tipOpen}${tip}`;
 }
 function toonUitkomst(h, laatste) {
@@ -2808,6 +2812,14 @@ function geenRouteHtml(f) {
   const open = schip.zonderOpening ? `<div>${nl ? 'Gerekend <b>zonder brugbediening</b>: zet het vinkje <i>Brugbediening</i> op het tabblad Reis aan om bruggen te laten openen.' : 'Calculated <b>without bridge operation</b>: tick <i>Bridge operation</i> on the Trip tab to allow openings.'}</div>` : '';
   return `<div class="melding fout" style="grid-column:1/-1">${kop}${tekst}${open}${tip}</div>`;
 }
+// rivierkilometers van een stuk, kort (09-12-2026): "km 1001 → 994" als de rivier de naam van het stuk is, anders
+// "Nieuwe Maas km 1000 → 1001"; over twee rivieren "Nieuwe Maas km 994 → Hollandsche IJssel km 0"
+function kmTraject(naam, van, tot) {
+  const deel = x => { const m = String(x).replace(/^.*_/, '').match(/^(.*?)\s*km\s*(.+)$/); return m ? [m[1], m[2]] : ['', x]; };
+  const [ra, ka] = deel(van), [rb, kb] = deel(tot);
+  if (ra !== rb) return `${van} → ${tot}`;
+  return `${ra && ra !== naam ? ra + ' ' : ''}km ${ka} → ${kb}`;
+}
 function toonReisplan() {
   const h = S.route; if (!h) { $('brugkaartjes').innerHTML = S.gekozen && S.geenRoute ? geenRouteHtml(S.geenRoute) : ''; $('tijdlijn').innerHTML = ''; return; }
   const rel = S.relevant || { tonen: h.gebeurtenissen, verborgen: [] }, weg = rel.verborgen.filter(g => g.regel.reden !== 'sluis').length;
@@ -2816,7 +2828,7 @@ function toonReisplan() {
   const regels = [{ t: h.vertrek, eerst: true, html: `<b>${tt('vertrek')}</b> ${esc(plaatsBijId($('van').value)?.naam || '')}${stroomBronKop(h)}` }];
   for (const tr of h.trajecten) {
     const s = tr.stroomKn, pijl = s >= 0.05 ? `<span class="stroompijl mee">${snelheidTekst(s)} ${tt('mee')}</span>` : s <= -0.05 ? `<span class="stroompijl tegen">${snelheidTekst(-s)} ${tt('tegen')}</span>` : '';
-    const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · km ${esc(tr.kmVan.replace(/^.*_/, ''))} → ${esc(tr.kmTot.replace(/^.*_/, ''))}` : '';
+    const km = tr.kmVan && tr.kmTot && tr.kmVan !== tr.kmTot ? ` · ${esc(kmTraject(tr.naam, tr.kmVan, tr.kmTot))}` : '';
     const sb = stroomBronTekst(tr.soorten, tr.afst), soort = sb ? ` · <span class="sub">${esc(sb)}</span>` : '';
     regels.push({ t: tr.t0, html: `${esc(tr.naam)} · ${komma(tr.afst / 1000, 1)} km${km} ${pijl}${soort}${tr.donker ? ` · <b>${tt('donker')}</b>` : ''}${tr.kanalen.length ? `<div class="sub">${esc(tr.kanalen.join(' · '))}</div>` : ''}` });
   }

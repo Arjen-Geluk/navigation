@@ -65,7 +65,9 @@ function zonHoogte(t, lat, lon) {
 const isDonker = (t, lat = 51.9, lon = 4.5) => zonHoogte(t, lat, lon) < -0.833;   // na zonsondergang / voor zonsopkomst
 
 // ---- weergave ----
-function klok(t) { const l = lokaal(t); return String(l.u).padStart(2, '0') + ':' + String(l.min).padStart(2, '0'); }
+// scheidingsteken van uur en minuut: ':' in de kern en de tests, de pagina zet 'h' ("02h15", overal gelijk, 09-12-2026)
+let KLOK_TEKEN = ':';
+function klok(t) { const l = lokaal(t); return String(l.u).padStart(2, '0') + KLOK_TEKEN + String(l.min).padStart(2, '0'); }
 const DAGEN = { nl: ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 // vaste spaties: dag, datum en tijd breken niet over twee regels
 function dagKlok(t, taal = 'nl') { const l = lokaal(t); return `${DAGEN[taal][l.wd]} ${l.d}-${l.m} ${klok(t)}`; }
