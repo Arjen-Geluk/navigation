@@ -2727,7 +2727,9 @@ function contact(g) {
 }
 function brugkaart(g) {
   const [kl, woord] = kaartStatus(g), r = [];
-  r.push(`<div class="kop">${esc(g.naam)}</div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
+  // de naam linkt naar de pagina van de brug of sluis op vaarweginformatie.nl (bedientijden, marifoon, berichten)
+  const kw = (g.soort === 'brug' || g.soort === 'sluis') && NET.kunstwerken.find(k => k.id === g.id);
+  r.push(`<div class="kop">${kw?.vin ? `<a href="${vinPagina(kw)}" target="_blank" rel="noopener">${esc(g.naam)} ↗</a>` : esc(g.naam)}</div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
   r.push(`<div class="groot"><span class="st ${kl}"></span>${esc(woord)}</div>`);
   if (g.soort === 'brug') {
     // opbouw van Arjen (08-12-2026): bij passage, doorvaarthoogte, schip – brug, passagevenster, eerstvolgend hoogwater
