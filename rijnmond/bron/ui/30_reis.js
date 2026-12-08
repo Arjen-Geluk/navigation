@@ -12,7 +12,7 @@ function vulPlaatsKeuzes() {
   const opties = (sel, rol) => {
     const huidig = sel.value, reis = rol !== 'thuis';
     const groep = (titel, lijst, lab = label) => lijst.length ? `<optgroup label="${esc(titel)}">${lijst.map(p => `<option value="${p.id}">${lab(p)}</option>`).join('')}</optgroup>` : '';
-    const past = p => nodig.has(p.id) || havenPast(p, lengte);
+
     // poort in de vaarrichting gelezen (Arjen 08-12-2026): Naar "→ Lek – Schoonhoven" (over de Lek naar Schoonhoven),
     // Van het spiegelbeeld "Schoonhoven – Lek →" (van Schoonhoven over de Lek het gebied in)
     const poortLabel = p => rol === 'naar' ? `→ ${esc(p.naam)}` : `${esc(p.naam.split(' – ').reverse().join(' – '))} →`;
@@ -21,10 +21,9 @@ function vulPlaatsKeuzes() {
       (reis ? groep(TAAL === 'nl' ? 'Poorten (rand van het gebied)' : 'Gateways (edge of the area)', PLAATSEN.filter(p => p.groep === 'poort'), poortLabel) : '') +
       groep(TAAL === 'nl' ? 'Laatst gebruikt' : 'Recently used', recent) +
       groep(TAAL === 'nl' ? 'Op de kaart aangewezen' : 'Picked on the map', [...PUNTEN.values()]) +
-      groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats')) +
-      groep(TAAL === 'nl' ? 'Jachthavens' : 'Marinas', PLAATSEN.filter(p => p.groep === 'jachthaven' && past(p))) +
-      groep(TAAL === 'nl' ? 'Havens' : 'Harbours', PLAATSEN.filter(p => p.groep === 'haven' && past(p))) +
-      groep(TAAL === 'nl' ? 'Ligplaatsen (kades, steigers)' : 'Berths (quays, jetties)', PLAATSEN.filter(p => p.groep === 'ligplaats' && past(p)));
+      groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id)))) +
+      // jachthavens, havens en ligplaatsen staan niet meer in de lijst (Arjen 08-12-2026); alleen een al gekozen haven blijft staan
+      groep(TAAL === 'nl' ? 'Haven' : 'Harbour', PLAATSEN.filter(p => ['jachthaven', 'haven', 'ligplaats'].includes(p.groep) && nodig.has(p.id)));
     if (huidig && [...sel.options].some(o => o.value === huidig)) sel.value = huidig;
   };
   opties($('van'), 'van'); opties($('naar'), 'naar'); opties($('sThuis'), 'thuis');
