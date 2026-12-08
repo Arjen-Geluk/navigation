@@ -72,3 +72,17 @@ test('34. Spoorbrug en Verkeersbrug Dordrecht (hetzelfde bediencluster, ca. 50 m
   assert.equal(K.meeMetOpening(a, net.kunstwerken.find(k => /^Spoorbrug Dordrecht/.test(k.naam))), true);
   assert.equal(K.meeMetOpening(b, net.kunstwerken.find(k => k.naam === 'Binnenhavenbrug')), false);
 });
+
+test('35. Spoorbrug Dordrecht: overdag vaste opening zonder aanvraag, \'s nachts 1 uur voormelding; Nieuwe Leuvebrug altijd', () => {
+  const sp = net.kunstwerken.find(k => /^Spoorbrug Dordrecht/.test(k.naam)), lb = net.kunstwerken.find(k => k.naam === 'Nieuwe Leuvebrug');
+  const dag = K.voormelding(net, sp.bt, K.lokaalNaarT(2026, 12, 8, 11 * 60 + 58));
+  assert.equal(dag.min, 0); assert.equal(dag.vast, true);
+  const nacht = K.voormelding(net, sp.bt, K.lokaalNaarT(2026, 12, 8, 3 * 60));
+  assert.equal(nacht.min, 60); assert.match(nacht.tekst, /RVC Dordrecht/);
+  for (const uur of [3, 12]) assert.equal(K.voormelding(net, lb.bt, K.lokaalNaarT(2026, 12, 8, uur * 60)).min, 30, `Leuvebrug ${uur} uur`);
+  // de Verkeersbrug gaat mee met de opening van de Spoorbrug: geen eigen aanvraag
+  const G = JSON.parse(lees('gegevens/plaatsen.json'));
+  const r = K.rekenRoute(net, omg, { ...staand, hoogte: 14 }, plek('dordrecht'), K.plekOpNet(net, G.poorten.find(p => p.id === 'willemsdorp').ll), K.lokaalNaarT(2026, 12, 8, 11 * 60));
+  const vk = r.gebeurtenissen.find(g => g.naam === 'Verkeersbrug Dordrecht');
+  assert.equal(vk.voormelding.mee, sp.naam); assert.equal(vk.aanvragen, vk.tOpen);
+});

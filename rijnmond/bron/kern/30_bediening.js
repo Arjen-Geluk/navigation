@@ -73,6 +73,13 @@ function _termijn(getal, eenheid) {
 function voormelding(net, btId, t) {
   const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return { min: 0, tekst: '' };
   const op = t != null ? regelsOp(bt, t) : null, per = op?.periode;
+  // vaste opening (Arjen 08-12-2026): wisselen in deze periode vaste openingen en openingen op verzoek elkaar af (bv. de
+  // Spoorbrug Dordrecht: overdag op vaste tijden, 's nachts op verzoek met 1 uur voormelding), dan geldt de voormelding
+  // alleen voor een opening op verzoek. Bruggen die altijd op verzoek gaan (Nieuwe Leuvebrug) houden hun voormelding.
+  if (op && per.regels.some(r => r.advies === 'VERZ') && per.regels.some(r => r.advies !== 'VERZ' && r.advies !== 'GEEN')) {
+    const nu = op.regels.filter(r => r.advies !== 'GEEN' && op.minDag >= r.van && op.minDag < (r.tot >= 1439 ? 1440 : r.tot));
+    if (nu.length && !nu.some(r => r.advies === 'VERZ')) return { min: 0, tekst: '', vast: true };
+  }
   // ook de toelichting bij de bedienregel die op tijdstip t geldt (bv. "Alleen op afroep, 24-uur tevoren aanvragen")
   const regelNoten = (op?.regels || []).filter(r => r.note && op.minDag >= r.van && op.minDag < (r.tot >= 1439 ? 1440 : r.tot)).map(r => r.note);
   const zinnen = [...new Set([bt.note, per?.note, ...regelNoten].filter(Boolean))].join('\n').split(/(?<=(?<!\b(?:tel|nr|bgg|ca|o\.a|m\.u\.v))[.!?])\s+|\n/i)   // niet knippen na "tel." en dergelijke

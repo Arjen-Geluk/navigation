@@ -23,6 +23,12 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **aanvragen alleen bij een opening op verzoek** (Arjen): bij een brug of sluis die op vaste tijden opengaat en
+  daarbuiten op verzoek (Spoorbrug Dordrecht, Botlekbrug, Spijkenisserbrug, Algerasluis …) geeft `voormelding` bij een
+  vaste opening `{ vast: true }` zonder termijn. Het reisplan toont dan "(vaste opening)" en de agenda maakt er geen
+  aanvraag van. Een brug die altijd op verzoek gaat (Nieuwe Leuvebrug, 30 min) houdt zijn voormelding. Een buurbrug die
+  meegaat met de opening (Verkeersbrug Dordrecht) krijgt "samen met …" zonder eigen aanvraag. Test 35; test 22 telt
+  vaste openingen mee.
 - 08-12-2026: **buurbruggen gaan samen open** (Arjen): een brug in hetzelfde bediencluster als de brug die net voor je
   openging, en hoogstens 100 m verderop (`CLUSTER_AFSTAND`), gaat mee met die opening (`meeMetOpening`). Daarvoor wachtte
   je bij de Verkeersbrug Dordrecht een uur na de Spoorbrug (ProRail, ongeveer 50 m ernaast; in VIN 62 m). Test 34.

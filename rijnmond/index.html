@@ -1285,6 +1285,13 @@ function _termijn(getal, eenheid) {
 function voormelding(net, btId, t) {
   const bt = btId != null ? net.bedientijden[btId] : null; if (!bt) return { min: 0, tekst: '' };
   const op = t != null ? regelsOp(bt, t) : null, per = op?.periode;
+  // vaste opening (Arjen 08-12-2026): wisselen in deze periode vaste openingen en openingen op verzoek elkaar af (bv. de
+  // Spoorbrug Dordrecht: overdag op vaste tijden, 's nachts op verzoek met 1 uur voormelding), dan geldt de voormelding
+  // alleen voor een opening op verzoek. Bruggen die altijd op verzoek gaan (Nieuwe Leuvebrug) houden hun voormelding.
+  if (op && per.regels.some(r => r.advies === 'VERZ') && per.regels.some(r => r.advies !== 'VERZ' && r.advies !== 'GEEN')) {
+    const nu = op.regels.filter(r => r.advies !== 'GEEN' && op.minDag >= r.van && op.minDag < (r.tot >= 1439 ? 1440 : r.tot));
+    if (nu.length && !nu.some(r => r.advies === 'VERZ')) return { min: 0, tekst: '', vast: true };
+  }
   // ook de toelichting bij de bedienregel die op tijdstip t geldt (bv. "Alleen op afroep, 24-uur tevoren aanvragen")
   const regelNoten = (op?.regels || []).filter(r => r.note && op.minDag >= r.van && op.minDag < (r.tot >= 1439 ? 1440 : r.tot)).map(r => r.note);
   const zinnen = [...new Set([bt.note, per?.note, ...regelNoten].filter(Boolean))].join('\n').split(/(?<=(?<!\b(?:tel|nr|bgg|ca|o\.a|m\.u\.v))[.!?])\s+|\n/i)   // niet knippen na "tel." en dergelijke
@@ -1624,10 +1631,12 @@ function passeerBrug(net, omg, k, t, ctx, vorige = null) {
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
     const vroegst = t;
-    const b = meeMetOpening(k, vorige) ? vroegst : volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
+    const mee = meeMetOpening(k, vorige);
+    const b = mee ? vroegst : volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
     if (b === null && bediend(net, k.bt, vroegst) === null) { btOnbekend = true; tOpen = vroegst; }
     else if (b !== null) tOpen = b;
-    vm = voormelding(net, k.bt, tOpen ?? t);   // toelichting van de bedienregel die bij de opening geldt
+    // toelichting van de bedienregel die bij de opening geldt; gaat de brug mee met de opening van de buurbrug, dan geen eigen aanvraag
+    vm = mee ? { min: 0, tekst: '', mee: vorige.naam } : voormelding(net, k.bt, tOpen ?? t);
   }
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
@@ -2697,7 +2706,7 @@ function brugkaart(g) {
   if (g.soort === 'brug') {
     if (g.status === 'past') r.push(`<div>${tt('ruimte')} <b>${cm(g.ruimte)} cm</b> (${tt('vrijeHoogte')} ${komma(g.vrij, 2)} m)</div>`);
     if (g.status === 'getij') r.push(`<div>${TAAL === 'nl' ? 'nu' : 'now'} ${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m; ${TAAL === 'nl' ? 'vanaf' : 'from'} <b>${klok(g.tAf)}</b> ${tt('ruimte')} <b>${cm(g.ruimte)} cm</b></div>`);
-    if (g.status === 'opening') r.push(`<div>${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m (${TAAL === 'nl' ? 'te laag' : 'too low'}); ${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b> (${esc(g.voormelding.tekst)})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
+    if (g.status === 'opening') r.push(`<div>${tt('vrijeHoogte')} ${komma(g.vrijNu, 2)} m (${TAAL === 'nl' ? 'te laag' : 'too low'}); ${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.vast ? (TAAL === 'nl' ? ' (vaste opening)' : ' (scheduled opening)') : ''}${g.voormelding?.mee ? ` (${TAAL === 'nl' ? 'samen met' : 'together with'} ${esc(g.voormelding.mee)})` : ''}${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b> (${esc(g.voormelding.tekst)})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
     if (g.status === 'onbekend') r.push(`<div>${esc(g.reden || '')}${g.hRef != null ? ` · ${TAAL === 'nl' ? 'onderkant' : 'underside'} ${komma(g.hRef, 2)} m ${esc(g.ref || '')}` : ''}</div>`);
     if (g.status === 'sluis') r.push(`<div>${TAAL === 'nl' ? 'brug over het sluishoofd' : 'bridge over the lock head'}</div>`);
     if (g.regel?.venster) r.push(`<div class="melding let"><b>${esc(doorvaartTekst(g.regel.venster))}</b></div>`);
@@ -2743,7 +2752,7 @@ function maakIcs() {
   const ev = (t, titel, tekst) => ['BEGIN:VEVENT', `UID:${t}-${Math.random().toString(36).slice(2)}@rijnmond`, `DTSTAMP:${f(Date.now())}`, `DTSTART:${f(t)}`, `DTEND:${f(t + 15 * MIN)}`,
     `SUMMARY:${titel.replace(/[,;]/g, ' ')}`, `DESCRIPTION:${(tekst || '').replace(/[,;]/g, ' ').replace(/\n/g, '\\n')}`, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${titel.replace(/[,;]/g, ' ')}`, 'END:VALARM', 'END:VEVENT'];
   const regels = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rijnmond Passage//NL', ...ev(h.vertrek, `${tt('vertrek')} ${plaatsBijId($('van').value)?.naam || ''}`, [hwHvH(h.vertrek), h.via.join(' - ')].filter(Boolean).join('\n'))];
-  for (const g of h.gebeurtenissen) if (g.status === 'opening') regels.push(...ev(g.aanvragen ?? g.tOpen, `${TAAL === 'nl' ? 'Opening aanvragen' : 'Request opening'}: ${g.naam}`, `${contact(g).replace(/<[^>]+>/g, '')}`));
+  for (const g of h.gebeurtenissen) if (g.status === 'opening' && !g.voormelding?.vast && !g.voormelding?.mee) regels.push(...ev(g.aanvragen ?? g.tOpen, `${TAAL === 'nl' ? 'Opening aanvragen' : 'Request opening'}: ${g.naam}`, `${contact(g).replace(/<[^>]+>/g, '')}`));
   regels.push(...ev(h.aankomst, `${tt('aankomst')} ${plaatsBijId($('naar').value)?.naam || ''}`, ''), 'END:VCALENDAR');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([regels.join('\r\n')], { type: 'text/calendar' })); a.download = 'reis.ics'; a.click();
@@ -3096,7 +3105,7 @@ function toonBronnen() {
     <li>Bij <b>Wanneer weg?</b> staan de beste vertrektijden rond de gekozen dag, per dag en dagdeel (vroeg, ochtend, middag, avond, nacht): elk met één vertrektijd (± 15 minuten), aankomst en reisduur, het hoogwater van Hoek van Holland, <i>donker tot</i> of <i>licht tot</i> als je in het donker vertrekt of aankomt, en de brug of sluis die ertoe doet. Rechts zie je hoeveel langer een venster duurt dan het snelste. Zo vergelijk je snel bijvoorbeeld donderdagavond met vrijdagochtend. Met −1 en +1 dag blader je door de dagen; met <i>Vertrek op</i> of <i>Aankomen vóór</i> reken je een vaste tijd.</li>
     <li>Tik op een venster om het te kiezen: het klapt open met de route en alle bruggen en sluizen. Daarna naar het <b>Reisplan</b>: de route, de stroming per stuk en elke brug en sluis met de ruimte. Met de schuif zie je wat eerder of later vertrekken (per 30 minuten, tot 4 uur) of sneller of langzamer varen oplevert.</li></ol>
     <h3>Goed om te weten</h3>
-    <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding.</li>
+    <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding. Gaat een brug op vaste tijden open en daarbuiten op verzoek (zoals de Spoorbrug Dordrecht), dan staat de aanvraag alleen bij een opening op verzoek.</li>
     <li><b>Kaart</b>: de stroompijlen uit de stroomatlas, per half uur. Met een geplande reis zie je ook de route (rode lijn) en het bootje: met −30 en +30 min schuift het bootje per half uur over de route, met de stroom ter plekke; erboven het vertrek, de tijd sinds vertrek en de werkelijke tijd. Met de knop <i>Stroomatlas</i> op de kaart zie je alleen de stroompijlen rond Rotterdam, per half uur ten opzichte van HW Hoek van Holland; met <i>+ Reis</i> komt de reis terug.</li>
     <li><b>Speling bruggen</b> (tabblad Reis): extra marge onder bruggen.</li>
     <li><b>Delen</b>: met <i>Deellink maken</i> (Schip) deel je je scheepsgegevens, met <i>Reis delen</i> een hele reis.</li>

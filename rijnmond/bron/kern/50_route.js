@@ -55,10 +55,12 @@ function passeerBrug(net, omg, k, t, ctx, vorige = null) {
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
     const vroegst = t;
-    const b = meeMetOpening(k, vorige) ? vroegst : volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
+    const mee = meeMetOpening(k, vorige);
+    const b = mee ? vroegst : volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
     if (b === null && bediend(net, k.bt, vroegst) === null) { btOnbekend = true; tOpen = vroegst; }
     else if (b !== null) tOpen = b;
-    vm = voormelding(net, k.bt, tOpen ?? t);   // toelichting van de bedienregel die bij de opening geldt
+    // toelichting van de bedienregel die bij de opening geldt; gaat de brug mee met de opening van de buurbrug, dan geen eigen aanvraag
+    vm = mee ? { min: 0, tekst: '', mee: vorige.naam } : voormelding(net, k.bt, tOpen ?? t);
   }
   const kies = [];
   if (tGetij != null) kies.push({ t: tGetij, status: 'getij', water: wGetij, ruimte: hRef - wGetij.h - H0 });
