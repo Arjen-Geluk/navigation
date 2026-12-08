@@ -30,7 +30,7 @@
     { "id": "schoonhoven", "naam": "Lek – Schoonhoven", "kant": "oost", "ll": [4.852052, 51.941692] },
     { "id": "woudrichem", "naam": "Merwede – Woudrichem", "kant": "oost", "ll": [5.000085, 51.82092] },
     { "id": "biesbosch", "naam": "Biesbosch – Nieuwe Merwede", "kant": "oost", "ll": [4.775185, 51.794893] },
-    { "id": "geertruidenberg", "naam": "Bergse Maas – Geertruidenberg (naar de Maas)", "kant": "oost", "ll": [4.863817, 51.718582] },
+    { "id": "geertruidenberg", "naam": "Bergse Maas – Geertruidenberg", "kant": "oost", "ll": [4.863817, 51.718582] },
     { "id": "willemsdorp", "naam": "Hollands Diep – Willemsdorp", "kant": "zuid", "ll": [4.620769, 51.714255] },
     { "id": "volkerak", "naam": "Volkeraksluizen", "kant": "zuid", "ll": [4.390108, 51.679924], "opmerking": "voorbij de jachtensluis, op het Volkerak" },
     { "id": "spui", "naam": "Haringvliet – Spui", "kant": "zuid", "ll": [4.250547, 51.790241], "opmerking": "zuideinde van het Spui" },
