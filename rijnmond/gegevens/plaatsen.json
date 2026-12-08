@@ -14,7 +14,7 @@
     { "id": "gouda", "naam": "Gouda, jachthaven WV Gouda (via Julianasluis)", "ll": [4.690545, 52.012004] },
     { "id": "schoonhoven", "naam": "Schoonhoven, buitenhaven", "ll": [4.850137, 51.942769] },
     { "id": "vreeswijk", "naam": "Vreeswijk (Merwedekanaal, Koninginnensluis)", "ll": [5.092, 52.008] },
-    { "id": "maurik", "naam": "Eiland van Maurik (Nederrijn)", "ll": [5.4, 51.969], "opmerking": "ligging bij benadering (aanname): Nederrijn benedenstrooms van stuw en sluis Amerongen" },
+    { "id": "maurik", "naam": "Eiland van Maurik (Nederrijn)", "ll": [5.409160, 51.970330], "opmerking": "ligging volgens Arjen (08-12-2026)" },
     { "id": "amerongen", "naam": "Amerongen (bovenstrooms van de stuw)", "ll": [5.425, 51.978] },
     { "id": "gorinchem", "naam": "Gorinchem, 1e Voorhaven", "ll": [4.964915, 51.828873] },
     { "id": "dordrecht", "naam": "Dordrecht, Wijnhaven", "ll": [4.670528, 51.818782] },
