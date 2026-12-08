@@ -10,6 +10,7 @@
     { "id": "vlaardingen", "naam": "Vlaardingen, Oude Haven (passanten)", "ll": [4.344404, 51.908869] },
     { "id": "maassluis", "naam": "Maassluis", "ll": [4.25, 51.916] },
     { "id": "hvh", "naam": "Hoek van Holland (pieren)", "ll": [4.1, 51.979] },
+    { "id": "hitland", "naam": "Hitland, Nieuwerkerk aan den IJssel (Hollandse IJssel)", "ll": [4.630211, 51.936272], "opmerking": "Werkhaven Hitland (VIN), bij recreatiegebied Hitland" },
     { "id": "gouda", "naam": "Gouda, jachthaven WV Gouda (via Julianasluis)", "ll": [4.690545, 52.012004] },
     { "id": "schoonhoven", "naam": "Schoonhoven, buitenhaven", "ll": [4.850137, 51.942769] },
     { "id": "vreeswijk", "naam": "Vreeswijk (Merwedekanaal, Koninginnensluis)", "ll": [5.092, 52.008] },
@@ -20,6 +21,7 @@
     { "id": "biesbosch", "naam": "Sliedrechtse Biesbosch, passantenhaven Moldiep", "ll": [4.764644, 51.804964] },
     { "id": "drimmelen", "naam": "Drimmelen, nieuwe jachthaven", "ll": [4.815631, 51.708395] },
     { "id": "moerdijk", "naam": "Moerdijk (Hollandsch Diep)", "ll": [4.62, 51.708] },
+    { "id": "deheen", "naam": "De Heen, WSV De Vlije (achter de Volkeraksluizen)", "ll": [4.258855, 51.623925] },
     { "id": "hellevoetsluis", "naam": "Hellevoetsluis", "ll": [4.134324, 51.823915] },
     { "id": "spijkenisse", "naam": "Spijkenisse (Oude Maas)", "ll": [4.335, 51.862] }
   ],
