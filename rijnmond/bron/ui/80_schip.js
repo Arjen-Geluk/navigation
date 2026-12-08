@@ -16,7 +16,7 @@ function toonSchip() {
   $('schipWeg').hidden = !!s.bekend;
   if (!schipCompleet(s)) melding($('schipMelding'), esc(TAAL === 'nl' ? `Vul de gegevens van ${s.naam} in en kies Bewaren (alleen in deze browser).` : `Enter the details of ${s.naam} and save (this browser only).`), 'let');
   else if ($('schipMelding').classList.contains('let')) melding($('schipMelding'), '');
-  vulPlaatsKeuzes(); $('sThuis').value = s.thuis || 'p:leuvehaven';
+  vulPlaatsKeuzes(); $('sThuis').value = s.thuis || 'p:leuvehaven'; toonEigen();
   toonKop();
 }
 // eenheid van snelheden (kn of km/h) voor de hele pagina: de keuzeknop bij Schip
@@ -32,6 +32,22 @@ function zetEenheid(e) {
   EENHEID = e; opslag.zet('eenheid', e); toonEenheid(); toonKop();
   if (S.gekozen) rekenGekozen(); else if (S.route) { toonReisplan(); }
   if (K.kaart && A.t != null) tekenKaartTijd();
+}
+// Mijn plekken (tabblad Schip): hernoemen en verwijderen
+function toonEigen() {
+  const nl = TAAL === 'nl';
+  $('eigenPaneel').hidden = !EIGEN.lijst.length;
+  $('eigenLijst').innerHTML = EIGEN.lijst.map(p => `<li class="rij"><input type="text" maxlength="60" value="${esc(p.naam)}" data-eigen="${p.id}" aria-label="${nl ? 'naam' : 'name'}"><button type="button" class="knop stil klein" data-eigenweg="${p.id}">${nl ? 'Verwijderen' : 'Delete'}</button></li>`).join('');
+  $('eigenLijst').querySelectorAll('[data-eigen]').forEach(i => i.onchange = () => {
+    const p = EIGEN.lijst.find(x => x.id === i.dataset.eigen), naam = i.value.trim().slice(0, 60); if (!p || !naam) return;
+    p.naam = naam; bewaarEigen(); vulPlaatsKeuzes();
+  });
+  $('eigenLijst').querySelectorAll('[data-eigenweg]').forEach(b => b.onclick = () => {
+    const p = EIGEN.lijst.find(x => x.id === b.dataset.eigenweg); if (!p || !confirm((nl ? 'Verwijderen: ' : 'Delete: ') + p.naam + '?')) return;
+    // staat de plek nog gekozen, dan blijft hij als punt op de kaart
+    for (const id of ['van', 'naar', 'sThuis']) if ($(id).value === p.id) { const k = kaartPunt(kaartId(p.ll)); k.naam = p.naam; vulPlaatsKeuzes(); $(id).value = k.id; }
+    EIGEN.lijst = EIGEN.lijst.filter(x => x !== p); bewaarEigen(); vulPlaatsKeuzes(); toonEigen();
+  });
 }
 function leesSchipForm() {
   const g = id => parseFloat(String($(id).value).replace(',', '.')), cmVeld = id => { const v = g(id); return isFinite(v) && v > 0 ? Math.min(Math.round(v), 300) : null; };

@@ -155,6 +155,10 @@ input.kort{width:90px}
 .plaatsveld label{flex:1 1 240px}
 .samen{display:flex;gap:4px;align-items:center}
 /* aanwijzen op de kaart (08-12-2026): het gekozen punt met de naam erboven, goed leesbaar */
+.wijsvelden{margin:8px 0 4px}
+.wijsvelden label:not(.vink){flex:1 1 200px}
+.eigenlijst{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+.eigenlijst input{flex:1 1 auto;min-width:0}
 .leaflet-tooltip.wijslabel{font:650 14px/1.3 system-ui,sans-serif;color:#0b2545;padding:4px 8px;border:2px solid #0b2545}
 /* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
 .veldgroep{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}

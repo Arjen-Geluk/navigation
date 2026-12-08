@@ -28,6 +28,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **Mijn plekken** (Arjen): bij het aantikken op de kaart een vak Naam (de naam boven het punt loopt mee)
+  en "Bewaren in Mijn plekken". Bewaarde plekken (id e:…, alleen in deze browser) staan als groep in Van, Naar en
+  Thuishaven en op Schip, waar je ze hernoemt of verwijdert (staat er een nog gekozen, dan blijft die als punt op de kaart).
+  In een deellink wordt een eigen plek een punt op de kaart. Voettekst: marge 0 "zonder schrikhoogte".
 - 08-12-2026: **aanwijzen op de kaart** (Arjen: je zag niet goed wat je aantikte): na een tik staat het gekozen punt
   groot op de kaart met "Naar: …" erboven (stippellijn vanaf de tik als het punt naar een haven of de vaarweg sprong), de
   kaart blijft staan, en boven de kaart "Gebruiken" of opnieuw tikken / annuleren.

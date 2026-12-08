@@ -66,7 +66,12 @@ function tekenWijsPunt(tik, b) {
     .bindTooltip(`${wat}: ${esc(naam)}`, { permanent: true, direction: 'top', offset: [0, -12], className: 'wijslabel' }).addTo(K.wijsLaag);
 }
 function gebruikWijs() {
-  const b = S.wijsKeuze, wat = S.wijs; if (!b) return;
+  let b = S.wijsKeuze; const wat = S.wijs; if (!b) return;
+  // eigen naam en/of bewaren in Mijn plekken
+  const oud = plaatsBijId(b.id).naam, naam = ($('wijsNaam')?.value || '').trim().slice(0, 60) || oud;
+  if ($('wijsBewaar')?.checked) {
+    const p = { id: 'e:' + Date.now().toString(36), naam, ll: b.ll }; EIGEN.lijst.push(p); bewaarEigen(); b = { ...b, id: p.id }; toonEigen();
+  } else if (naam !== oud) { const id = kaartId(b.ll), p = kaartPunt(id); p.naam = naam; b = { ...b, id }; }
   S.wijs = null; S.wijsKeuze = null; toonWijs();
   K.wijsLaag?.eachLayer(l => { if (l instanceof L.Polyline && !(l instanceof L.CircleMarker)) l.remove(); });
   if (wat === 'thuis') { vulPlaatsKeuzes(); $('sThuis').value = b.id; bewaarSchip(); toonTab('schip'); return; }
@@ -80,10 +85,16 @@ function toonWijs() {
   const nl = TAAL === 'nl', stop = `<button type="button" class="knop stil klein" id="wijsStop">${nl ? 'annuleren' : 'cancel'}</button>`;
   m.innerHTML = !S.wijs ? '' : S.wijsKeuze
     ? `<div>${WIJS_WAT[S.wijs][nl ? 0 : 1]}: <b>${esc(plaatsBijId(S.wijsKeuze.id).naam)}</b></div><div class="sub">${nl ? 'Klopt het niet? Tik opnieuw op de kaart.' : 'Not right? Tap the map again.'}</div>
+      <div class="velden wijsvelden"><label><span>${nl ? 'Naam' : 'Name'}</span><input type="text" id="wijsNaam" maxlength="60" value="${esc(plaatsBijId(S.wijsKeuze.id).naam)}"></label>
+        <label class="vink"><input type="checkbox" id="wijsBewaar"> <span>${nl ? 'Bewaren in Mijn plekken' : 'Save in My places'}</span></label></div>
       <div class="rij"><button type="button" class="knop klein" id="wijsGebruik">${nl ? 'Gebruiken' : 'Use'}</button>${stop}</div>`
     : `${nl ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${nl ? 'De keuze springt naar de dichtstbijzijnde haven (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest harbour (within 500 m) or else to the fairway.'} ${stop}`;
   if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; S.wijsKeuze = null; K.wijsLaag?.remove(); toonWijs(); };
-  if (S.wijsKeuze) $('wijsGebruik').onclick = gebruikWijs;
+  if (S.wijsKeuze) {
+    $('wijsGebruik').onclick = gebruikWijs;
+    // de naam boven het punt op de kaart loopt mee met het vak
+    $('wijsNaam').oninput = () => K.wijsLaag?.eachLayer(l => l.getTooltip?.() && l.setTooltipContent(`${WIJS_WAT[S.wijs][nl ? 0 : 1]}: ${esc($('wijsNaam').value)}`));
+  }
   // na een tik blijft de kaart staan waar je was (niet opnieuw passen op de route)
   if (K.kaart) { K.kaart.getContainer().style.cursor = S.wijs ? 'crosshair' : ''; if (!S.wijsKeuze) kaartGrens(); }
 }

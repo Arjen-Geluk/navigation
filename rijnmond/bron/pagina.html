@@ -147,6 +147,11 @@
       <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd. Diepgang telt alleen in de Biesbosch. Lengte en breedte tellen bij sluizen (kolkmaat) en brugopeningen.</p>
       <div class="rij"><button type="button" class="knop stil klein" id="schipDeel" data-t="deelSchip">Deellink maken</button><span class="sub" id="deelUitleg"></span></div>
     </div>
+    <div class="paneel" id="eigenPaneel" hidden>
+      <h2 data-t="mijnPlekken">Mijn plekken</h2>
+      <p class="sub" data-t="mijnPlekkenUitleg">Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.</p>
+      <ul class="eigenlijst" id="eigenLijst"></ul>
+    </div>
     <div class="paneel">
       <h2 data-t="stremmingen">Stremmingen</h2>
       <p class="sub" data-t="stremUitleg">Lees de berichten aan de scheepvaart op vaarweginformatie.nl. Een stremming van een brug of sluis kun je hier invoeren; het model wacht dan tot het einde of kiest een andere route.</p>
@@ -174,7 +179,7 @@
     </div>
   </section>
 </main>
-<footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Marge onder bruggen is 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>
+<footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Zonder schrikhoogte is de marge onder bruggen 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>
   <p class="sub">© Arjen Geluk · Licentie CC BY-NC-ND 4.0 · <span data-t="bronvermelding">Gegevens: Rijkswaterstaat (Waterinfo, Matroos, vaarweginformatie.nl), Open-Meteo, havens: vaarweginformatie.nl en © OpenStreetMap-bijdragers (ODbL), kaart © Esri</span></p></footer>
 <script type="application/json" id="gegevens">/*@@GEGEVENS@@*/</script>
 <script>

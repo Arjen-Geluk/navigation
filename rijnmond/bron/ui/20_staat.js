@@ -32,7 +32,10 @@ function kaartPunt(id) {
   const p = { id, ll, plek, groep: 'kaart', naam: `${TAAL === 'nl' ? 'Punt op de kaart' : 'Point on map'} (${komma(ll[1], 4)} N ${komma(ll[0], 4)} O)` };
   PUNTEN.set(id, p); return p;
 }
-const plaatsBijId = id => id === 'hier' ? S.hier : id?.startsWith('k:') ? kaartPunt(id) : PLAATSEN.find(p => p.id === id);
+// eigen plekken (verzoek Arjen 08-12-2026): een aangetikt punt met een eigen naam, bewaard in deze browser; id 'e:…'
+const EIGEN = { lijst: opslag.lees('eigenPlekken', []).filter(p => p?.id && p.naam && Array.isArray(p.ll)) };
+const bewaarEigen = () => opslag.zet('eigenPlekken', EIGEN.lijst.map(({ id, naam, ll }) => ({ id, naam, ll })));
+const plaatsBijId = id => id === 'hier' ? S.hier : id?.startsWith('k:') ? kaartPunt(id) : id?.startsWith('e:') ? EIGEN.lijst.find(p => p.id === id) : PLAATSEN.find(p => p.id === id);
 function plekVan(id) {
   const p = plaatsBijId(id); if (!p) return null;
   if (p.tak != null) return { tak: p.tak, s: Math.min(Math.max(p.s, 1), NET.takken[p.tak].L - 1) };

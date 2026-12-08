@@ -20,6 +20,7 @@ function vulPlaatsKeuzes() {
     sel.innerHTML = (reis && S.hier ? `<option value="hier">${esc(S.hier.naam)}</option>` : '') +
       (reis ? groep(TAAL === 'nl' ? 'Poorten (rand van het gebied)' : 'Gateways (edge of the area)', PLAATSEN.filter(p => p.groep === 'poort'), poortLabel) : '') +
       groep(TAAL === 'nl' ? 'Laatst gebruikt' : 'Recently used', recent) +
+      groep(TAAL === 'nl' ? 'Mijn plekken' : 'My places', EIGEN.lijst) +
       groep(TAAL === 'nl' ? 'Op de kaart aangewezen' : 'Picked on the map', [...PUNTEN.values()]) +
       groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id)))) +
       // jachthavens, havens en ligplaatsen staan niet meer in de lijst (Arjen 08-12-2026); alleen een al gekozen haven blijft staan
@@ -392,7 +393,9 @@ async function haalWind(r) {
 function bewaarReis(r) { opslag.zet('reis', { van: r.vanId, naar: r.naarId, modus: r.modus }); }
 function deelReisLink() {
   const r = reisInvoer(), u = new URL(location.href);
-  const p = { van: r.vanId, naar: r.naarId, modus: r.modus };
+  // een eigen plek bestaat alleen in deze browser: in de link als punt op de kaart
+  const deelId = id => id?.startsWith('e:') && plaatsBijId(id) ? kaartId(plaatsBijId(id).ll) : id;
+  const p = { van: deelId(r.vanId), naar: deelId(r.naarId), modus: r.modus };
   if (r.modus !== 'vensters') p.t = naarInvoer(r.modus === 'vertrek' && S.route ? S.route.vertrek : r.t); else p.dag = $('dag').value;
   if (S.route && r.modus === 'vensters') p.vertrek = naarInvoer(S.route.vertrek);
   if (S.route) { const hw = hwRelatief(S.omg, S.route.vertrek); if (hw) p.hw = hwKort(hw.delta); }   // ter informatie
