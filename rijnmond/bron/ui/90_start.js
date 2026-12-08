@@ -47,6 +47,7 @@ function koppel() {
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
   $('speling').onchange = () => { opslag.zet('speling', $('speling').value); if (S.vensters || S.gekozen) bereken(); };
+  $('zonderOpening').onchange = () => { opslag.zet('zonderOpening', $('zonderOpening').checked ? '1' : ''); S.vensters = null; if (S.route || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
     S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
@@ -125,6 +126,7 @@ async function start() {
     linkVertrek = uitInvoer(p.get('vertrek'));
   }
   $('speling').value = opslag.lees('speling', '0') || '0';
+  $('zonderOpening').checked = opslag.lees('zonderOpening', '') === '1';
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);

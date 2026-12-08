@@ -20,13 +20,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Twee taken (08-12-2026): eerst samenstellen en het pakket uploaden, dan in een aparte taak uitrollen. In één taak kon
+# deploy-pages het net geüploade pakket soms nog niet vinden ("No artifacts named github-pages"); dit is de opbouw die
+# GitHub voorschrijft.
 jobs:
-  publiceren:
+  samenstellen:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.uitrol.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,5 +46,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  publiceren:
+    needs: samenstellen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.uitrol.outputs.page_url }}
+    steps:
       - id: uitrol
         uses: actions/deploy-pages@v4
