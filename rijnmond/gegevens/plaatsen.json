@@ -21,20 +21,20 @@
     { "id": "biesbosch", "naam": "Sliedrechtse Biesbosch, passantenhaven Moldiep", "ll": [4.764644, 51.804964] },
     { "id": "drimmelen", "naam": "Drimmelen, nieuwe jachthaven", "ll": [4.815631, 51.708395] },
     { "id": "moerdijk", "naam": "Moerdijk (Hollandsch Diep)", "ll": [4.62, 51.708] },
-    { "id": "benedensas", "naam": "Benedensas, De Heen (Volkerak, vóór de sluis)", "ll": [4.254464, 51.626693], "opmerking": "Ligplaats recreatievaart Benedensas (VIN), achter de Volkeraksluizen" },
+    { "id": "benedensas", "naam": "Benedensas, De Heen", "ll": [4.254464, 51.626693], "opmerking": "Ligplaats recreatievaart Benedensas (VIN), achter de Volkeraksluizen" },
     { "id": "hellevoetsluis", "naam": "Hellevoetsluis", "ll": [4.134324, 51.823915] },
     { "id": "spijkenisse", "naam": "Spijkenisse (Oude Maas)", "ll": [4.335, 51.862] }
   ],
   "poorten": [
-    { "id": "gouda", "naam": "Hollandse IJssel – Gouda (staande-mastroute)", "kant": "noord", "ll": [4.690545, 52.012004], "opmerking": "binnen de Julianasluis" },
+    { "id": "gouda", "naam": "Hollandse IJssel – Gouda", "kant": "noord", "ll": [4.690545, 52.012004], "opmerking": "binnen de Julianasluis" },
     { "id": "schoonhoven", "naam": "Lek – Schoonhoven", "kant": "oost", "ll": [4.852052, 51.941692] },
-    { "id": "woudrichem", "naam": "Merwede – Woudrichem (naar de Waal)", "kant": "oost", "ll": [5.000085, 51.82092] },
+    { "id": "woudrichem", "naam": "Merwede – Woudrichem", "kant": "oost", "ll": [5.000085, 51.82092] },
     { "id": "biesbosch", "naam": "Biesbosch – Nieuwe Merwede", "kant": "oost", "ll": [4.775185, 51.794893] },
     { "id": "geertruidenberg", "naam": "Bergse Maas – Geertruidenberg (naar de Maas)", "kant": "oost", "ll": [4.863817, 51.718582] },
-    { "id": "willemsdorp", "naam": "Hollands Diep – Willemsdorp (Dordtse Kil)", "kant": "zuid", "ll": [4.620769, 51.714255] },
-    { "id": "volkerak", "naam": "Volkeraksluizen (binnendoor naar Zeeland)", "kant": "zuid", "ll": [4.390108, 51.679924], "opmerking": "voorbij de jachtensluis, op het Volkerak" },
+    { "id": "willemsdorp", "naam": "Hollands Diep – Willemsdorp", "kant": "zuid", "ll": [4.620769, 51.714255] },
+    { "id": "volkerak", "naam": "Volkeraksluizen", "kant": "zuid", "ll": [4.390108, 51.679924], "opmerking": "voorbij de jachtensluis, op het Volkerak" },
     { "id": "spui", "naam": "Haringvliet – Spui", "kant": "zuid", "ll": [4.250547, 51.790241], "opmerking": "zuideinde van het Spui" },
     { "id": "parksluizen", "naam": "Parksluizen – Delfshavense Schie", "kant": "west", "ll": [4.456, 51.9081], "opmerking": "Coolhaven, achter de Parksluizen" },
-    { "id": "zee", "naam": "Nieuwe Waterweg – zee (Hoek van Holland)", "kant": "west", "ll": [4.10052, 51.979811] }
+    { "id": "zee", "naam": "Nieuwe Waterweg – Hoek van Holland", "kant": "west", "ll": [4.10052, 51.979811] }
   ]
 }
