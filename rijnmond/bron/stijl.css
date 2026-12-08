@@ -131,7 +131,13 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .brugkaart{border:1px solid var(--line);border-left:6px solid var(--stroom-geen);border-radius:8px;padding:10px 12px;background:var(--panel)}
 .brugkaart.groen{border-left-color:var(--band-groen)}.brugkaart.oranje{border-left-color:var(--band-oranje)}.brugkaart.rood{border-left-color:var(--band-rood)}
 .brugkaart .kop{font-weight:650}
-.brugkaart .groot{font-size:18px;font-weight:650;margin:2px 0}
+/* kop op één regel: naam links, status rechts; waarden als paren label – waarde (09-12-2026) */
+.brugkop{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.brugkop .status{font-weight:650;white-space:nowrap}
+.brugkaart .paren{display:grid;grid-template-columns:auto 1fr;gap:1px 12px;margin:6px 0 4px;font-size:14px}
+.brugkaart .paren .l{color:var(--muted)}
+.brugkaart .paren .w{text-align:right;font-variant-numeric:tabular-nums}
+.brugkaart>.melding{margin:6px 0 4px}
 .tijdlijn{list-style:none;margin:0;padding:0;position:relative}
 .tijdlijn li{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .tijdlijn .tijd{font-weight:650;font-variant-numeric:tabular-nums}
@@ -221,7 +227,16 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 #kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
-.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
+.legenda{font-size:12px;margin:6px 0}
+.legendarij{display:flex;flex-wrap:wrap;gap:2px 12px}
+.legendarij span{white-space:nowrap}
+/* Uitleg in inklapbare blokken, alleen het eerste open (09-12-2026) */
+.uitlegblok>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+.uitlegblok>summary::-webkit-details-marker{display:none}
+.uitlegblok>summary::before{content:'▸';color:var(--accent);font-size:14px;transition:transform .15s}
+.uitlegblok[open]>summary::before{transform:rotate(90deg)}
+.uitlegblok>summary>h2,.uitlegblok>summary>h3{margin:10px 0}
+details.uitlegblok+details.uitlegblok{border-top:1px solid var(--line)}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
 .bootje{background:var(--accent);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0006}

@@ -24,14 +24,16 @@ function brugkaart(g) {
   const [kl, woord] = kaartStatus(g), r = [];
   // de naam linkt naar de pagina van de brug of sluis op vaarweginformatie.nl (bedientijden, marifoon, berichten)
   const kw = (g.soort === 'brug' || g.soort === 'sluis') && NET.kunstwerken.find(k => k.id === g.id);
-  r.push(`<div class="kop">${kw?.vin ? `<a href="${vinPagina(kw)}" target="_blank" rel="noopener">${esc(g.naam)} ↗</a>` : esc(g.naam)}</div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
-  r.push(`<div class="groot"><span class="st ${kl}"></span>${esc(woord)}</div>`);
+  // kop op één regel (verzoek Arjen 09-12-2026: details zoals het was, de opbouw netter): naam links, status rechts;
+  // daaronder soort en tijd, dan de waarden als nette paren (label links, waarde rechts uitgelijnd)
+  r.push(`<div class="brugkop"><div class="kop">${kw?.vin ? `<a href="${vinPagina(kw)}" target="_blank" rel="noopener">${esc(g.naam)} ↗</a>` : esc(g.naam)}</div><div class="status"><span class="st ${kl}"></span>${esc(woord)}</div></div><div class="sub">${g.soort === 'brug' ? (TAAL === 'nl' ? 'brug' : 'bridge') : g.soort === 'sluis' ? (TAAL === 'nl' ? 'sluis' : 'lock') : (TAAL === 'nl' ? 'diepte' : 'depth')} · ${dk(g.tAan)}</div>`);
+  const paar = (l, w) => `<span class="l">${l}</span><span class="w">${w}</span>`;
   if (g.soort === 'brug') {
     // opbouw van Arjen (08-12-2026): bij passage, doorvaarthoogte, schip – brug, passagevenster, eerstvolgend hoogwater
-    const nl = TAAL === 'nl', hs = rekenSchip().hoogte, isDvh = nl ? 'is de doorvaarthoogte' : 'clearance';
-    if (g.status === 'past') r.push(`<div>${nl ? 'bij passage' : 'at passage'}: <b>${klokH(g.tAan)}</b></div><div>${isDvh} = <b>${cm(g.vrij)} cm</b></div><div>${tt('schipBrug')} = <b>${cm(g.ruimte)} cm</b></div>`);
-    if (g.status === 'getij') r.push(`<div>${nl ? 'bij aankomst' : 'on arrival'}: <b>${klokH(g.tAan)}</b></div><div>${isDvh} = <b>${cm(g.vrijNu)} cm</b> (${nl ? 'te laag' : 'too low'})</div><div>${nl ? 'bij passage' : 'at passage'}: <b>${klokH(g.tAf)}</b></div><div>${tt('schipBrug')} = <b>${cm(g.ruimte)} cm</b></div>`);
-    if (g.status === 'opening') r.push(`<div>${nl ? 'bij aankomst' : 'on arrival'}: <b>${klokH(g.tAan)}</b></div><div>${isDvh} = <b>${cm(g.vrijNu)} cm</b> (${nl ? 'te laag' : 'too low'})</div>`);
+    const nl = TAAL === 'nl', hs = rekenSchip().hoogte, dvh = nl ? 'doorvaarthoogte' : 'clearance', laag = ` <span class="sub">(${nl ? 'te laag' : 'too low'})</span>`;
+    if (g.status === 'past') r.push(`<div class="paren">${paar(nl ? 'bij passage' : 'at passage', `<b>${klokH(g.tAan)}</b>`)}${paar(dvh, `<b>${cm(g.vrij)} cm</b>`)}${paar(tt('schipBrug'), `<b>${cm(g.ruimte)} cm</b>`)}</div>`);
+    if (g.status === 'getij') r.push(`<div class="paren">${paar(nl ? 'bij aankomst' : 'on arrival', `<b>${klokH(g.tAan)}</b>`)}${paar(dvh, `<b>${cm(g.vrijNu)} cm</b>${laag}`)}${paar(nl ? 'bij passage' : 'at passage', `<b>${klokH(g.tAf)}</b>`)}${paar(tt('schipBrug'), `<b>${cm(g.ruimte)} cm</b>`)}</div>`);
+    if (g.status === 'opening') r.push(`<div class="paren">${paar(nl ? 'bij aankomst' : 'on arrival', `<b>${klokH(g.tAan)}</b>`)}${paar(dvh, `<b>${cm(g.vrijNu)} cm</b>${laag}`)}</div>`);
     if (g.status === 'opening') r.push(`<div>${TAAL === 'nl' ? 'opening om' : 'opening at'} <b>${klok(g.tOpen)}</b>${g.voormelding?.vast ? (TAAL === 'nl' ? ' (vaste opening)' : ' (scheduled opening)') : ''}${g.voormelding?.mee ? ` (${TAAL === 'nl' ? 'samen met' : 'together with'} ${esc(g.voormelding.mee)})` : ''}${g.voormelding?.min ? `, <b>${tt('aanvragen')} ${aanvraagKlok(g)}</b> (${esc(g.voormelding.tekst || g.voormelding.min + ' min')})` : ''}${g.voormelding?.afroep ? `, <b>${TAAL === 'nl' ? 'alleen op afroep' : 'on request only'}</b> (${esc(g.voormelding.tekst)})` : ''}${g.btOnbekend ? `; ${TAAL === 'nl' ? 'bedientijden onbekend, zelf controleren' : 'operating times unknown, check yourself'}` : ''}</div>`);
     if (g.status === 'onbekend') r.push(`<div>${esc(g.reden || '')}${g.hRef != null ? ` · ${tt('dvhBij')} ${esc(g.ref || 'NAP')} ${komma(g.hRef, 2)} m` : ''}</div>`);
     if (g.status === 'sluis') r.push(`<div>${TAAL === 'nl' ? 'brug over het sluishoofd' : 'bridge over the lock head'}</div>`);
