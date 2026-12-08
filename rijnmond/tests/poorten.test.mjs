@@ -11,8 +11,8 @@ const plek = ll => K.plekOpNet(net, ll);
 const leuvehaven = plek(G.plaatsen.find(p => p.id === 'leuvehaven').ll);
 const hoog = schip('testschip_hoog'), t = K.lokaalNaarT(2026, 12, 8, 11 * 60);
 
-test('29. Poorten: tien, met de klok mee vanaf Gouda, op het vaarwegennet en bereikbaar vanuit de Leuvehaven', () => {
-  assert.deepEqual(G.poorten.map(p => p.id), ['gouda', 'schoonhoven', 'woudrichem', 'biesbosch', 'geertruidenberg', 'willemsdorp', 'volkerak', 'spui', 'parksluizen', 'zee']);
+test('29. Poorten: elf, met de klok mee vanaf Gouda, op het vaarwegennet en bereikbaar vanuit de Leuvehaven', () => {
+  assert.deepEqual(G.poorten.map(p => p.id), ['gouda', 'schoonhoven', 'woudrichem', 'biesbosch', 'geertruidenberg', 'willemsdorp', 'volkerak', 'spui', 'voornsesluis', 'parksluizen', 'zee']);
   assert.deepEqual([...new Set(G.poorten.map(p => p.kant))], ['noord', 'oost', 'zuid', 'west']);
   // kompasrichting vanaf de Leuvehaven loopt op (met de klok mee vanaf Gouda)
   const L = G.plaatsen.find(p => p.id === 'leuvehaven').ll, k = Math.cos(51.9 * Math.PI / 180);

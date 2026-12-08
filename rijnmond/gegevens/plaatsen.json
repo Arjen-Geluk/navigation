@@ -35,6 +35,7 @@
     { "id": "willemsdorp", "naam": "Hollands Diep – Moerdijk", "kant": "zuid", "ll": [4.620769, 51.714255] },
     { "id": "volkerak", "naam": "Volkeraksluizen", "kant": "zuid", "ll": [4.390108, 51.679924], "opmerking": "voorbij de jachtensluis, op het Volkerak" },
     { "id": "spui", "naam": "Haringvliet – Spui", "kant": "zuid", "ll": [4.250547, 51.790241], "opmerking": "zuideinde van het Spui" },
+    { "id": "voornsesluis", "naam": "Voornse Sluis", "kant": "west", "ll": [4.318, 51.86345], "opmerking": "binnenvoorhaven achter de Voornse Sluis (Spijkenisse), richting Voedingskanaal en Brielse Meer; toegevoegd op verzoek van Arjen (08-12-2026)" },
     { "id": "parksluizen", "naam": "Parksluizen – Delfshavense Schie", "kant": "west", "ll": [4.456, 51.9081], "opmerking": "Coolhaven, achter de Parksluizen" },
     { "id": "zee", "naam": "Nieuwe Waterweg – Hoek van Holland", "kant": "west", "ll": [4.10052, 51.979811] }
   ]
