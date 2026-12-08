@@ -241,7 +241,12 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 details.uitlegblok+details.uitlegblok{border-top:1px solid var(--line)}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
-.bootje{background:var(--accent);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0006}
+/* bootje (09-12-2026): scheepje in de vaarrichting, draait via .romp */
+.leaflet-marker-icon.bootje{background:none;border:0}
+.bootje .romp{width:26px;height:26px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 1px #0009)}
+/* ‹ en › bij de vertrektijd boven de kaart */
+.vertrekknop{font:700 14px/1 system-ui,sans-serif;width:26px;height:24px;margin:0 3px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--accent);cursor:pointer;vertical-align:1px}
+.vertrekknop:disabled{opacity:.35;cursor:default}
 
 /* HW/LW op de kaart als driehoekje (09-12-2026): punt omhoog = hoogwater, punt omlaag = laagwater */
 .leaflet-marker-icon.getijpunt{background:none;border:0}
