@@ -28,6 +28,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **reisplan valt niet meer leeg weg** (melding Arjen: Poolster, schrikhoogte getij 30 cm, zonder
+  brugopening, venster 01:30; na +30 min was het reisplan leeg). Bij het verschoven vertrek past de Nieuwe Leuvebrug niet
+  meer, dus is er geen route; het tabblad Reisplan zegt nu "Geen route bij vertrek …", welke brug niet past met
+  "eerstvolgende passage om …", en verwijst naar de schuif of terug naar het venster (`geenRouteHtml`).
 - 08-12-2026: **havens eruit** (Arjen): de 418 havens, jachthavens en ligplaatsen (VIN, maximale lengte uit OpenStreetMap)
   zijn uit gegevens/netwerk.json, het bouwscript (maak_netwerk.mjs; haal_osm_havens.mjs weg), de kern (havenPast) en de
   pagina; bron OpenStreetMap en de havens in de bronvermelding vervallen (pagina 60 kB kleiner). Bestemmingen: poorten,

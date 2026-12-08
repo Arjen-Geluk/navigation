@@ -75,8 +75,26 @@ function stroomBronKop(h) {
   return `<div class="sub">${tekst}</div>`;
 }
 
+// Geen route bij het (verschoven) vertrek (melding Arjen 09-12-2026: het reisplan viel weg na +30 min): zeg waarom, en bij
+// een te lage brug wanneer die weer te passeren is ("eerstvolgende passage om"), zodat de schipper met de schuif verder kan.
+function geenRouteHtml(f) {
+  const nl = TAAL === 'nl', schip = rekenSchip();
+  const kop = `<b>${esc(nl ? 'Geen route bij vertrek' : 'No route departing')} ${esc(dagH(f.vertrek))}</b>`;
+  let tekst;
+  if (f.hoogte?.length) {
+    const H = f.gerekendeHoogte ?? schip.hoogte + spelingMax(schip);
+    const regels = f.hoogte.map(b => {
+      const k = NET.kunstwerken.find(x => x.id === b.id), v = k && S.omg ? passageVenster(NET, S.omg, k, schip, f.vertrek) : null;
+      const volgende = v && v.van > f.vertrek ? `, ${nl ? 'eerstvolgende passage om' : 'next passage at'} <b>${esc(dagH(v.van))}</b>` : '';
+      return `<li>${esc(b.naam)}${volgende}</li>`;
+    }).join('');
+    tekst = `<div>${esc(nl ? `De kruiphoogte (${komma(H, 2)} m) past niet onder:` : `Air draft (${komma(H, 2)} m) does not clear:`)}</div><ul>${regels}</ul>`;
+  } else tekst = `<div>${esc(f.fout)}</div>`;
+  const tip = `<div class="sub">${esc(nl ? 'Kies met de schuif een ander vertrek, of ga terug naar het venster.' : 'Pick another departure with the slider, or go back to the window.')}</div>`;
+  return `<div class="melding fout" style="grid-column:1/-1">${kop}${tekst}${tip}</div>`;
+}
 function toonReisplan() {
-  const h = S.route; if (!h) { $('brugkaartjes').innerHTML = ''; $('tijdlijn').innerHTML = ''; return; }
+  const h = S.route; if (!h) { $('brugkaartjes').innerHTML = S.gekozen && S.geenRoute ? geenRouteHtml(S.geenRoute) : ''; $('tijdlijn').innerHTML = ''; return; }
   const rel = S.relevant || { tonen: h.gebeurtenissen, verborgen: [] }, weg = rel.verborgen.filter(g => g.regel.reden !== 'sluis').length;
   $('brugkaartjes').innerHTML = (rel.tonen.length ? rel.tonen.map(brugkaart).join('') : `<p class="sub">${TAAL === 'nl' ? 'Geen bruggen met een opening of krappe speling, en geen sluizen op deze route.' : 'No bridges needing an opening or with tight clearance, and no locks on this route.'}</p>`) +
     (weg ? `<p class="sub" style="grid-column:1/-1">${esc(verborgenTekst(weg))}</p>` : '');

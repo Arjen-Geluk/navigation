@@ -240,6 +240,7 @@ function rekenGekozen() {
   const t = G0.basis + S.schuif * VERSCHUIF;
   const { hoofd, alternatieven } = routeMetAlternatieven(NET, S.omg, rekenSchip(), G0.van, G0.naar, t, { maxDuur: 2 * DAG });
   S.route = hoofd.fout ? null : hoofd; S.alternatieven = alternatieven;
+  S.geenRoute = hoofd.fout ? { ...hoofd, vertrek: t } : null;   // het reisplan zegt waarom er geen route is (09-12-2026)
   S.relevant = S.route ? relevanteGebeurtenissen(NET, S.omg, rekenSchip(), S.route, G0.tijdvak) : null;
   $('gekozenPaneel').hidden = false;
   const v = G0.venster != null ? S.vensters?.vensters[G0.venster] : null;
