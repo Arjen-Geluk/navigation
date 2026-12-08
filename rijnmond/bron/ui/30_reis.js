@@ -3,12 +3,11 @@
 // per 30 minuten eerder of later (tot 4 uur), met de wat-als-snelheid.
 // "Aankomen vóór" blijft als tweede manier van rekenen (laatste vertrektijd).
 function vulPlaatsKeuzes() {
-  const lengte = actiefSchip()?.lengte || null;
   const nodig = new Set([$('van').value, $('naar').value, $('sThuis').value, actiefSchip()?.thuis].filter(Boolean));
   for (const id of nodig) if (id.startsWith('k:')) kaartPunt(id);
-  const label = p => esc(p.naam) + (p.maxL ? ` · max. ${komma(p.maxL, 1)} m` : '');
-  // volgorde (besluit Arjen 08-12-2026): poorten, laatst gebruikt, plaatsen langs de rivier, dan alle havens en ligplaatsen.
-  // Een poort heet bij Naar "→ …" en bij Van "… →"; de thuishaven kiest uit plaatsen en havens.
+  const label = p => esc(p.naam);
+  // volgorde (besluit Arjen 08-12-2026): poorten, laatst gebruikt, mijn plekken, op de kaart aangewezen, plaatsen.
+  // Een poort heet bij Naar "→ …" en bij Van "… →"; de thuishaven kiest uit plaatsen en eigen plekken.
   const opties = (sel, rol) => {
     const huidig = sel.value, reis = rol !== 'thuis';
     const groep = (titel, lijst, lab = label) => lijst.length ? `<optgroup label="${esc(titel)}">${lijst.map(p => `<option value="${p.id}">${lab(p)}</option>`).join('')}</optgroup>` : '';
@@ -22,9 +21,7 @@ function vulPlaatsKeuzes() {
       groep(TAAL === 'nl' ? 'Laatst gebruikt' : 'Recently used', recent) +
       groep(TAAL === 'nl' ? 'Mijn plekken' : 'My places', EIGEN.lijst) +
       groep(TAAL === 'nl' ? 'Op de kaart aangewezen' : 'Picked on the map', [...PUNTEN.values()]) +
-      groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id)))) +
-      // jachthavens, havens en ligplaatsen staan niet meer in de lijst (Arjen 08-12-2026); alleen een al gekozen haven blijft staan
-      groep(TAAL === 'nl' ? 'Haven' : 'Harbour', PLAATSEN.filter(p => ['jachthaven', 'haven', 'ligplaats'].includes(p.groep) && nodig.has(p.id)));
+      groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id))));
     if (huidig && [...sel.options].some(o => o.value === huidig)) sel.value = huidig;
   };
   opties($('van'), 'van'); opties($('naar'), 'naar'); opties($('sThuis'), 'thuis');

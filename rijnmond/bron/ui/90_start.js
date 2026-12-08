@@ -116,7 +116,9 @@ async function start() {
   const vorige = opslag.lees('reis', null);
   for (const id of [vorige?.van, vorige?.naar]) if (id?.startsWith('k:')) kaartPunt(id);
   vulPlaatsKeuzes();
-  $('van').value = vorige?.van || 'p:leuvehaven'; $('naar').value = vorige?.naar || 'p:gouda';
+  // een keuze die niet meer bestaat (zoals een vervallen haven) valt terug op de standaard
+  const geldig = id => id && plaatsBijId(id) ? id : null;
+  $('van').value = geldig(vorige?.van) || 'p:leuvehaven'; $('naar').value = geldig(vorige?.naar) || 'p:gouda';
   $('modus').value = ['aankomst', 'vertrek'].includes(vorige?.modus) ? vorige.modus : 'vensters';
   $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); $('dag').value = naarInvoer(Date.now()).slice(0, 10);
   // link met een reis of een schip
@@ -125,7 +127,7 @@ async function start() {
   let linkVertrek = null;
   if (h.includes('van=')) {
     const p = new URLSearchParams(h);
-    for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); $(k).value = p.get(k); }
+    for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); if (plaatsBijId(p.get(k))) $(k).value = p.get(k); }
     $('modus').value = ['aankomst', 'vertrek'].includes(p.get('modus')) ? p.get('modus') : 'vensters';
     if (p.get('t')) $('tijdstip').value = p.get('t');
     if (p.get('dag')) $('dag').value = p.get('dag');

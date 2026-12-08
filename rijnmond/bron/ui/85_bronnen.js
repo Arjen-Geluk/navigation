@@ -12,7 +12,6 @@ function toonVersheid() {
       <dt>${TAAL === 'nl' ? 'Waterstanden (RWS)' : 'Water levels (RWS)'}</dt><dd>${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
       <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}, ${TAAL === 'nl' ? 'tot' : 'until'} ${isFinite(o.rmm.tot) ? dk(o.rmm.tot) : '–'}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
       <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
-      ${b.osm ? `<dt>${TAAL === 'nl' ? 'Havens (maximale lengte)' : 'Harbours (maximum length)'}</dt><dd>VIN + © OpenStreetMap-bijdragers (ODbL), ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(b.osm.opgehaald))}</dd>` : ''}
       ${G.atlas ? `<dt>${TAAL === 'nl' ? 'Stroom na de verwachting' : 'Current after the forecast'}</dt><dd>${TAAL === 'nl' ? 'stroomatlas uit RWS-modelruns' : 'current atlas from RWS model runs'} ${dagTekst(G.atlas.periode.van)} – ${dagTekst(G.atlas.periode.tot)}, ${G.atlas.punten.length} ${TAAL === 'nl' ? 'rekenpunten' : 'points'}</dd>` : ''}
       ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}
     </dl>
@@ -23,8 +22,7 @@ function toonVersheid() {
 const BRONNEN = [
   { naam: 'Waterstanden (gemeten, verwachting, astronomisch)', eigenaar: 'Rijkswaterstaat', link: 'https://waterinfo.rws.nl', via: 'RWsOS-API rwsos.rws.nl/wb-api', licentie: 'open data (CC0)' },
   { naam: 'Stroming en waterstand per rivierkilometer: model Rijn-Maasmonding (fews_rmm_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
-  { naam: 'Vaarwegen, bruggen (doorvaarthoogte), sluizen, bedientijden, marifoon, jachthavens, havens en ligplaatsen (maximale lengte), vaarwegdiepte', eigenaar: 'Rijkswaterstaat, vaarweginformatie.nl (FIS)', link: 'https://www.vaarweginformatie.nl', via: 'FIS-dataservice 1.3', licentie: 'open data (CC0)' },
-  { naam: 'Havens en ligplaatsen met maximale lengte (aanvulling op VIN: jachthavens, havens, ligplaatsen)', eigenaar: '© OpenStreetMap-bijdragers', link: null, via: 'Overpass API (maxlength), statisch in de pagina', licentie: 'ODbL 1.0' },
+  { naam: 'Vaarwegen, bruggen (doorvaarthoogte), sluizen, bedientijden, marifoon, vaarwegdiepte', eigenaar: 'Rijkswaterstaat, vaarweginformatie.nl (FIS)', link: 'https://www.vaarweginformatie.nl', via: 'FIS-dataservice 1.3', licentie: 'open data (CC0)' },
   { naam: 'Windverwachting', eigenaar: 'Open-Meteo', link: 'https://open-meteo.com', via: 'api.open-meteo.com', licentie: 'CC BY 4.0' },
   { naam: 'Kaart', eigenaar: 'Esri (World Topo Map)', link: 'https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f', via: 'kaarttegels', licentie: '© Esri' },
   { naam: 'Kaartbibliotheek', eigenaar: 'Leaflet', link: 'https://leafletjs.com', via: 'inline in de pagina', licentie: 'BSD-2' },

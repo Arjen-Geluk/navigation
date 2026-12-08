@@ -117,14 +117,6 @@ function relevanteGebeurtenissen(net, omg, schip, route, tv) {
   return { tonen: uit, verborgen: weg };
 }
 
-// Havenlijst gefilterd op de lengte van het schip (ONTWERP §4, 06-12-2026).
-// Bekende maximale lengte: lengte ≤ max. Onbekend: jachthavens tot 20 m (aanname), overige havens en ligplaatsen altijd (zelf controleren).
-const JACHTHAVEN_TOT = 20;
-function havenPast(h, lengte) {
-  if (!lengte) return true;
-  if (h.maxL) return lengte <= h.maxL;
-  return h.soort === 'jachthaven' ? lengte <= JACHTHAVEN_TOT : true;
-}
 
 // ---- vensterlijst per dag en dagdeel (verzoek Arjen 08-12-2026, schets akkoord) ----
 // Dagdelen: nacht 00–04 (hoort bij de dag ervoor: "donderdagnacht"), vroeg 04–07, ochtend 07–12, middag 12–18, avond 18–24.

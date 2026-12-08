@@ -46,7 +46,8 @@ function kaartHier() {
   K.hier = L.circleMarker([S.hier.ll[1], S.hier.ll[0]], { radius: 7, color: kleurVar('--accent'), weight: 3, fillOpacity: 0.3 }).bindPopup(esc(S.hier.naam)).addTo(K.kaart);
 }
 
-// ---- aanwijzen op de kaart (1.1): vertrekpunt, bestemming of thuishaven; springt naar een haven (≤ 500 m) of naar de vaarweg ----
+// ---- aanwijzen op de kaart (1.1): vertrekpunt, bestemming of thuishaven; springt naar een plaats uit de lijst of een eigen
+// plek (≤ 500 m), anders naar de vaarweg ----
 const WIJS_HAVEN = 500;
 function startWijs(wat) {
   S.wijs = wat; S.wijsKeuze = null; K.wijsLaag?.remove(); toonTab('kaart'); toonWijs();
@@ -88,7 +89,7 @@ function toonWijs() {
       <div class="velden wijsvelden"><label><span>${nl ? 'Naam' : 'Name'}</span><input type="text" id="wijsNaam" maxlength="60" value="${esc(plaatsBijId(S.wijsKeuze.id).naam)}"></label>
         <label class="vink"><input type="checkbox" id="wijsBewaar"> <span>${nl ? 'Bewaren in Mijn plekken' : 'Save in My places'}</span></label></div>
       <div class="rij"><button type="button" class="knop klein" id="wijsGebruik">${nl ? 'Gebruiken' : 'Use'}</button>${stop}</div>`
-    : `${nl ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${nl ? 'De keuze springt naar de dichtstbijzijnde haven (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest harbour (within 500 m) or else to the fairway.'} ${stop}`;
+    : `${nl ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${nl ? 'De keuze springt naar de dichtstbijzijnde plaats uit de lijst (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest listed place (within 500 m) or else to the fairway.'} ${stop}`;
   if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; S.wijsKeuze = null; K.wijsLaag?.remove(); toonWijs(); };
   if (S.wijsKeuze) {
     $('wijsGebruik').onclick = gebruikWijs;
@@ -100,10 +101,10 @@ function toonWijs() {
 }
 function kaartKlik(ll) {
   if (!S.wijs) return;
-  const p = naarXY(ll), lengte = actiefSchip().lengte;
+  const p = naarXY(ll);
   let beste = null;
-  for (const h of PLAATSEN) {
-    if (h.groep === 'poort' || (h.groep !== 'plaats' && !havenPast(h, lengte))) continue;
+  for (const h of [...PLAATSEN, ...EIGEN.lijst]) {
+    if (h.groep === 'poort') continue;
     const q = naarXY(h.ll), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (d <= WIJS_HAVEN && (!beste || d < beste.d)) beste = { id: h.id, d, ll: h.ll };
   }

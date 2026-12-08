@@ -52,8 +52,7 @@ function maakNet(N) {
     const s = kunstwerken.find(x => x.soort === 'sluis' && x.bt === k.bt && x.tak === k.tak && Math.abs(x.s - k.s) < 400);
     if (s) k.bijSluis = s.id;
   }
-  const havens = N.havens.map(h => ({ ...h, xy: naarXY(h.ll) }));
-  return { N, stuwen: new Set(N.stuwen || []), knopen, takken, kunstwerken, havens, rmm: N.rmm, rmmXY, vts: N.vts || [], bedientijden: N.bedientijden, bron: N.bron };
+  return { N, stuwen: new Set(N.stuwen || []), knopen, takken, kunstwerken, rmm: N.rmm, rmmXY, vts: N.vts || [], bedientijden: N.bedientijden, bron: N.bron };
 }
 
 function puntOpTak(t, s) {

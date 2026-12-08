@@ -28,6 +28,12 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **havens eruit** (Arjen): de 418 havens, jachthavens en ligplaatsen (VIN, maximale lengte uit OpenStreetMap)
+  zijn uit gegevens/netwerk.json, het bouwscript (maak_netwerk.mjs; haal_osm_havens.mjs weg), de kern (havenPast) en de
+  pagina; bron OpenStreetMap en de havens in de bronvermelding vervallen (pagina 60 kB kleiner). Bestemmingen: poorten,
+  plaatsen, eigen plekken en punten op de kaart; tikken op de kaart springt naar een plaats of eigen plek (≤ 500 m). Een
+  eerder gekozen haven valt terug op de standaard (Leuvehaven / Gouda). Test 14 vervallen. Keuze "Vertrekvensters op dag"
+  heet nu "Vertrekvensters".
 - 08-12-2026: **Mijn plekken** (Arjen): bij het aantikken op de kaart een vak Naam (de naam boven het punt loopt mee)
   en "Bewaren in Mijn plekken". Bewaarde plekken (id e:…, alleen in deze browser) staan als groep in Van, Naar en
   Thuishaven en op Schip, waar je ze hernoemt of verwijdert (staat er een nog gekozen, dan blijft die als punt op de kaart).

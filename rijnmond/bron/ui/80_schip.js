@@ -16,7 +16,9 @@ function toonSchip() {
   $('schipWeg').hidden = !!s.bekend;
   if (!schipCompleet(s)) melding($('schipMelding'), esc(TAAL === 'nl' ? `Vul de gegevens van ${s.naam} in en kies Bewaren (alleen in deze browser).` : `Enter the details of ${s.naam} and save (this browser only).`), 'let');
   else if ($('schipMelding').classList.contains('let')) melding($('schipMelding'), '');
-  vulPlaatsKeuzes(); $('sThuis').value = s.thuis || 'p:leuvehaven'; toonEigen();
+  // een thuishaven die niet meer bestaat (zoals een vervallen haven) wordt de Leuvehaven
+  if (!s.thuis || !plaatsBijId(s.thuis)) { s.thuis = 'p:leuvehaven'; bewaarSchepen(); }
+  vulPlaatsKeuzes(); $('sThuis').value = s.thuis; toonEigen();
   toonKop();
 }
 // eenheid van snelheden (kn of km/h) voor de hele pagina: de keuzeknop bij Schip
