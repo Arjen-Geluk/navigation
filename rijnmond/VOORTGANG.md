@@ -33,6 +33,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **Reisplan, Kaart en Uitleg compacter** (voorstel, akkoord Arjen): Reisplan begint met *Vertrek eerder of
+  later*, dan de brugkaartjes met dezelfde details maar netter (naam en status op één regel, waarden als paren label –
+  waarde); *terug naar het venster* op de regel van *Wat als*. Legenda op twee korte regels (stroom en getij; route en
+  status). Uitleg in inklapbare blokken, alleen *Zo begin je* open; Bronnen ook inklapbaar (6600 → 2600 px op 375 px).
 - 09-12-2026: **kaart past op het scherm** (Arjen): hoogte schermhoogte min 300 px (300 tot 560 px); de bronvermelding
   (Leaflet, Esri) staat rechtsboven, niet meer tegen de afspeelknop; stroomlijntjes in accentblauw #0b4f8a (navy was te
   donker), de lichte variant #7fa6cc.

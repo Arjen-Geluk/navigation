@@ -245,7 +245,7 @@ function rekenGekozen() {
   S.relevant = S.route ? relevanteGebeurtenissen(NET, S.omg, rekenSchip(), S.route, G0.tijdvak) : null;
   $('gekozenPaneel').hidden = false;
   const v = G0.venster != null ? S.vensters?.vensters[G0.venster] : null;
-  // schuif op het tabblad Reisplan (onder de bruggen en sluizen); de brugkaartjes rekenen mee met het nieuwe vertrek
+  // schuif op het tabblad Reisplan (boven de bruggen en sluizen, 09-12-2026); de brugkaartjes rekenen mee met het nieuwe vertrek
   const min = Math.abs(S.schuif) * VERSCHUIF / MIN, verschuif = min >= 60 ? duurTekst(min * MIN) : `${min} min`;
   $('planSchuifPaneel').hidden = false; $('planSchuif').value = S.schuif;
   // verschillen t.o.v. het gekozen venster, anders t.o.v. het eerst gerekende vertrek (vertrek op, aankomen vóór, deellink)
