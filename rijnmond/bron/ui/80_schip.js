@@ -14,6 +14,10 @@ function toonSchip() {
   toonEenheid(); $('sSnelheid').value = s.snelheid == null ? '' : +(s.snelheid * (EENHEID === 'kmh' ? KMH_PER_KN : 1)).toFixed(1);
   $('sSchrikStil').value = s.schrikStil ?? ''; $('sSchrikGetij').value = s.schrikGetij ?? '';
   $('schipWeg').hidden = !!s.bekend;
+  // de naam stond twee keer in beeld (keuzelijst en veld; melding Arjen 09-12-2026): het veld alleen bij een eigen schip, na ✎
+  // of bij een nieuw schip; schepen uit de lijst houden hun naam
+  $('schipHernoem').hidden = !!s.bekend;
+  $('naamGroep').hidden = !!s.bekend || !(S.naamOpen || /^(Nieuw schip|New vessel)$/.test(s.naam));
   if (!schipCompleet(s)) melding($('schipMelding'), esc(TAAL === 'nl' ? `Vul de gegevens van ${s.naam} in en kies Bewaren (alleen in deze browser).` : `Enter the details of ${s.naam} and save (this browser only).`), 'let');
   else if ($('schipMelding').classList.contains('let')) melding($('schipMelding'), '');
   // een thuishaven die niet meer bestaat (zoals een vervallen haven) wordt de Leuvehaven

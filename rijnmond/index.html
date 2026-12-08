@@ -1068,9 +1068,10 @@ footer{padding-bottom:24px}
       <!-- compact in groepjes (09-12-2026): wat bij elkaar hoort naast elkaar, korte labels onder een groepskop -->
       <div class="vnrij schipkeuze"><select id="schipKeuze" data-tl="mijnSchepen" aria-label="Mijn schepen"></select>
         <button type="button" class="knop stil klein ikoon" id="schipNieuw" data-tl="nieuwSchip" aria-label="Nieuw schip" title="Nieuw schip">+</button>
+        <button type="button" class="knop stil klein ikoon" id="schipHernoem" data-tl="hernoemSchip" aria-label="Naam wijzigen" title="Naam wijzigen">✎</button>
         <button type="button" class="knop stil klein ikoon" id="schipWeg" data-tl="verwijder" aria-label="Verwijderen" title="Verwijderen">🗑</button></div>
       <div class="schipvelden">
-        <div class="groep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
+        <div class="groep" id="naamGroep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
         <div class="groep"><span class="groepkop" data-t="kruiphoogteM">Kruiphoogte (m)</span>
           <label><span data-t="hoogteMax">max (+mast)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40"></label>
           <label><span data-t="hoogteGestrekenKort">gestreken</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40"></label></div>
@@ -2169,7 +2170,7 @@ const TEKSTEN = {
     tijdlijn: 'Reisplan', stroomMee: 'stroom mee', stroomTegen: 'stroom tegen', stroomGeen: 'geen of onbekende stroom', routeMee: 'mee', routeTegen: 'tegen', routeGeen: 'geen', legendaMeer: 'uitleg ›', kwGroen: 'vrij',
     kwOranje: 'opening/wachten', kwRood: 'niet/onbekend', opKaart: '📍 op de kaart', modusVensters: 'Vertrekvensters', dag: 'Dag', vandaag: 'Vandaag',
     gekozenVertrek: 'Gekozen vertrek', eerderLater: 'Vertrek eerder of later', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
-    schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Kruiphoogte max (+mast) (m)',
+    schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', hernoemSchip: 'Naam wijzigen', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Kruiphoogte max (+mast) (m)',
     hoogteGestreken: 'Kruiphoogte gestreken (m)', bediening: 'Bediening bruggen en sluizen', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Gestreken mast', rekenSchrik: 'Schrikhoogte', mijnPlekken: 'Mijn plekken', mijnPlekkenUitleg: 'Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.', schrikStil: 'Schrikhoogte stil water (cm)', schrikGetij: 'Schrikhoogte getijdewater (cm)', kruiphoogteM: 'Kruiphoogte (m)', hoogteMax: 'max (+mast)', hoogteGestrekenKort: 'gestreken', schrikhoogteCm: 'Schrikhoogte (cm)', stilWater: 'stil water', getijdewater: 'getijdewater', matenM: 'Maten (m)', diepgangKort: 'diepgang', lengteKort: 'lengte', breedteKort: 'breedte', snelhedenIn: 'Snelheden in', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
     tot: 'Tot', toevoegen: 'Toevoegen',
@@ -2191,7 +2192,7 @@ const TEKSTEN = {
     tijdlijn: 'Passage plan', stroomMee: 'fair current', stroomTegen: 'foul current', stroomGeen: 'no or unknown current', routeMee: 'fair', routeTegen: 'foul', routeGeen: 'none', legendaMeer: 'help ›', kwGroen: 'clear',
     kwOranje: 'opening/waiting', kwRood: 'impassable/unknown', opKaart: '📍 on the map', modusVensters: 'Departure windows', dag: 'Day', vandaag: 'Today',
     gekozenVertrek: 'Chosen departure', eerderLater: 'Depart earlier or later', terugNaarVenster: 'back to the window', watAls: 'What if, speed:', lengte: 'Length (m)', breedte: 'Beam (m)',
-    schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft max (+mast) (m)',
+    schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', hernoemSchip: 'Rename', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft max (+mast) (m)',
     hoogteGestreken: 'Air draft mast lowered (m)', bediening: 'Operation of bridges and locks', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
     bewaar: 'Save', rekenGestreken: 'Mast lowered', rekenSchrik: 'Safety clearance', mijnPlekken: 'My places', mijnPlekkenUitleg: 'Places you tapped on the map and saved, in this browser only. They are listed under From, To and Home port.', schrikStil: 'Safety clearance, still water (cm)', schrikGetij: 'Safety clearance, tidal water (cm)', kruiphoogteM: 'Air draft (m)', hoogteMax: 'max (+mast)', hoogteGestrekenKort: 'mast lowered', schrikhoogteCm: 'Safety clearance (cm)', stilWater: 'still water', getijdewater: 'tidal water', matenM: 'Dimensions (m)', diepgangKort: 'draught', lengteKort: 'length', breedteKort: 'beam', snelhedenIn: 'Speeds in', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
     tot: 'Until', toevoegen: 'Add',
@@ -3490,6 +3491,10 @@ function toonSchip() {
   toonEenheid(); $('sSnelheid').value = s.snelheid == null ? '' : +(s.snelheid * (EENHEID === 'kmh' ? KMH_PER_KN : 1)).toFixed(1);
   $('sSchrikStil').value = s.schrikStil ?? ''; $('sSchrikGetij').value = s.schrikGetij ?? '';
   $('schipWeg').hidden = !!s.bekend;
+  // de naam stond twee keer in beeld (keuzelijst en veld; melding Arjen 09-12-2026): het veld alleen bij een eigen schip, na ✎
+  // of bij een nieuw schip; schepen uit de lijst houden hun naam
+  $('schipHernoem').hidden = !!s.bekend;
+  $('naamGroep').hidden = !!s.bekend || !(S.naamOpen || /^(Nieuw schip|New vessel)$/.test(s.naam));
   if (!schipCompleet(s)) melding($('schipMelding'), esc(TAAL === 'nl' ? `Vul de gegevens van ${s.naam} in en kies Bewaren (alleen in deze browser).` : `Enter the details of ${s.naam} and save (this browser only).`), 'let');
   else if ($('schipMelding').classList.contains('let')) melding($('schipMelding'), '');
   // een thuishaven die niet meer bestaat (zoals een vervallen haven) wordt de Leuvehaven
@@ -3754,6 +3759,7 @@ function koppel() {
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
+  $('schipHernoem').onclick = () => { S.naamOpen = !S.naamOpen; toonSchip(); if (S.naamOpen) $('sNaam').focus(); };
   $('schipWeg').onclick = () => {
     if (SCHEPEN.lijst.length < 2) return;
     if (!confirm((TAAL === 'nl' ? 'Verwijderen: ' : 'Delete: ') + actiefSchip().naam + '?')) return;
