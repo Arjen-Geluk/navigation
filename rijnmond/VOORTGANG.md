@@ -23,6 +23,10 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
+- 08-12-2026: **buurbruggen gaan samen open** (Arjen): een brug in hetzelfde bediencluster als de brug die net voor je
+  openging, en hoogstens 100 m verderop (`CLUSTER_AFSTAND`), gaat mee met die opening (`meeMetOpening`). Daarvoor wachtte
+  je bij de Verkeersbrug Dordrecht een uur na de Spoorbrug (ProRail, ongeveer 50 m ernaast; in VIN 62 m). Test 34.
+  Sluizen: schuttijd blijft 30 min (`SCHUTTIJD`), zoals Arjen bevestigde.
 - 08-12-2026: **hoogte als beperkende factor** (Arjen): geen route omdat het schip te hoog is, dan rekent `hoogteOorzaak`
   opnieuw en laat de route door te lage bruggen gaan met een straf van 6 uur per brug. Zo komen alleen de bruggen in
   beeld waar je niet omheen kunt. De melding (vensters en enkel vertrek) noemt de doorvaarthoogte, de bruggen met hun

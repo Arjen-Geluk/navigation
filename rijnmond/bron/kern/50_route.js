@@ -4,6 +4,7 @@
 
 const SCHUTTIJD = 30 * MIN;        // aanname: gemiddelde schut- en wachttijd per sluis (pleziervaart)
 const OPENINGSDUUR = 5 * MIN;      // aanname: tijd voor een brugopening
+const CLUSTER_AFSTAND = 100;       // m: bruggen met dezelfde bedientijden zo dicht bij elkaar gaan samen open (Arjen 08-12-2026)
 const MAX_WACHT = 18 * UUR;        // langer wachten bij één kunstwerk telt als "niet haalbaar"
 const MAX_WACHT_SLUIS = 60 * UUR;  // bij sluizen wachten tot de volgende bediening, ook over een weekend heen
 const MIN_SOG = 0.3;               // m/s: ondergrens snelheid over de grond (tegen sterke stroom in)
@@ -18,8 +19,15 @@ function gestremd(omg, k, t) {
   return null;
 }
 
+// Gaat deze brug mee met de opening die je net door bent? Alleen een buurbrug (≤ CLUSTER_AFSTAND) in hetzelfde bediencluster,
+// direct na die brug. Bv. de Spoorbrug Dordrecht (ProRail) en de Verkeersbrug Dordrecht (Rijkswaterstaat), zo'n 50 m uit elkaar: ze
+// gaan samen open, je wacht er geen uur tussen (Arjen 08-12-2026).
+function meeMetOpening(k, vorige) {
+  return !!(vorige && k.bt != null && vorige.bt === k.bt && k.ll && vorige.ll && afstand(naarXY(k.ll), naarXY(vorige.ll)) <= CLUSTER_AFSTAND);
+}
+
 // Brug passeren: { t (na de brug), item } of { fout }
-function passeerBrug(net, omg, k, t, ctx) {
+function passeerBrug(net, omg, k, t, ctx, vorige = null) {
   // speling (07-12-2026): de schipper kan op het tabblad Reis een gewenste speling opgeven (standaard 0). Een brug past als
   // vrije hoogte ≥ doorvaarthoogte + speling; de getoonde ruimte blijft t.o.v. de doorvaarthoogte zelf.
   const H0 = ctx.schip.hoogte, H = H0 == null ? null : H0 + (ctx.schip.speling || 0), basis = { soort: 'brug', id: k.id, naam: k.naam, ll: k.ll, tAan: t, tel: k.tel, vhf: k.vhf, ref: k.ref, beheerder: k.beheerder };
@@ -47,7 +55,7 @@ function passeerBrug(net, omg, k, t, ctx) {
   const openPast = k.hOpen == null || k.hOpen - w.h >= H;
   if (k.beweegbaar && openPast) {
     const vroegst = t;
-    const b = volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
+    const b = meeMetOpening(k, vorige) ? vroegst : volgendeBediening(net, k.bt, vroegst, MAX_WACHT);
     if (b === null && bediend(net, k.bt, vroegst) === null) { btOnbekend = true; tOpen = vroegst; }
     else if (b !== null) tOpen = b;
     vm = voormelding(net, k.bt, tOpen ?? t);   // toelichting van de bedienregel die bij de opening geldt
@@ -112,6 +120,7 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
   const kw = tak.kunstwerken.filter(k => r > 0 ? k.s > sA && k.s <= sB : k.s < sA && k.s >= sB);
   if (r < 0) kw.reverse();
   const doelen = [...kw.map(k => k.s), sB];
+  let vorigeOpening = null;   // de brug die net voor ons openging (voor een buurbrug in hetzelfde cluster)
   spoor.push([t, puntOpTak(tak, s), 0]);
   for (let j = 0; j < doelen.length; j++) {
     const doel = doelen[j];
@@ -125,9 +134,10 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
       spoor.push([t, puntOpTak(tak, s), cl]);
     }
     if (j < kw.length) {
-      const k = kw[j], p = k.soort === 'brug' ? passeerBrug(net, omg, k, t, ctx) : passeerSluis(net, omg, k, t, ctx);
+      const k = kw[j], p = k.soort === 'brug' ? passeerBrug(net, omg, k, t, ctx, vorigeOpening) : passeerSluis(net, omg, k, t, ctx);
       if (p.fout) return { fout: p.fout };
       items.push(p.item); if (p.t > t) spoor.push([p.t, puntOpTak(tak, s), 0]); t = p.t;
+      vorigeOpening = p.item.status === 'opening' ? k : null;
     }
   }
   return { t, items, spoor, afst, stroomSom, soorten };
