@@ -31,7 +31,8 @@ function kaartGrens() {
     k.fitBounds(g); k.setMinZoom(k.getBoundsZoom(g));
   } else {
     k.setMaxBounds(null); k.setMinZoom(7);
-    if (reisAan()) k.fitBounds(L.latLngBounds(S.route.spoor.map(p => naarLL(p[1]).reverse())).pad(0.1));
+    // ruimte langs de rand, zodat het label van het bootje bij vertrek en aankomst niet buiten de kaart valt (09-12-2026)
+    if (reisAan()) k.fitBounds(L.latLngBounds(S.route.spoor.map(p => naarLL(p[1]).reverse())), { paddingTopLeft: [70, 50], paddingBottomRight: [70, 70] });
   }
 }
 

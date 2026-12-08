@@ -58,7 +58,7 @@
       </div>
       <div class="velden" style="margin-top:10px">
         <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
-        <label class="vink" id="zonderOpeningVeld" hidden><input type="checkbox" id="zonderOpening"> <span data-t="zonderOpening">Zonder brugbediening</span></label>
+        <label class="vink" id="zonderOpeningVeld" hidden><input type="checkbox" id="brugBediening" checked> <span data-t="brugBediening">Brugbediening</span></label>
         <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
           <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
@@ -124,7 +124,7 @@
   <section class="tab" id="tab-schip" hidden>
     <div class="paneel">
       <h2 data-t="schip">Schip</h2>
-      <div class="rij"><label><span data-t="mijnSchepen">Mijn schepen</span> <select id="schipKeuze"></select></label>
+      <div class="rij"><label><span data-t="mijnSchepen">Mijn schepen</span> <select id="schipKeuze" class="breed"></select></label>
         <button type="button" class="knop stil klein" id="schipNieuw" data-t="nieuwSchip">Nieuw schip</button>
         <button type="button" class="knop stil klein" id="schipWeg" data-t="verwijder">Verwijderen</button></div>
       <div class="velden">

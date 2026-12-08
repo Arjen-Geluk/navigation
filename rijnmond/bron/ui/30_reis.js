@@ -106,15 +106,16 @@ const bandWoord = b => ({ groen: TAAL === 'nl' ? 'goed' : 'good', oranje: TAAL =
 function regelTekst(g) {
   const [, woord] = kaartStatus(g);
   if (g.soort === 'brug' && g.regel?.spelingHW != null)
-    return `${g.status === 'past' ? `${woord}, ${tt('schipBrug')} ${cm(g.ruimte)} cm` : g.status === 'opening' ? `${woord} ${klok(g.tOpen)}` : woord}; ${tt('schipBrug')} ${TAAL === 'nl' ? 'bij hoogwater' : 'at high water'} ${dk(g.regel.hw.t)}: ${cm(g.regel.spelingHW)} cm` +
-      (g.regel.venster ? `; ${doorvaartTekst(g.regel.venster)}` : '');
+    // met een passagevenster alleen dat venster, zoals op de brugkaart (09-12-2026); anders de speling bij hoogwater
+    return `${g.status === 'past' ? `${woord}, ${tt('schipBrug')} ${cm(g.ruimte)} cm` : g.status === 'opening' ? `${woord} ${klok(g.tOpen)}` : woord}; ` +
+      (g.regel.venster ? doorvaartTekst(g.regel.venster) : `${tt('schipBrug')} ${TAAL === 'nl' ? 'bij hoogwater' : 'at high water'} ${dagH(g.regel.hw.t)}: ${cm(g.regel.spelingHW)} cm`);
   if (g.soort === 'sluis' && g.status === 'wachten') return `${woord}, ${TAAL === 'nl' ? 'bediening vanaf' : 'operated from'} ${klok(g.tBediening)}`;
   if (g.status === 'opening') return `${woord} ${klok(g.tOpen)}`;
   return woord;
 }
-// tijdsvenster waarin de brug zonder opening te passeren is (brug te laag bij hoogwater)
+// tijdsvenster waarin de brug zonder opening te passeren is (brug te laag bij hoogwater); zelfde woorden als de brugkaart
 function doorvaartTekst(v) {
-  return `${TAAL === 'nl' ? 'doorvaart zonder opening' : 'passage without opening'} ${dk(v.van)}–${middernacht(v.tot) === middernacht(v.van) ? klok(v.tot) : dk(v.tot)}`;
+  return `${TAAL === 'nl' ? 'passagevenster' : 'passage window'} ${dagH(v.van)} – ${middernacht(v.tot) === middernacht(v.van) ? klokH(v.tot) : dagH(v.tot)}`;
 }
 // verschil in reistijd t.o.v. het gekozen vertrek: "12 min sneller", "1 u 05 langzamer", "even snel"
 function verschilHtml(d, [sneller, langzamer, gelijk] = TAAL === 'nl' ? ['sneller', 'langzamer', 'even snel'] : ['faster', 'slower', 'same time']) {
@@ -192,7 +193,7 @@ function toonVensters() {
       html += `<div class="details">
         <p><b>${nl ? 'Gekozen.' : 'Chosen.'}</b> ${esc(tt('via'))} ${esc(v.via.join(' → '))}${wacht}</p>
         ${v.relevant.tonen.map(g => `<p><span class="st ${kaartStatus(g)[0]}"></span>${esc(g.naam)}: ${esc(regelTekst(g))}</p>`).join('')}
-        ${v.relevant.verborgen.length ? `<p class="sub">${esc(verborgenTekst(v.relevant.verborgen.filter(g => g.soort === 'brug').length))}</p>` : ''}
+        ${v.relevant.verborgen.length ? `<p class="sub">${esc(verborgenTekst(v.relevant.verborgen.filter(g => g.soort === 'brug' && g.regel.reden !== 'sluis').length))}</p>` : ''}
         <div class="rij"><button type="button" class="knop klein" data-ga="plan">${nl ? 'Reisplan: eerder, later, langzamer →' : 'Passage plan: earlier, later, slower →'}</button><button type="button" class="knop stil klein" data-ga="kaart">${nl ? 'Op de kaart' : 'On the map'}</button></div>
       </div>`;
     }
@@ -310,7 +311,7 @@ function hoogteHint(f) {
   const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + spelingMax(Hs);
   const kop = nl ? `De kruiphoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
-  const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugbediening</i>; zet dat uit om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge operation</i>; switch it off to allow openings or waiting for lower water.'}</div>` : '';
+  const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugbediening</i>; zet het vinkje <i>Brugbediening</i> aan om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge operation</i>; tick <i>Bridge operation</i> to allow openings or waiting for lower water.'}</div>` : '';
   const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
   return `<div>${kop}</div>${lijst}${tipOpen}${tip}`;
 }

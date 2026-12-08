@@ -120,3 +120,20 @@ Controleer de pagina ook visueel (bijvoorbeeld met een headless browser en een s
   herladen. Een wijziging alleen van de hash herlaadt de pagina niet.
 - **Dag, datum en tijd** (`dagKlok`) met vaste spaties; een venster van–tot met woordverbinders, zodat ze niet over twee
   regels breken. Knoppen die soms niet nodig zijn (−1 dag) met `visibility`, niet `hidden`, zodat er niets verspringt.
+
+## Lessen (08/09-12-2026)
+- **De preview (poort 8643, `atlas-worktree`) serveert de worktree `C:\Users\arjen\code\navigation-atlas`**, niet
+  `navigation`. Werk en bouw daar op een branch vanaf `origin/main`; `navigation` alleen bijwerken met `git pull --ff-only`.
+- **Nooit een leeg scherm.** Valt er iets weg (geen route na +30 min, geen venster), zeg dan waarom en wat de schipper kan
+  doen ("eerstvolgende passage om …", "Brugbediening staat uit"). Een melding van Arjen dat iets "wegvalt" is bijna altijd
+  een geval zonder uitleg, geen rekenfout: speel het na met zijn schip en instellingen.
+- **Zelfde ding, zelfde woorden.** Wat op de brugkaart "passagevenster" heet, heet zo ook in de vensterlijst en de
+  tijdlijn; tel verborgen bruggen overal met hetzelfde filter. Termen sluiten aan bij vaarweginformatie.nl (*bediening*,
+  niet *opening*); vinkjes kort, met het zelfstandig naamwoord ("Schrikhoogte", "Brugbediening"), en aangevinkt = de
+  gewone stand.
+- **Leaflet en een canvas:** de kaartpanelen vormen één stapelcontext (z-index 400); een canvas eronder komt in een eigen
+  pane (`createPane`, z-index 350). Labels bij de rand van de route vragen opvulling in pixels bij `fitBounds`.
+- **Telefoonformaat met een script controleren:** per tabblad elk element dat rechts buiten zijn `.paneel` valt. Lange
+  scheepsnamen en `white-space:nowrap` in een grid zijn de gewone oorzaken.
+- **Bewerken op Windows:** reeksen vervangingen met een klein `.cjs`-script dat elk oud stuk precies één keer moet vinden
+  (alles of niets), niet met `sed`; backslashes in `node -e` gaan verloren.
