@@ -113,8 +113,8 @@
   <section class="tab" id="tab-kaart" hidden>
     <div class="paneel">
       <div class="melding let" id="wijsMelding" hidden></div>
-      <div class="tijdschuif"><button type="button" class="knop stil klein" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="knop stil klein" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="knop stil klein" id="kaartNu">Nu</button></div>
-      <div id="schuiftijd" class="kaarttijd num"></div>
+      <div class="kaartkop"><div id="schuiftijd" class="kaarttijd num"></div><button type="button" class="kaartknop" id="atlasKnop" hidden></button></div>
+      <div class="tijdknoppen" id="tijdknoppen"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="kaartknop" id="kaartNu">Nu</button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div>
       <div id="kaart"></div>
       <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge of ondergrens</span></span>
         <span class="alleenReis"><i style="background:#c23a2b;height:3px"></i> route</span>

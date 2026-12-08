@@ -2,7 +2,7 @@
 function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
-  if (naam === 'kaart') setTimeout(maakKaart, 0);
+  if (naam === 'kaart') setTimeout(maakKaart, 0); else if (A.speel) speel(false);   // afspelen stopt buiten de kaart
   if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
@@ -43,6 +43,7 @@ function koppel() {
   $('kaartMin').onclick = () => kaartStap(-1);
   $('kaartPlus').onclick = () => kaartStap(1);
   $('kaartNu').onclick = kaartNu;
+  $('kaartSpeel').onclick = () => speel();
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;

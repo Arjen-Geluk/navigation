@@ -54,8 +54,22 @@ function kaartGrens() {
 
 // ---- tijd: A.t, met het dichtstbijzijnde HW Hoek van Holland (astronomisch) in A.hw ----
 function kaartTijd(t) {
-  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null;
+  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
   tekenKaartTijd();
+}
+// HW Hoek van Holland waar de tekst naar verwijst (verzoek Arjen 08-12-2026): na een HW blijft dat HW het ijkpunt tot het
+// LW erna; voorbij dat LW springt het door naar het volgende HW. LW = het laagste water tussen twee HW's (astronomisch,
+// dus bij een dubbel laagwater het laagste van de twee). { hw, lw } of null buiten de reeks.
+function getijRef(t) {
+  const hw = S.omg ? hwAstro(S.omg) : [], r = S.omg?.stations?.HOEK?.astro;
+  if (!r || hw.length < 2) return A.hw ? { hw: A.hw, lw: null } : null;
+  let i = hw.findIndex(h => h.t > t);
+  if (i === 0) return { hw: hw[0], lw: null };
+  if (i < 0) return { hw: hw[hw.length - 1], lw: null };
+  const a = hw[i - 1], b = hw[i];
+  let lw = null;
+  for (let k = Math.ceil((a.t - r.t0) / r.dt); r.t0 + k * r.dt < b.t; k++) { const v = r.a[k]; if (!isNaN(v) && (!lw || v < lw.h)) lw = { t: r.t0 + k * r.dt, h: v }; }
+  return lw && t > lw.t ? { hw: b, lw } : { hw: a, lw };
 }
 // Vertrek (met reis) of Nu: het halve uur rond dit moment (zonder reis)
 function kaartNu() {
@@ -65,8 +79,20 @@ function kaartNu() {
 // een half uur verder of terug; met reis binnen vertrek … aankomst, zonder reis voorbij HW±6 door naar het vorige of volgende HW
 function kaartStap(d) {
   const h = S.route;
-  if (reisAan()) return kaartTijd(Math.max(h.vertrek, Math.min(h.aankomst, (A.t ?? h.vertrek) + d * HALF)));
-  kaartTijd((A.t ?? Date.now()) + d * HALF);
+  const heel = t => d > 0 ? Math.floor(t / HALF) * HALF + HALF : Math.ceil(t / HALF) * HALF - HALF;
+  if (reisAan()) return kaartTijd(Math.max(h.vertrek, Math.min(h.aankomst, heel(A.t ?? h.vertrek))));
+  kaartTijd(heel(A.t ?? Date.now()));
+}
+// afspelen (verzoek Arjen 08-12-2026): elke seconde een half uur verder; met reis van vertrek tot aankomst (staat de tijd al
+// op de aankomst, dan begint hij bij het vertrek), zonder reis tot je weer op de knop tikt
+const SPEEL_MS = 1000;
+function speel(aan = !A.speel) {
+  clearInterval(A.speel); A.speel = null;
+  if (aan) {
+    if (reisAan() && A.t >= S.route.aankomst) kaartTijd(S.route.vertrek);
+    A.speel = setInterval(() => { if (reisAan() && A.t >= S.route.aankomst) return speel(false); kaartStap(1); }, SPEEL_MS);
+  }
+  const b = $('kaartSpeel'); if (b) { b.textContent = A.speel ? '⏸' : '▶'; b.setAttribute('aria-label', A.speel ? (TAAL === 'nl' ? 'stoppen' : 'pause') : (TAAL === 'nl' ? 'afspelen' : 'play')); }
 }
 // de reis is de standaard (route, bootje en stroompijlen); knop Alleen stroomatlas (aan/uit): alleen de pijlen, kaart begrensd
 function zetReis(aan) {
@@ -106,7 +132,14 @@ function tekenKaartTijd() {
   //   vertrektijd 15h00 (1h40 na) = 16h40   alleen met reis: het vertrek, de tijd sinds vertrek en de werkelijke tijd
   // "voor" en "na" in plaats van − en + (verzoek Arjen 08-12-2026)
   const regels = [];
-  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
+  // alleen stroomatlas (verzoek Arjen 08-12-2026), onder elkaar:
+  //   1h30 na HW HvH op wo 9-12 16h00
+  //   HW HvH is op wo 9-12 14h30
+  if (!reisAan() && A.ref) {
+    const dr = Math.round((A.t - A.ref.hw.t) / MIN);
+    regels.push(`<b>${dr === 0 ? (nl ? 'bij' : 'at') : voorNa(A.t - A.ref.hw.t)} HW HvH ${nl ? 'op' : 'on'} ${dagH(A.t)}</b>`);
+    regels.push(`HW HvH ${nl ? 'is op' : 'is on'} ${dagH(A.ref.hw.t)}`);
+  } else if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis

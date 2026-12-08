@@ -852,10 +852,13 @@ input.kort{width:90px}
 .tijdschuif input{flex:1 1 260px}
 .kaartknop{font:600 13px system-ui,sans-serif;padding:6px 10px;border-radius:4px;border:2px solid #0003;background:#fff;color:#0b2545;cursor:pointer;background-clip:padding-box}
 #kaart .kaartknop{height:44px}
+/* boven de kaart: tijdvak links, knop Stroomatlas rechts; op de kaart de tijdknoppen naast elkaar (08-12-2026) */
+.kaartkop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 8px}
+.kaartkop .kaartknop{flex:0 0 auto;height:38px}
+.tijdknoppen{display:flex;gap:6px}
+#kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px}
-#kaart .kaarttijd{margin:10px 0 0 10px;padding:5px 9px;font-size:13px;line-height:1.4;color:#0b2545;background:#fffffff0;border:2px solid #0003;border-radius:4px;background-clip:padding-box}
-#kaart .kaarttijd:empty{display:none}
 .legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:6px 0}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
@@ -980,8 +983,8 @@ footer{padding-bottom:24px}
   <section class="tab" id="tab-kaart" hidden>
     <div class="paneel">
       <div class="melding let" id="wijsMelding" hidden></div>
-      <div class="tijdschuif"><button type="button" class="knop stil klein" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="knop stil klein" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="knop stil klein" id="kaartNu">Nu</button></div>
-      <div id="schuiftijd" class="kaarttijd num"></div>
+      <div class="kaartkop"><div id="schuiftijd" class="kaarttijd num"></div><button type="button" class="kaartknop" id="atlasKnop" hidden></button></div>
+      <div class="tijdknoppen" id="tijdknoppen"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="kaartknop" id="kaartNu">Nu</button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div>
       <div id="kaart"></div>
       <div class="legenda"><span><i style="background:#0b2545;height:7px"></i> <span data-t="atlasSnel">dikker = sneller</span></span><span><i style="background:repeating-linear-gradient(90deg,#0b2545 0 4px,transparent 4px 8px)"></i> <span data-t="atlasGrof">grote foutmarge of ondergrens</span></span>
         <span class="alleenReis"><i style="background:#c23a2b;height:3px"></i> route</span>
@@ -2833,16 +2836,11 @@ function maakKaart() {
   // alleen de kaart: geen lagenkeuze en geen zoomknoppen, zoomen gaat met de vingers (verzoek Arjen 08-12-2026)
   K.kaart = L.map('kaart', { zoomControl: false, attributionControl: true, zoomSnap: 0.25 }).setView([51.88, 4.55], 10);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(K.kaart);
-  // de tijd (HW HvH, vertrektijd) linksboven op de kaart: de kaartinformatie zit vooral in de horizontale verdeling
-  const Tijd = L.Control.extend({ onAdd() { const d = $('schuiftijd'); L.DomEvent.disableClickPropagation(d); return d; } });
-  new Tijd({ position: 'topleft' }).addTo(K.kaart);
-  // knop Alleen stroomatlas op de kaart (verzoek Arjen 08-12-2026); alleen zichtbaar met een geplande reis
-  const AtlasKnop = L.Control.extend({ onAdd() {
-    const b = L.DomUtil.create('button', 'kaartknop'); b.type = 'button'; b.id = 'atlasKnop'; b.hidden = true;
-    L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', () => zetReis(!A.reis));
-    return b;
-  } });
-  new AtlasKnop({ position: 'topright' }).addTo(K.kaart);
+  // het tijdvak en de knop Stroomatlas staan boven de kaart, de tijdknoppen (−30 min, Nu, +30 min) onderaan op de kaart
+  // (verzoek Arjen 08-12-2026: op de telefoon overlapten de vakjes op de kaart)
+  $('atlasKnop').onclick = () => zetReis(!A.reis);
+  const Tijdknoppen = L.Control.extend({ onAdd() { const d = $('tijdknoppen'); L.DomEvent.disableClickPropagation(d); return d; } });
+  new Tijdknoppen({ position: 'bottomleft' }).addTo(K.kaart);
   A.laag = L.layerGroup().addTo(K.kaart);   // stroompijlen onder de route
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
   K.kaart.on('zoomend', tekenAtlas);
@@ -2966,8 +2964,22 @@ function kaartGrens() {
 
 // ---- tijd: A.t, met het dichtstbijzijnde HW Hoek van Holland (astronomisch) in A.hw ----
 function kaartTijd(t) {
-  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null;
+  A.t = t; A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
   tekenKaartTijd();
+}
+// HW Hoek van Holland waar de tekst naar verwijst (verzoek Arjen 08-12-2026): na een HW blijft dat HW het ijkpunt tot het
+// LW erna; voorbij dat LW springt het door naar het volgende HW. LW = het laagste water tussen twee HW's (astronomisch,
+// dus bij een dubbel laagwater het laagste van de twee). { hw, lw } of null buiten de reeks.
+function getijRef(t) {
+  const hw = S.omg ? hwAstro(S.omg) : [], r = S.omg?.stations?.HOEK?.astro;
+  if (!r || hw.length < 2) return A.hw ? { hw: A.hw, lw: null } : null;
+  let i = hw.findIndex(h => h.t > t);
+  if (i === 0) return { hw: hw[0], lw: null };
+  if (i < 0) return { hw: hw[hw.length - 1], lw: null };
+  const a = hw[i - 1], b = hw[i];
+  let lw = null;
+  for (let k = Math.ceil((a.t - r.t0) / r.dt); r.t0 + k * r.dt < b.t; k++) { const v = r.a[k]; if (!isNaN(v) && (!lw || v < lw.h)) lw = { t: r.t0 + k * r.dt, h: v }; }
+  return lw && t > lw.t ? { hw: b, lw } : { hw: a, lw };
 }
 // Vertrek (met reis) of Nu: het halve uur rond dit moment (zonder reis)
 function kaartNu() {
@@ -2977,8 +2989,20 @@ function kaartNu() {
 // een half uur verder of terug; met reis binnen vertrek … aankomst, zonder reis voorbij HW±6 door naar het vorige of volgende HW
 function kaartStap(d) {
   const h = S.route;
-  if (reisAan()) return kaartTijd(Math.max(h.vertrek, Math.min(h.aankomst, (A.t ?? h.vertrek) + d * HALF)));
-  kaartTijd((A.t ?? Date.now()) + d * HALF);
+  const heel = t => d > 0 ? Math.floor(t / HALF) * HALF + HALF : Math.ceil(t / HALF) * HALF - HALF;
+  if (reisAan()) return kaartTijd(Math.max(h.vertrek, Math.min(h.aankomst, heel(A.t ?? h.vertrek))));
+  kaartTijd(heel(A.t ?? Date.now()));
+}
+// afspelen (verzoek Arjen 08-12-2026): elke seconde een half uur verder; met reis van vertrek tot aankomst (staat de tijd al
+// op de aankomst, dan begint hij bij het vertrek), zonder reis tot je weer op de knop tikt
+const SPEEL_MS = 1000;
+function speel(aan = !A.speel) {
+  clearInterval(A.speel); A.speel = null;
+  if (aan) {
+    if (reisAan() && A.t >= S.route.aankomst) kaartTijd(S.route.vertrek);
+    A.speel = setInterval(() => { if (reisAan() && A.t >= S.route.aankomst) return speel(false); kaartStap(1); }, SPEEL_MS);
+  }
+  const b = $('kaartSpeel'); if (b) { b.textContent = A.speel ? '⏸' : '▶'; b.setAttribute('aria-label', A.speel ? (TAAL === 'nl' ? 'stoppen' : 'pause') : (TAAL === 'nl' ? 'afspelen' : 'play')); }
 }
 // de reis is de standaard (route, bootje en stroompijlen); knop Alleen stroomatlas (aan/uit): alleen de pijlen, kaart begrensd
 function zetReis(aan) {
@@ -3018,7 +3042,14 @@ function tekenKaartTijd() {
   //   vertrektijd 15h00 (1h40 na) = 16h40   alleen met reis: het vertrek, de tijd sinds vertrek en de werkelijke tijd
   // "voor" en "na" in plaats van − en + (verzoek Arjen 08-12-2026)
   const regels = [];
-  if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})${reisAan() ? '' : ` = ${klokH(A.t)}`}</b>`);
+  // alleen stroomatlas (verzoek Arjen 08-12-2026), onder elkaar:
+  //   1h30 na HW HvH op wo 9-12 16h00
+  //   HW HvH is op wo 9-12 14h30
+  if (!reisAan() && A.ref) {
+    const dr = Math.round((A.t - A.ref.hw.t) / MIN);
+    regels.push(`<b>${dr === 0 ? (nl ? 'bij' : 'at') : voorNa(A.t - A.ref.hw.t)} HW HvH ${nl ? 'op' : 'on'} ${dagH(A.t)}</b>`);
+    regels.push(`HW HvH ${nl ? 'is op' : 'is on'} ${dagH(A.ref.hw.t)}`);
+  } else if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})</b>`);
   if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
@@ -3216,7 +3247,7 @@ function toonBronnen() {
 function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
-  if (naam === 'kaart') setTimeout(maakKaart, 0);
+  if (naam === 'kaart') setTimeout(maakKaart, 0); else if (A.speel) speel(false);   // afspelen stopt buiten de kaart
   if (naam === 'plan') tekenGrafiek();
   if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
   if (naam === 'schip') toonSchip();
@@ -3257,6 +3288,7 @@ function koppel() {
   $('kaartMin').onclick = () => kaartStap(-1);
   $('kaartPlus').onclick = () => kaartStap(1);
   $('kaartNu').onclick = kaartNu;
+  $('kaartSpeel').onclick = () => speel();
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
