@@ -763,6 +763,26 @@ input.kort{width:90px}
 
 /* ---- startscherm ---- */
 .startknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+/* Waarheen compact (09-12-2026): van/naar met speldje en wisselknop, schakelaars op één regel, rekenregel */
+.vannaar{display:flex;gap:6px;align-items:center;max-width:560px}
+.vnrijen{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.vnrij{display:flex;gap:6px;align-items:center;min-width:0}
+.vnrij label{flex:0 0 2.6em;font-size:13px;color:var(--muted)}
+.vnrij select{flex:1;min-width:0;width:auto}
+.knop.ikoon{min-width:38px;padding-left:8px;padding-right:8px;text-align:center}
+.knop.wissel{align-self:stretch;font-size:18px}
+.schakelaars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.schakelaars:not(:has(label:not([hidden]))){display:none}
+label.vink.schakel{margin:0;padding:4px 10px 4px 7px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:var(--panel)}
+label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(--chip)}
+.rekenrij{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.rekenrij #modus{flex:0 1 auto;min-width:0}
+.rekenrij .dagveld{align-items:center;gap:4px}
+@media (max-width:700px){   /* telefoon: rekenwijze en Bereken op één regel, de dag eronder */
+  .rekenrij #modus{flex:1 1 0;order:1}
+  .rekenrij #bereken{order:2}
+  .rekenrij .dagveld{order:3;flex:1 1 100%}
+}
 
 .dagveld{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;flex:0 0 auto}
 .velden .dagveld label,.velden label#tijdVeld{flex:0 0 auto}
@@ -846,6 +866,19 @@ input.kort{width:90px}
 .keuzeknop .knop{border-radius:0}
 .keuzeknop .knop:first-child{border-radius:4px 0 0 4px}
 .keuzeknop .knop:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+/* Schip compact (09-12-2026): groepjes met een kop, wat bij elkaar hoort naast elkaar */
+.schipkeuze{max-width:560px;margin-bottom:6px}
+.schipkeuze select{flex:1;min-width:0}
+.schipvelden{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 18px;max-width:900px}
+.groep{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-end;margin-top:6px;min-width:0}
+.groepkop{flex:0 0 100%;font-size:13px;font-weight:600;color:var(--muted)}
+.groep label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);flex:1 1 0;min-width:0}
+.groep label input{width:100%;min-width:0}
+.groep label.vol,.groep .vol{flex:1 1 100%}
+.groep.drie label{flex:1 1 0}
+.groep .samen input{width:90px}
+.groep .vnrij.vol select{flex:1;min-width:0}
+.schipvelden>.rij{grid-column:1/-1;margin-top:8px}
 .grafiek .vensterband{fill:var(--accent);fill-opacity:.12}
 .grafiek .vensterband.gekozen{fill-opacity:.28}
 
@@ -923,28 +956,31 @@ footer{padding-bottom:24px}
   <section class="tab" id="tab-reis">
     <div class="paneel">
       <h2 data-t="waarheen">Waarheen?</h2>
+      <!-- compact (09-12-2026): snelkeuzes, van/naar met speldje en wisselknop, schakelaars op één regel, rekenregel;
+           de vensters staan zo snel mogelijk in beeld -->
       <div class="startknoppen">
         <button type="button" class="knop klein" id="naarHuis" data-t="naarHuis">Naar huis</button>
         <button type="button" class="knop klein" id="vanHuis" data-t="vanHuis">Van huis</button>
         <button type="button" class="knop stil klein" id="ikBenHier" data-t="ikBenHier">Vanaf hier</button>
-        <button type="button" class="knop stil klein" id="omdraaien"><span aria-hidden="true">⇄</span> <span class="opbreed" data-t="omdraaien">Omdraaien</span></button>
       </div>
-      <div class="velden">
-        <div class="plaatsveld"><label><span data-t="van">Van</span> <select id="van" class="breed"></select></label>
-          <button type="button" class="knop stil klein" data-wijs="van" data-t="opKaart">📍 op de kaart</button></div>
-        <div class="plaatsveld"><label><span data-t="naar">Naar</span> <select id="naar" class="breed"></select></label>
-          <button type="button" class="knop stil klein" data-wijs="naar" data-t="opKaart">📍 op de kaart</button></div>
-        <label class="vink" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Gestreken mast</span></label>
-        <label class="vink" id="reisSchrikVeld" hidden><input type="checkbox" id="reisSchrik"> <span data-t="rekenSchrik">Schrikhoogte</span></label>
+      <div class="vannaar">
+        <div class="vnrijen">
+          <div class="vnrij"><label for="van" data-t="van">Van</label><select id="van"></select>
+            <button type="button" class="knop stil klein ikoon" data-wijs="van" data-tl="opKaart" aria-label="op de kaart" title="op de kaart">📍</button></div>
+          <div class="vnrij"><label for="naar" data-t="naar">Naar</label><select id="naar"></select>
+            <button type="button" class="knop stil klein ikoon" data-wijs="naar" data-tl="opKaart" aria-label="op de kaart" title="op de kaart">📍</button></div>
+        </div>
+        <button type="button" class="knop stil klein ikoon wissel" id="omdraaien" data-tl="omdraaien" aria-label="Omdraaien" title="Omdraaien">⇅</button>
       </div>
-      <div class="velden" style="margin-top:10px">
-        <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
-        <label class="vink" id="zonderOpeningVeld" hidden><input type="checkbox" id="brugBediening" checked> <span data-t="brugBediening">Brugbediening</span></label>
-        <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
-          <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
-        <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
-        <button type="button" class="knop stil klein" id="tijdNu" data-t="vandaag">Vandaag</button>
-
+      <div class="schakelaars">
+        <label class="vink schakel" id="reisGestrekenVeld" hidden><input type="checkbox" id="reisGestreken"> <span data-t="rekenGestreken">Gestreken mast</span></label>
+        <label class="vink schakel" id="reisSchrikVeld" hidden><input type="checkbox" id="reisSchrik"> <span data-t="rekenSchrik">Schrikhoogte</span></label>
+        <label class="vink schakel" id="zonderOpeningVeld" hidden><input type="checkbox" id="brugBediening" checked> <span data-t="brugBediening">Brugbediening</span></label>
+      </div>
+      <div class="rekenrij">
+        <select id="modus" data-tl="manier" aria-label="Rekenen"><option value="vensters" data-t="modusVensters">Vertrekvensters</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select>
+        <span id="dagVeld" class="dagveld"><button type="button" class="knop stil klein ikoon" id="dagMin" data-tl="dagMin" aria-label="−1 dag" title="−1 dag">‹</button><input type="date" id="dag" data-tl="dag" aria-label="Dag"><button type="button" class="knop stil klein ikoon" id="dagPlus" data-tl="dagPlus" aria-label="+1 dag" title="+1 dag">›</button></span>
+        <span id="tijdVeld" class="dagveld" hidden><input type="datetime-local" id="tijdstip" data-tl="tijdstip" aria-label="Tijdstip"></span>
         <button type="button" class="knop" id="bereken" data-t="bereken">Bereken</button>
       </div>
       <div class="voortgang" id="vensterVoortgang" hidden><i></i></div>
@@ -1005,23 +1041,29 @@ footer{padding-bottom:24px}
   <section class="tab" id="tab-schip" hidden>
     <div class="paneel">
       <h2 data-t="schip">Schip</h2>
-      <div class="rij"><label><span data-t="mijnSchepen">Mijn schepen</span> <select id="schipKeuze" class="breed"></select></label>
-        <button type="button" class="knop stil klein" id="schipNieuw" data-t="nieuwSchip">Nieuw schip</button>
-        <button type="button" class="knop stil klein" id="schipWeg" data-t="verwijder">Verwijderen</button></div>
-      <div class="velden">
-        <label><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label>
-        <label><span data-t="hoogte">Kruiphoogte max (+mast) (m)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40" class="kort"></label>
-        <label><span data-t="hoogteGestreken">Kruiphoogte gestreken (m)</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40" class="kort"></label>
-        <label><span data-t="schrikStil">Schrikhoogte stil water (cm)</span> <input type="number" id="sSchrikStil" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
-        <label><span data-t="schrikGetij">Schrikhoogte getijdewater (cm)</span> <input type="number" id="sSchrikGetij" step="5" min="0" max="300" class="kort" inputmode="numeric"></label>
-        <label><span data-t="diepgang">Diepgang (m)</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6" class="kort"></label>
-        <label><span data-t="lengte">Lengte (m)</span> <input type="number" id="sLengte" step="0.1" min="2" max="200" class="kort"></label>
-        <label><span data-t="breedte">Breedte (m)</span> <input type="number" id="sBreedte" step="0.05" min="1" max="30" class="kort"></label>
-        <label><span data-t="snelheid">Snelheid door het water</span> <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort"><span id="sEenheidTekst">kn</span></span></label>
-        <div class="veldgroep"><span data-t="snelhedenIn">Snelheden in</span> <span class="keuzeknop" role="group"><button type="button" class="knop klein" data-eenheid="kn">kn</button><button type="button" class="knop klein stil" data-eenheid="kmh">km/h</button></span></div>
-        <div class="plaatsveld"><label><span data-t="thuishaven">Thuishaven</span> <select id="sThuis" class="breed"></select></label>
-          <button type="button" class="knop stil klein" data-wijs="thuis" data-t="opKaart">📍 op de kaart</button></div>
-        <button type="button" class="knop" id="schipBewaar" data-t="bewaar">Bewaren</button>
+      <!-- compact in groepjes (09-12-2026): wat bij elkaar hoort naast elkaar, korte labels onder een groepskop -->
+      <div class="vnrij schipkeuze"><select id="schipKeuze" data-tl="mijnSchepen" aria-label="Mijn schepen"></select>
+        <button type="button" class="knop stil klein ikoon" id="schipNieuw" data-tl="nieuwSchip" aria-label="Nieuw schip" title="Nieuw schip">+</button>
+        <button type="button" class="knop stil klein ikoon" id="schipWeg" data-tl="verwijder" aria-label="Verwijderen" title="Verwijderen">🗑</button></div>
+      <div class="schipvelden">
+        <div class="groep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
+        <div class="groep"><span class="groepkop" data-t="kruiphoogteM">Kruiphoogte (m)</span>
+          <label><span data-t="hoogteMax">max (+mast)</span> <input type="number" id="sHoogte" step="0.01" min="0.5" max="40"></label>
+          <label><span data-t="hoogteGestrekenKort">gestreken</span> <input type="number" id="sGestreken" step="0.01" min="0.5" max="40"></label></div>
+        <div class="groep"><span class="groepkop" data-t="schrikhoogteCm">Schrikhoogte (cm)</span>
+          <label><span data-t="stilWater">stil water</span> <input type="number" id="sSchrikStil" step="5" min="0" max="300" inputmode="numeric"></label>
+          <label><span data-t="getijdewater">getijdewater</span> <input type="number" id="sSchrikGetij" step="5" min="0" max="300" inputmode="numeric"></label></div>
+        <div class="groep drie"><span class="groepkop" data-t="matenM">Maten (m)</span>
+          <label><span data-t="diepgangKort">diepgang</span> <input type="number" id="sDiepgang" step="0.05" min="0.2" max="6"></label>
+          <label><span data-t="lengteKort">lengte</span> <input type="number" id="sLengte" step="0.1" min="2" max="200"></label>
+          <label><span data-t="breedteKort">breedte</span> <input type="number" id="sBreedte" step="0.05" min="1" max="30"></label></div>
+        <div class="groep"><span class="groepkop" data-t="snelheid">Snelheid door het water</span>
+          <span class="samen"><input type="number" id="sSnelheid" step="0.1" min="1" max="40" class="kort" data-tl="snelheid" aria-label="Snelheid door het water"><span id="sEenheidTekst">kn</span></span>
+          <span class="keuzeknop" role="group" data-tl="snelhedenIn" aria-label="Snelheden in"><button type="button" class="knop klein" data-eenheid="kn">kn</button><button type="button" class="knop klein stil" data-eenheid="kmh">km/h</button></span></div>
+        <div class="groep"><span class="groepkop" data-t="thuishaven">Thuishaven</span>
+          <span class="vnrij vol"><select id="sThuis" data-tl="thuishaven" aria-label="Thuishaven"></select>
+          <button type="button" class="knop stil klein ikoon" data-wijs="thuis" data-tl="opKaart" aria-label="op de kaart" title="op de kaart">📍</button></span></div>
+        <div class="rij"><button type="button" class="knop" id="schipBewaar" data-t="bewaar">Bewaren</button></div>
       </div>
 
       <div class="melding" id="schipMelding" hidden></div>
@@ -2103,7 +2145,7 @@ const TEKSTEN = {
     gekozenVertrek: 'Gekozen vertrek', eerderLater: 'Vertrek eerder of later', terugNaarVenster: 'terug naar het venster', watAls: 'Wat als, snelheid:', lengte: 'Lengte (m)', breedte: 'Breedte (m)',
     schip: 'Schip', mijnSchepen: 'Mijn schepen', nieuwSchip: 'Nieuw schip', verwijder: 'Verwijderen', naam: 'Naam', hoogte: 'Kruiphoogte max (+mast) (m)',
     hoogteGestreken: 'Kruiphoogte gestreken (m)', bediening: 'Bediening bruggen en sluizen', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
-    bewaar: 'Bewaren', rekenGestreken: 'Gestreken mast', rekenSchrik: 'Schrikhoogte', mijnPlekken: 'Mijn plekken', mijnPlekkenUitleg: 'Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.', schrikStil: 'Schrikhoogte stil water (cm)', schrikGetij: 'Schrikhoogte getijdewater (cm)', snelhedenIn: 'Snelheden in', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
+    bewaar: 'Bewaren', rekenGestreken: 'Gestreken mast', rekenSchrik: 'Schrikhoogte', mijnPlekken: 'Mijn plekken', mijnPlekkenUitleg: 'Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.', schrikStil: 'Schrikhoogte stil water (cm)', schrikGetij: 'Schrikhoogte getijdewater (cm)', kruiphoogteM: 'Kruiphoogte (m)', hoogteMax: 'max (+mast)', hoogteGestrekenKort: 'gestreken', schrikhoogteCm: 'Schrikhoogte (cm)', stilWater: 'stil water', getijdewater: 'getijdewater', matenM: 'Maten (m)', diepgangKort: 'diepgang', lengteKort: 'lengte', breedteKort: 'breedte', snelhedenIn: 'Snelheden in', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
     tot: 'Tot', toevoegen: 'Toevoegen',
     versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen', herkomst: 'Herkomst en licenties', brugBediening: 'Brugbediening', actueel: 'Data RWS actueel', verversKort: 'Ververs', dataBezig: 'Bezig', meetstations: 'Meetstations',
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
@@ -2125,7 +2167,7 @@ const TEKSTEN = {
     gekozenVertrek: 'Chosen departure', eerderLater: 'Depart earlier or later', terugNaarVenster: 'back to the window', watAls: 'What if, speed:', lengte: 'Length (m)', breedte: 'Beam (m)',
     schip: 'Vessel', mijnSchepen: 'My vessels', nieuwSchip: 'New vessel', verwijder: 'Delete', naam: 'Name', hoogte: 'Air draft max (+mast) (m)',
     hoogteGestreken: 'Air draft mast lowered (m)', bediening: 'Operation of bridges and locks', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
-    bewaar: 'Save', rekenGestreken: 'Mast lowered', rekenSchrik: 'Safety clearance', mijnPlekken: 'My places', mijnPlekkenUitleg: 'Places you tapped on the map and saved, in this browser only. They are listed under From, To and Home port.', schrikStil: 'Safety clearance, still water (cm)', schrikGetij: 'Safety clearance, tidal water (cm)', snelhedenIn: 'Speeds in', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
+    bewaar: 'Save', rekenGestreken: 'Mast lowered', rekenSchrik: 'Safety clearance', mijnPlekken: 'My places', mijnPlekkenUitleg: 'Places you tapped on the map and saved, in this browser only. They are listed under From, To and Home port.', schrikStil: 'Safety clearance, still water (cm)', schrikGetij: 'Safety clearance, tidal water (cm)', kruiphoogteM: 'Air draft (m)', hoogteMax: 'max (+mast)', hoogteGestrekenKort: 'mast lowered', schrikhoogteCm: 'Safety clearance (cm)', stilWater: 'still water', getijdewater: 'tidal water', matenM: 'Dimensions (m)', diepgangKort: 'draught', lengteKort: 'length', breedteKort: 'beam', snelhedenIn: 'Speeds in', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
     tot: 'Until', toevoegen: 'Add',
     versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources', herkomst: 'Origin and licences', brugBediening: 'Bridge operation', actueel: 'RWS data up to date', verversKort: 'Refresh', dataBezig: 'Loading', meetstations: 'Gauging stations',
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
@@ -2142,6 +2184,8 @@ function zetTaal(taal) {
   TAAL = taal; localStorage.setItem('rijnmond.taal', taal); document.documentElement.lang = taal;
   // uitlegteksten zonder vertaling blijven Nederlands staan
   for (const el of document.querySelectorAll('[data-t]')) { const v = TEKSTEN[taal][el.dataset.t]; if (v) el.textContent = v; }
+  // knoppen met alleen een teken (📍, ⇅, ‹ ›) en velden zonder zichtbaar label: de tekst als aria-label en tooltip (09-12-2026)
+  for (const el of document.querySelectorAll('[data-tl]')) { const v = TEKSTEN[taal][el.dataset.tl]?.replace(/^📍\s*/, ''); if (v) { el.setAttribute('aria-label', v); el.title = v; } }
   document.getElementById('taalKnop').textContent = taal === 'nl' ? 'EN' : 'NL';
 }
 
@@ -3492,8 +3536,8 @@ function toonBronnen() {
     <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
     <h3>Zo begin je</h3>
     <ol><li>Kies bovenaan je <b>schip</b>. De schepen uit de haven staan al in de lijst; ontbreken er gegevens, vul ze dan één keer in op het tabblad Schip (kruiphoogte, eventueel met gestreken mast, schrikhoogte voor stil water en getijdewater, diepgang, snelheid, lengte en breedte). Daar kies je ook of je snelheden in <b>kn of km/h</b> ziet; dat geldt overal. Je gegevens blijven in je eigen browser; er gaat niets naar een server.</li>
-    <li>Kies <b>waarheen</b>: een plaats, <i>Naar huis</i>, <i>Van huis</i> (je thuishaven als vertrekpunt), of <i>Vanaf hier</i> voor je huidige plek. Bovenaan de lijsten staan de <b>poorten</b>: vaste punten aan de rand van het gebied (Gouda, Schoonhoven, Woudrichem, Biesbosch, Geertruidenberg, Moerdijk, Volkeraksluizen, Spui, Voornse Sluis, Parksluizen, Hoek van Holland), met de klok mee vanaf Gouda; daaronder de plaatsen die je met dit schip het laatst gebruikte. Met <i>op de kaart</i> wijs je zelf een punt aan: het springt naar de dichtstbijzijnde plaats of vaarweg en de naam staat erboven. Met <i>Gebruiken</i> neem je het over; geef het een naam en vink <i>bewaren in Mijn plekken</i> aan, dan staat het voortaan in de lijsten (beheren op het tabblad Schip).</li>
-    <li>Bij <b>Wanneer weg?</b> staan de beste vertrektijden rond de gekozen dag, per dag en dagdeel (vroeg, ochtend, middag, avond, nacht): elk met één vertrektijd (± 15 minuten), aankomst en reisduur, het hoogwater van Hoek van Holland, <i>donker tot</i> of <i>licht tot</i> als je in het donker vertrekt of aankomt, en de brug of sluis die ertoe doet. Rechts zie je hoeveel langer een venster duurt dan het snelste. Zo vergelijk je snel bijvoorbeeld donderdagavond met vrijdagochtend. Met −1 en +1 dag blader je door de dagen; met <i>Vertrek op</i> of <i>Aankomen vóór</i> reken je een vaste tijd.</li>
+    <li>Kies <b>waarheen</b>: een plaats, <i>Naar huis</i>, <i>Van huis</i> (je thuishaven als vertrekpunt), of <i>Vanaf hier</i> voor je huidige plek. Bovenaan de lijsten staan de <b>poorten</b>: vaste punten aan de rand van het gebied (Gouda, Schoonhoven, Woudrichem, Biesbosch, Geertruidenberg, Moerdijk, Volkeraksluizen, Spui, Voornse Sluis, Parksluizen, Hoek van Holland), met de klok mee vanaf Gouda; daaronder de plaatsen die je met dit schip het laatst gebruikte. Met het speldje 📍 achter Van of Naar wijs je zelf een punt aan: het springt naar de dichtstbijzijnde plaats of vaarweg en de naam staat erboven. Met <i>Gebruiken</i> neem je het over; geef het een naam en vink <i>bewaren in Mijn plekken</i> aan, dan staat het voortaan in de lijsten (beheren op het tabblad Schip).</li>
+    <li>Bij <b>Wanneer weg?</b> staan de beste vertrektijden rond de gekozen dag, per dag en dagdeel (vroeg, ochtend, middag, avond, nacht): elk met één vertrektijd (± 15 minuten), aankomst en reisduur, het hoogwater van Hoek van Holland, <i>donker tot</i> of <i>licht tot</i> als je in het donker vertrekt of aankomt, en de brug of sluis die ertoe doet. Rechts zie je hoeveel langer een venster duurt dan het snelste. Zo vergelijk je snel bijvoorbeeld donderdagavond met vrijdagochtend. Met ‹ en › naast de datum blader je door de dagen; met ⇅ draai je Van en Naar om; met <i>Vertrek op</i> of <i>Aankomen vóór</i> reken je een vaste tijd.</li>
     <li>Tik op een venster om het te kiezen: het klapt open met de route en alle bruggen en sluizen. Daarna naar het <b>Reisplan</b>:
       <ul><li><b>Bruggen en sluizen</b>: per brug of sluis een kaartje. De naam linkt naar de pagina op vaarweginformatie.nl (bedientijden, marifoon, berichten). Bij een brug staat de doorvaarthoogte bij passage en <i>schip – brug</i>; is de brug rond hoogwater te laag, dan staat er het <b>passagevenster</b> (tussen welke tijden je eronder door kunt) en, als je erbuiten aankomt, de <b>eerstvolgende passage</b>.</li>
       <li><b>Vertrek eerder of later</b>: met −30 min en +30 min of de schuif (tot 4 uur) zie je meteen het effect op aankomst, reistijd, stroom en de bruggen; met <i>Wat als, snelheid</i> sneller of langzamer varen. Is er bij het nieuwe vertrek geen route, bijvoorbeeld omdat een brug dan te laag is, dan staat er waarom en wanneer de eerstvolgende passage is.</li>
@@ -3523,7 +3567,7 @@ function toonBronnen() {
     <li><b>Kleuren</b>: groen = goed, oranje = haalbaar met opening, wachten of iets onbekends, rood = niet haalbaar. De status staat er altijd ook in woorden bij.</li></ul>
     <p>Werkt zonder internet: de pagina en de laatst opgehaalde gegevens blijven bewaard (de datum staat bovenaan). Op de telefoon: "Toevoegen aan beginscherm".</p>`
     : `<h2>Help</h2><p>The tool computes the fastest passage over the fairway network around Rotterdam, with the current along the fairway and waiting at bridges and locks.</p>
-    <p><b>Getting started</b>: choose your vessel at the top (vessels from the harbour are listed; fill in missing details once under Vessel — they stay in your own browser). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use <i>on the map</i> to pick a point yourself and save it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing lines (faster = quicker and darker), the speeds as numbers and the high- and low-water lines. Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p>
+    <p><b>Getting started</b>: choose your vessel at the top (vessels from the harbour are listed; fill in missing details once under Vessel — they stay in your own browser). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use the pin 📍 next to From or To to pick a point yourself and save it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing lines (faster = quicker and darker), the speeds as numbers and the high- and low-water lines. Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p>
     <p><b>How it computes</b>: bridge clearance = bridge underside (m NAP) − local water level (m NAP), with <b>no margin</b> unless you tick <i>Safety clearance</i> (Trip; values for still and tidal water under Vessel): the clearance shown in cm is what remains, the skipper decides. Untick <i>Bridge operation</i> (Trip) to calculate without bridge openings: then only waiting for lower water counts. Water level: measured until now, then forecast, then astronomical. Current: RWS Rhine-Meuse estuary model (about 7 days ahead); beyond that a current atlas derived from RWS model runs (HW−6 … HW+6 Hoek van Holland, spring and neap; rough on the Nieuwe Waterweg, Hartelkanaal and Spui; on the Lek, Hollandsche IJssel and Beneden Merwede not independently tested; on the Boven and Nieuwe Merwede a lower bound: tide at low river discharge, with higher discharge the current downstream is 0.5–1 kn or more stronger). The trip plan shows which one was used. Each departure also shows its time relative to high water Hoek van Holland. This is an aid, not a replacement for your own checks on board; official notices to skippers always prevail.</p>`;
 }
 
@@ -3560,7 +3604,6 @@ function koppel() {
   $('bereken').onclick = () => bereken();
   $('modus').onchange = toonModus;
   $('van').addEventListener('change', verbergStartPoort);
-  $('tijdNu').onclick = () => { $('dag').value = naarInvoer(Date.now()).slice(0, 10); $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); toonDagKnoppen(); };
   $('omdraaien').onclick = () => { const v = $('van').value; $('van').value = $('naar').value; $('naar').value = v; };
   document.querySelectorAll('[data-wijs]').forEach(b => b.onclick = () => startWijs(b.dataset.wijs));
   document.querySelectorAll('[data-schuif]').forEach(b => b.onclick = () => schuifVertrek(S.schuif + +b.dataset.schuif));

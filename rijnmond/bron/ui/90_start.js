@@ -30,7 +30,6 @@ function koppel() {
   $('bereken').onclick = () => bereken();
   $('modus').onchange = toonModus;
   $('van').addEventListener('change', verbergStartPoort);
-  $('tijdNu').onclick = () => { $('dag').value = naarInvoer(Date.now()).slice(0, 10); $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); toonDagKnoppen(); };
   $('omdraaien').onclick = () => { const v = $('van').value; $('van').value = $('naar').value; $('naar').value = v; };
   document.querySelectorAll('[data-wijs]').forEach(b => b.onclick = () => startWijs(b.dataset.wijs));
   document.querySelectorAll('[data-schuif]').forEach(b => b.onclick = () => schuifVertrek(S.schuif + +b.dataset.schuif));

@@ -84,6 +84,26 @@ input.kort{width:90px}
 
 /* ---- startscherm ---- */
 .startknoppen{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+/* Waarheen compact (09-12-2026): van/naar met speldje en wisselknop, schakelaars op één regel, rekenregel */
+.vannaar{display:flex;gap:6px;align-items:center;max-width:560px}
+.vnrijen{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.vnrij{display:flex;gap:6px;align-items:center;min-width:0}
+.vnrij label{flex:0 0 2.6em;font-size:13px;color:var(--muted)}
+.vnrij select{flex:1;min-width:0;width:auto}
+.knop.ikoon{min-width:38px;padding-left:8px;padding-right:8px;text-align:center}
+.knop.wissel{align-self:stretch;font-size:18px}
+.schakelaars{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.schakelaars:not(:has(label:not([hidden]))){display:none}
+label.vink.schakel{margin:0;padding:4px 10px 4px 7px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:var(--panel)}
+label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(--chip)}
+.rekenrij{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.rekenrij #modus{flex:0 1 auto;min-width:0}
+.rekenrij .dagveld{align-items:center;gap:4px}
+@media (max-width:700px){   /* telefoon: rekenwijze en Bereken op één regel, de dag eronder */
+  .rekenrij #modus{flex:1 1 0;order:1}
+  .rekenrij #bereken{order:2}
+  .rekenrij .dagveld{order:3;flex:1 1 100%}
+}
 
 .dagveld{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;flex:0 0 auto}
 .velden .dagveld label,.velden label#tijdVeld{flex:0 0 auto}
@@ -167,6 +187,19 @@ input.kort{width:90px}
 .keuzeknop .knop{border-radius:0}
 .keuzeknop .knop:first-child{border-radius:4px 0 0 4px}
 .keuzeknop .knop:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
+/* Schip compact (09-12-2026): groepjes met een kop, wat bij elkaar hoort naast elkaar */
+.schipkeuze{max-width:560px;margin-bottom:6px}
+.schipkeuze select{flex:1;min-width:0}
+.schipvelden{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 18px;max-width:900px}
+.groep{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-end;margin-top:6px;min-width:0}
+.groepkop{flex:0 0 100%;font-size:13px;font-weight:600;color:var(--muted)}
+.groep label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);flex:1 1 0;min-width:0}
+.groep label input{width:100%;min-width:0}
+.groep label.vol,.groep .vol{flex:1 1 100%}
+.groep.drie label{flex:1 1 0}
+.groep .samen input{width:90px}
+.groep .vnrij.vol select{flex:1;min-width:0}
+.schipvelden>.rij{grid-column:1/-1;margin-top:8px}
 .grafiek .vensterband{fill:var(--accent);fill-opacity:.12}
 .grafiek .vensterband.gekozen{fill-opacity:.28}
 
