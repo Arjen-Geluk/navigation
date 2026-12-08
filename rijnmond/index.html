@@ -924,6 +924,7 @@ footer{padding-bottom:24px}
       </div>
       <div class="velden" style="margin-top:10px">
         <label><span data-t="manier">Rekenen</span> <select id="modus"><option value="vensters" data-t="modusVensters">Vertrekvensters op dag</option><option value="vertrek" data-t="modusVertrek">Vertrek op</option><option value="aankomst" data-t="modusAankomst">Aankomen vóór</option></select></label>
+        <label class="vink" id="zonderOpeningVeld" hidden><input type="checkbox" id="zonderOpening"> <span data-t="zonderOpening">Zonder brugopening</span></label>
         <span id="dagVeld" class="dagveld"><label><span data-t="dag">Dag</span> <input type="date" id="dag"></label>
           <button type="button" class="knop stil klein" id="dagMin" data-t="dagMin">−1 dag</button><button type="button" class="knop stil klein" id="dagPlus" data-t="dagPlus">+1 dag</button></span>
         <label id="tijdVeld" hidden><span data-t="tijdstip">Tijdstip</span> <input type="datetime-local" id="tijdstip"></label>
@@ -1622,6 +1623,13 @@ function passeerBrug(net, omg, k, t, ctx, vorige = null) {
   if (k.bijSluis && k.beweegbaar && hRef - w.h < H && bediend(net, k.bt, t)) return { t, item: { ...basis, tAf: t, status: 'sluis', water: w, hRef, vrijNu: hRef - w.h } };
   const vrij = hRef - w.h;
   if (vrij >= H) return { t, item: { ...basis, tAf: t, status: 'past', ruimte: vrij - H0, vrij, water: w, hRef } };
+  // zonder brugopening (verzoek Arjen 08-12-2026): een beweegbare brug telt als vaste brug en er wordt niet gewacht op
+  // lager water. Past het schip er bij aankomst niet onder, dan is deze weg niet bruikbaar (de route zoekt een andere).
+  if (ctx.schip.zonderOpening) {
+    const fout = `${k.naam}: past niet zonder brugopening (doorvaarthoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m)`;
+    if (ctx.hoogteStraf) return { t: t + HOOGTE_STRAF, item: { ...basis, tAf: t, status: 'tehoog', vrijNu: vrij, hRef, tekst: fout } };
+    return { fout };
+  }
   // a) wachten op lager water
   let tGetij = null, wGetij = null;
   if (w.soort !== 'peil' && w.soort !== 'aanname') for (let x = Math.ceil(t / STAP) * STAP; x <= t + MAX_WACHT; x += STAP) {
@@ -2072,7 +2080,7 @@ const TEKSTEN = {
     hoogteGestreken: 'Gestreken mast (m, leeg = n.v.t.)', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
     tot: 'Tot', toevoegen: 'Toevoegen',
-    versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen', herkomst: 'Herkomst en licenties', actueel: 'Data RWS actueel', verversKort: 'Ververs', dataBezig: 'Bezig', meetstations: 'Meetstations',
+    versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen', herkomst: 'Herkomst en licenties', zonderOpening: 'Zonder brugopening', actueel: 'Data RWS actueel', verversKort: 'Ververs', dataBezig: 'Bezig', meetstations: 'Meetstations',
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
     alternatieven: 'Andere routes', kies: 'kies', laatsteVertrek: 'Laatste vertrek', uiterlijk: 'aankomen uiterlijk', rekenen: 'Rekenen…',
     geenRoute: 'Geen route gevonden', mee: 'mee', tegen: 'tegen', past: 'past', getij: 'wachten op lager water', opening: 'opening nodig',
@@ -2094,7 +2102,7 @@ const TEKSTEN = {
     hoogteGestreken: 'Mast lowered (m, empty = n/a)', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
     bewaar: 'Save', rekenGestreken: 'Calculate with mast lowered', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
     tot: 'Until', toevoegen: 'Add',
-    versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources', herkomst: 'Origin and licences', actueel: 'RWS data up to date', verversKort: 'Refresh', dataBezig: 'Loading', meetstations: 'Gauging stations',
+    versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources', herkomst: 'Origin and licences', zonderOpening: 'No bridge openings', actueel: 'RWS data up to date', verversKort: 'Refresh', dataBezig: 'Loading', meetstations: 'Gauging stations',
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
     alternatieven: 'Other routes', kies: 'choose', laatsteVertrek: 'Latest departure', uiterlijk: 'arrive by', rekenen: 'Calculating…',
     geenRoute: 'No route found', mee: 'fair', tegen: 'foul', past: 'clear', getij: 'wait for lower water', opening: 'opening needed',
@@ -2178,10 +2186,11 @@ const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
 const schipCompleet = s => s?.hoogte > 0 && s?.diepgang > 0 && s?.snelheid > 0;
 // gewenste speling onder bruggen (m), op te geven op het tabblad Reis; standaard 0 (alleen in deze browser bewaard)
 function brugSpeling() { const v = parseFloat(String(document.getElementById('speling')?.value ?? '').replace(',', '.')); return isFinite(v) && v > 0 ? Math.min(v, 200) / 100 : 0; }
+function zonderOpeningMogelijk(s) { return !(s?.gestreken > 0 && !s.metGestreken); }
 function rekenSchip() {   // wat de rekenkern nodig heeft
   const s = actiefSchip();
   return { hoogte: s.metGestreken && s.gestreken ? s.gestreken : s.hoogte, diepgang: s.diepgang, snelheid: Math.max(1, s.snelheid + (S.snelDelta || 0)),
-    lengte: s.lengte || null, breedte: s.breedte || null, speling: brugSpeling() };
+    lengte: s.lengte || null, breedte: s.breedte || null, speling: brugSpeling(), zonderOpening: zonderOpeningMogelijk(s) && !!document.getElementById('zonderOpening')?.checked };
 }
 // snelheid in kn of km/h (het model rekent in knopen)
 const KMH_PER_KN = 1.852;
@@ -2224,6 +2233,8 @@ function toonKop() {
   const s = actiefSchip(), r = rekenSchip();
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
   $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
+  // zonder brugopening heeft alleen zin zonder staande mast (verzoek Arjen 08-12-2026)
+  $('zonderOpeningVeld').hidden = !zonderOpeningMogelijk(s);
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
   else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${snelheidTekst(s.snelheid)}`;
   toonDataKnop();
@@ -2556,8 +2567,9 @@ function hoogteHint(f) {
   const nl = TAAL === 'nl', s = actiefSchip(), Hs = rekenSchip(), H = f.gerekendeHoogte ?? Hs.hoogte + (Hs.speling || 0);
   const kop = nl ? `De benodigde doorvaarthoogte (${komma(H, 2)} m) is de beperkende factor bij:` : `Air draft (${komma(H, 2)} m) is the limiting factor at:`;
   const lijst = '<ul>' + f.hoogte.map(b => `<li>${esc(b.naam)}${b.hoogte != null ? ` (${nl ? 'doorvaarthoogte dicht bij NAP' : 'closed clearance at NAP'} ${komma(b.hoogte, 2)} m)` : ''}${b.geenBediening ? ` — ${nl ? 'gaat niet open' : 'not opening'}: ${esc(b.geenBediening)}` : ''}</li>`).join('') + '</ul>';
+  const tipOpen = Hs.zonderOpening ? `<div>${nl ? 'Er is gerekend <i>zonder brugopening</i>; zet dat uit om bruggen te laten openen of op lager water te wachten.' : 'Calculated <i>without bridge openings</i>; switch it off to allow openings or waiting for lower water.'}</div>` : '';
   const tip = s?.gestreken > 0 && !s.metGestreken ? `<div>${nl ? 'Probeer <i>Rekenen met gestreken mast</i>' : 'Try <i>Calculate with mast lowered</i>'} (${komma(s.gestreken, 2)} m).</div>` : '';
-  return `<div>${kop}</div>${lijst}${tip}`;
+  return `<div>${kop}</div>${lijst}${tipOpen}${tip}`;
 }
 function toonUitkomst(h, laatste) {
   const u = $('uitkomst');
@@ -3249,6 +3261,7 @@ function koppel() {
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
   $('dag').onchange = toonDagKnoppen;
   $('speling').onchange = () => { opslag.zet('speling', $('speling').value); if (S.vensters || S.gekozen) bereken(); };
+  $('zonderOpening').onchange = () => { opslag.zet('zonderOpening', $('zonderOpening').checked ? '1' : ''); S.vensters = null; if (S.route || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
   document.querySelectorAll('[data-snel]').forEach(b => b.onclick = () => {
     S.snelDelta = Math.max(-3, Math.min(3, S.snelDelta + +b.dataset.snel));
@@ -3327,6 +3340,7 @@ async function start() {
     linkVertrek = uitInvoer(p.get('vertrek'));
   }
   $('speling').value = opslag.lees('speling', '0') || '0';
+  $('zonderOpening').checked = opslag.lees('zonderOpening', '') === '1';
   toonModus(); toonDagKnoppen();
   const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);

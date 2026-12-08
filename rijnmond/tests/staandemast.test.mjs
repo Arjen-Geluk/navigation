@@ -14,6 +14,18 @@ const staand = { hoogte: j.doorvaarthoogte_m, diepgang: j.diepgang_m, snelheid: 
 const t = K.lokaalNaarT(2026, 12, 8, 11 * 60);
 const namen = r => r.gebeurtenissen.filter(g => g.soort === 'brug').map(g => `${g.naam}:${g.status}`);
 
+test('36. Zonder brugopening: beweegbare bruggen tellen als vast, geen wachten op lager water', () => {
+  const laag = { ...staand, hoogte: 3.2 };
+  const r = K.rekenRoute(net, omg, { ...laag, zonderOpening: true }, plek('leuvehaven'), plek('gouda'), t);
+  assert.ok(!r.fout, r.fout);
+  const b = namen(r);
+  assert.ok(!b.some(x => /:(opening|getij)$/.test(x)), b.join(', '));
+  const hoog = K.rekenRoute(net, omg, { ...staand, zonderOpening: true }, plek('leuvehaven'), plek('veerhaven'), t);
+  assert.ok(hoog.fout, 'met staande mast kan het niet zonder opening');
+  const met = K.rekenRoute(net, omg, staand, plek('leuvehaven'), plek('veerhaven'), t);
+  assert.ok(!met.fout, met.fout);
+});
+
 test('28. Staande mast uit de Leuvehaven: Nieuwe Leuvebrug open, oversteek naar de Erasmusbrug Zuid', () => {
   assert.equal(staand.hoogte, 22);
   const w = K.rekenRoute(net, omg, staand, plek('leuvehaven'), plek('veerhaven'), t);

@@ -43,6 +43,13 @@ function passeerBrug(net, omg, k, t, ctx, vorige = null) {
   if (k.bijSluis && k.beweegbaar && hRef - w.h < H && bediend(net, k.bt, t)) return { t, item: { ...basis, tAf: t, status: 'sluis', water: w, hRef, vrijNu: hRef - w.h } };
   const vrij = hRef - w.h;
   if (vrij >= H) return { t, item: { ...basis, tAf: t, status: 'past', ruimte: vrij - H0, vrij, water: w, hRef } };
+  // zonder brugopening (verzoek Arjen 08-12-2026): een beweegbare brug telt als vaste brug en er wordt niet gewacht op
+  // lager water. Past het schip er bij aankomst niet onder, dan is deze weg niet bruikbaar (de route zoekt een andere).
+  if (ctx.schip.zonderOpening) {
+    const fout = `${k.naam}: past niet zonder brugopening (doorvaarthoogte ${komma(vrij, 2)} m, nodig ${komma(H, 2)} m)`;
+    if (ctx.hoogteStraf) return { t: t + HOOGTE_STRAF, item: { ...basis, tAf: t, status: 'tehoog', vrijNu: vrij, hRef, tekst: fout } };
+    return { fout };
+  }
   // a) wachten op lager water
   let tGetij = null, wGetij = null;
   if (w.soort !== 'peil' && w.soort !== 'aanname') for (let x = Math.ceil(t / STAP) * STAP; x <= t + MAX_WACHT; x += STAP) {

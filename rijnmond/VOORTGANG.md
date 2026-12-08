@@ -28,6 +28,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **zonder brugopening** (Arjen): vinkje naast Rekenen. Aan: een beweegbare brug telt als vaste brug en er wordt
+  niet gewacht op lager water; past het schip er bij aankomst niet onder, dan zoekt de route een andere weg of is het
+  venster niet haalbaar. Alleen zichtbaar (en alleen gerekend) als het zin heeft: een schip zonder strijkbare mast, of
+  rekenen met gestreken mast. Bij geen route noemt de melding het vinkje. Test 36. Publicatie: de Pages-workflow is
+  gesplitst in samenstellen en uitrollen (deploy-pages vond het pakket soms niet).
 - 08-12-2026: **brugkaart in de opbouw van Arjen**: "bij passage: 02h17", "is de doorvaarthoogte = 420 cm", "schip – brug =
   160 cm", passagevenster (oranje melding) "tussen wo 9-12 08h20 en wo 9-12 15h20", "bij eerstvolgend hoogwater: wo 9-12
   15h50" met de doorvaarthoogte dan. Bij wachten op lager water of een opening eerst "bij aankomst" met de doorvaarthoogte
