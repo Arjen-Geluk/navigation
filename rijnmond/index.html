@@ -893,7 +893,7 @@ footer{padding-bottom:24px}
     <h1><span class="anker"></span><span data-t="titel">Rijnmond Passage</span></h1><span class="toolversie" id="toolversie"></span>
     <div class="statusbalk">
       <button type="button" class="chip" id="kopSchip"></button>
-      <span class="chip" id="kopData"></span>
+      <button type="button" class="chip" id="kopData"></button>
     </div>
     <nav class="tabs" id="tabs" role="tablist">
       <button data-tab="reis" role="tab" data-t="tabReis">Reis</button>
@@ -1028,13 +1028,10 @@ footer{padding-bottom:24px}
 
   <!-- ======== bronnen en uitleg ======== -->
   <section class="tab" id="tab-bronnen" hidden>
-    <div class="paneel">
-      <div class="rij"><h2 data-t="versheid">Gegevens</h2><button type="button" class="knop" id="ververs" data-t="ververs">Gegevens verversen</button></div>
-      <div class="voortgang" id="dataVoortgang" hidden><i></i></div>
-      <div id="versheid"></div>
-    </div>
     <div class="paneel tekst">
       <h2 data-t="bronnen">Bronnen</h2>
+      <div id="versheid"></div>
+      <h3 data-t="herkomst">Herkomst en licenties</h3>
       <div id="bronnenLijst"></div>
     </div>
     <div class="paneel tekst" id="uitleg"></div>
@@ -2062,7 +2059,7 @@ const TEKSTEN = {
     hoogteGestreken: 'Gestreken mast (m, leeg = n.v.t.)', diepgang: 'Diepgang (m)', snelheid: 'Snelheid door het water', thuishaven: 'Thuishaven',
     bewaar: 'Bewaren', rekenGestreken: 'Rekenen met gestreken mast', deelSchip: 'Deellink maken', stremmingen: 'Stremmingen', kunstwerk: 'Brug of sluis',
     tot: 'Tot', toevoegen: 'Toevoegen',
-    versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen',
+    versheid: 'Gegevens', ververs: 'Gegevens verversen', bronnen: 'Bronnen', herkomst: 'Herkomst en licenties', actueel: 'Actueel', verversKort: 'Ververs', dataBezig: 'Bezig', meetstations: 'Meetstations',
     vertrek: 'Vertrek', aankomst: 'Aankomst', reistijd: 'Reistijd', afstand: 'Afstand', gemStroom: 'Gemiddelde stroom', via: 'via',
     alternatieven: 'Andere routes', kies: 'kies', laatsteVertrek: 'Laatste vertrek', uiterlijk: 'aankomen uiterlijk', rekenen: 'Rekenen…',
     geenRoute: 'Geen route gevonden', mee: 'mee', tegen: 'tegen', past: 'past', getij: 'wachten op lager water', opening: 'opening nodig',
@@ -2084,7 +2081,7 @@ const TEKSTEN = {
     hoogteGestreken: 'Mast lowered (m, empty = n/a)', diepgang: 'Draught (m)', snelheid: 'Speed through water', thuishaven: 'Home port',
     bewaar: 'Save', rekenGestreken: 'Calculate with mast lowered', deelSchip: 'Make share link', stremmingen: 'Closures', kunstwerk: 'Bridge or lock',
     tot: 'Until', toevoegen: 'Add',
-    versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources',
+    versheid: 'Data', ververs: 'Refresh data', bronnen: 'Sources', herkomst: 'Origin and licences', actueel: 'Up to date', verversKort: 'Refresh', dataBezig: 'Loading', meetstations: 'Gauging stations',
     vertrek: 'Departure', aankomst: 'Arrival', reistijd: 'Passage time', afstand: 'Distance', gemStroom: 'Mean current', via: 'via',
     alternatieven: 'Other routes', kies: 'choose', laatsteVertrek: 'Latest departure', uiterlijk: 'arrive by', rekenen: 'Calculating…',
     geenRoute: 'No route found', mee: 'fair', tegen: 'foul', past: 'clear', getij: 'wait for lower water', opening: 'opening needed',
@@ -2215,14 +2212,21 @@ function toonKop() {
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
   $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
-  else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
+  else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${snelheidTekst(s.snelheid)}`;
+  toonDataKnop();
+}
+// Statusknop van de gegevens: "Actueel", of "Ververs" in signaalkleur als de gegevens ouder zijn dan DATA_VERS,
+// uit de offline-opslag komen of de modelrun ouder is dan 18 uur. Tikken = verversen (90_start.js).
+const DATA_VERS = UUR;
+function toonDataKnop() {
   const k = $('kopData');
-  if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; }
-  else {
-    const oud = Date.now() - Date.parse(S.omg.opgehaald), rmmOud = S.omg.rmm.analyse ? Date.now() - Date.parse(S.omg.rmm.analyse) : Infinity;
-    const tekst = S.omg.uitCache ? `${tt('offline')} · ${tt('gegevensOud')} ${dk(Date.parse(S.omg.opgehaald))}` : `${tt('gegevensVers')} ${klok(Date.parse(S.omg.opgehaald))} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
-    k.textContent = tekst; k.className = 'chip' + (S.omg.uitCache || oud > 6 * UUR || rmmOud > 18 * UUR ? ' let' : '');
-  }
+  if (k.disabled) return;   // verversen loopt: de knop toont de voortgang
+  if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; k.title = ''; return; }
+  const opg = Date.parse(S.omg.opgehaald), oud = Date.now() - opg, rmmOud = S.omg.rmm.analyse ? Date.now() - Date.parse(S.omg.rmm.analyse) : Infinity;
+  const vers = !(S.omg.uitCache || oud > DATA_VERS || rmmOud > 18 * UUR);
+  k.textContent = vers ? tt('actueel') : '↻ ' + tt('verversKort');
+  k.className = 'chip' + (vers ? '' : ' let');
+  k.title = `${S.omg.uitCache ? tt('offline') + ' · ' : ''}${tt('gegevensVers')} ${dk(opg)} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
 }
 
 // ---- bron/ui/30_reis.js ----
@@ -3117,7 +3121,7 @@ function toonVersheid() {
   }).join('');
   $('versheid').innerHTML = `
     <dl class="gegevens">
-      <dt>${TAAL === 'nl' ? 'Opgehaald' : 'Fetched'}</dt><dd>${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
+      <dt>${TAAL === 'nl' ? 'Waterstanden (RWS)' : 'Water levels (RWS)'}</dt><dd>${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
       <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}, ${TAAL === 'nl' ? 'tot' : 'until'} ${isFinite(o.rmm.tot) ? dk(o.rmm.tot) : '–'}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
       <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
       ${b.osm ? `<dt>${TAAL === 'nl' ? 'Havens (maximale lengte)' : 'Harbours (maximum length)'}</dt><dd>VIN + © OpenStreetMap-bijdragers (ODbL), ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(b.osm.opgehaald))}</dd>` : ''}
@@ -3125,7 +3129,7 @@ function toonVersheid() {
       ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}
     </dl>
     ${o.fouten.length ? `<div class="melding let">${o.fouten.length} ${TAAL === 'nl' ? 'reeks(en) niet opgehaald' : 'series not fetched'}</div>` : ''}
-    <div class="tabelvak"><table class="tabel"><tr><th>${TAAL === 'nl' ? 'Station' : 'Station'}</th><th>${TAAL === 'nl' ? 'laatste meting' : 'last measured'}</th><th>${TAAL === 'nl' ? 'verwachting tot' : 'forecast until'}</th><th>${TAAL === 'nl' ? 'astronomisch tot' : 'astronomical until'}</th></tr>${rijen}</table></div>`;
+    <details><summary>${tt('meetstations')} (${STATIONS.length})</summary><div class="tabelvak"><table class="tabel"><tr><th>${TAAL === 'nl' ? 'Station' : 'Station'}</th><th>${TAAL === 'nl' ? 'laatste meting' : 'last measured'}</th><th>${TAAL === 'nl' ? 'verwachting tot' : 'forecast until'}</th><th>${TAAL === 'nl' ? 'astronomisch tot' : 'astronomical until'}</th></tr>${rijen}</table></div></details>`;
 }
 
 const BRONNEN = [
@@ -3141,9 +3145,7 @@ const BRONNEN = [
 ];
 function dagTekst(iso) { const l = lokaal(Date.parse(iso)); return `${l.d}-${l.m}-${l.j}`; }
 function toonBronnen() {
-  const b = G.netwerk.bron;
-  const stempel = { 0: S.omg ? dk(Date.parse(S.omg.opgehaald)) : '–', 1: S.omg?.rmm.analyse ? 'run ' + dk(Date.parse(S.omg.rmm.analyse)) : (b.rmm?.run ? 'run ' + dk(Date.parse(b.rmm.run)) : '–'), 2: dk(Date.parse(b.vin.opgehaald)), 3: S.wind ? dk(S.wind.opgehaald) : '–' };
-  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.${stempel[i] ? ` ${TAAL === 'nl' ? 'Tijdstempel' : 'Timestamp'}: ${stempel[i]}.` : ''}</li>`).join('')}</ul>`;
+  $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a> (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.</li>`).join('')}</ul>`;
   $('uitleg').innerHTML = TAAL === 'nl' ? `<h2>Uitleg</h2>
     <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
     <h3>Zo begin je</h3>
@@ -3195,10 +3197,12 @@ function zetThema(th) {
   localStorage.setItem('rijnmond.thema', th || '');
 }
 
-async function ververs() {
-  const vg = $('dataVoortgang'); vg.hidden = false;
-  const r = await laadOmgeving({ voortgang: (n, van) => vg.firstChild.style.width = (100 * n / van) + '%' });
-  vg.hidden = true; toonKop(); toonVersheid(); toonBronnen();
+let verversLoopt = null;
+function ververs() { return verversLoopt ??= haalOp().finally(() => { verversLoopt = null; }); }
+async function haalOp() {
+  const k = $('kopData'); k.disabled = true; k.className = 'chip'; k.textContent = tt('dataBezig') + '…';
+  const r = await laadOmgeving({ voortgang: (n, van) => { k.textContent = `${tt('dataBezig')} ${Math.round(100 * n / van)}%`; } });
+  k.disabled = false; toonKop(); toonVersheid(); toonBronnen();
   if (r.fout && !S.omg) melding($('reisMelding'), (TAAL === 'nl' ? 'Geen gegevens: ' : 'No data: ') + esc(r.fout), 'fout');
   return r;
 }
@@ -3270,7 +3274,8 @@ function koppel() {
   $('sEenheid').onchange = () => { const v = parseFloat(String($('sSnelheid').value).replace(',', '.')); if (isFinite(v)) $('sSnelheid').value = +(($('sEenheid').value === 'kmh' ? v * KMH_PER_KN : v / KMH_PER_KN)).toFixed(1); };
   $('schipDeel').onclick = () => deel(schipLink(), actiefSchip().naam);
   $('stremToevoegen').onclick = voegStremmingToe;
-  $('ververs').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
+  $('kopData').onclick = async () => { await ververs(); S.vensters = null; if (S.route) bereken(); };
+  setInterval(toonDataKnop, 60 * 1000);
   addEventListener('online', () => ververs());
 }
 

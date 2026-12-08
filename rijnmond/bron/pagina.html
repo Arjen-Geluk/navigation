@@ -26,7 +26,7 @@
     <h1><span class="anker"></span><span data-t="titel">Rijnmond Passage</span></h1><span class="toolversie" id="toolversie"></span>
     <div class="statusbalk">
       <button type="button" class="chip" id="kopSchip"></button>
-      <span class="chip" id="kopData"></span>
+      <button type="button" class="chip" id="kopData"></button>
     </div>
     <nav class="tabs" id="tabs" role="tablist">
       <button data-tab="reis" role="tab" data-t="tabReis">Reis</button>
@@ -161,13 +161,10 @@
 
   <!-- ======== bronnen en uitleg ======== -->
   <section class="tab" id="tab-bronnen" hidden>
-    <div class="paneel">
-      <div class="rij"><h2 data-t="versheid">Gegevens</h2><button type="button" class="knop" id="ververs" data-t="ververs">Gegevens verversen</button></div>
-      <div class="voortgang" id="dataVoortgang" hidden><i></i></div>
-      <div id="versheid"></div>
-    </div>
     <div class="paneel tekst">
       <h2 data-t="bronnen">Bronnen</h2>
+      <div id="versheid"></div>
+      <h3 data-t="herkomst">Herkomst en licenties</h3>
       <div id="bronnenLijst"></div>
     </div>
     <div class="paneel tekst" id="uitleg"></div>

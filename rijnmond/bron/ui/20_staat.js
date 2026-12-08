@@ -110,12 +110,19 @@ function toonKop() {
   // vinkje gestreken mast op het tabblad Reis: alleen bij een schip met een opgegeven gestreken hoogte
   $('reisGestrekenVeld').hidden = !(s.gestreken > 0); $('reisGestreken').checked = !!s.metGestreken;
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
-  else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m${s.lengte ? ` · ${komma(s.lengte, 1)} × ${komma(s.breedte || 0, 2)} m` : ''} · ${snelheidTekst(s.snelheid)}`;
+  else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${snelheidTekst(s.snelheid)}`;
+  toonDataKnop();
+}
+// Statusknop van de gegevens: "Actueel", of "Ververs" in signaalkleur als de gegevens ouder zijn dan DATA_VERS,
+// uit de offline-opslag komen of de modelrun ouder is dan 18 uur. Tikken = verversen (90_start.js).
+const DATA_VERS = UUR;
+function toonDataKnop() {
   const k = $('kopData');
-  if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; }
-  else {
-    const oud = Date.now() - Date.parse(S.omg.opgehaald), rmmOud = S.omg.rmm.analyse ? Date.now() - Date.parse(S.omg.rmm.analyse) : Infinity;
-    const tekst = S.omg.uitCache ? `${tt('offline')} · ${tt('gegevensOud')} ${dk(Date.parse(S.omg.opgehaald))}` : `${tt('gegevensVers')} ${klok(Date.parse(S.omg.opgehaald))} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
-    k.textContent = tekst; k.className = 'chip' + (S.omg.uitCache || oud > 6 * UUR || rmmOud > 18 * UUR ? ' let' : '');
-  }
+  if (k.disabled) return;   // verversen loopt: de knop toont de voortgang
+  if (!S.omg) { k.textContent = tt('rekenen'); k.className = 'chip'; k.title = ''; return; }
+  const opg = Date.parse(S.omg.opgehaald), oud = Date.now() - opg, rmmOud = S.omg.rmm.analyse ? Date.now() - Date.parse(S.omg.rmm.analyse) : Infinity;
+  const vers = !(S.omg.uitCache || oud > DATA_VERS || rmmOud > 18 * UUR);
+  k.textContent = vers ? tt('actueel') : '↻ ' + tt('verversKort');
+  k.className = 'chip' + (vers ? '' : ' let');
+  k.title = `${S.omg.uitCache ? tt('offline') + ' · ' : ''}${tt('gegevensVers')} ${dk(opg)} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
 }
