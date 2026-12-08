@@ -23,8 +23,8 @@ Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH)
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
 
 ## Gedaan
-- 08-12-2026: plaatsen **Hitland** (Werkhaven Hitland uit VIN, Hollandse IJssel, vóór Gouda) en **De Heen** (WSV De Vlije,
-  achter de Volkeraksluizen, na Moerdijk) erbij (verzoek Arjen). Maurik stond er al als Eiland van Maurik. Test 30 toetst ze.
+- 08-12-2026: plaatsen **Hitland** (Werkhaven Hitland uit VIN, Hollandse IJssel, vóór Gouda) en **Benedensas**, De Heen
+  (ligplaats recreatievaart uit VIN, Volkerakkant vóór de sluis; eerst WSV De Vlije, op verzoek Arjen vervangen) erbij. Maurik stond er al als Eiland van Maurik. Test 30 toetst ze.
 - 08-12-2026: **poorten** (verzoek Arjen, kaartje akkoord): tien vaste punten aan de rand van het gebied in
   `gegevens/plaatsen.json` (`poorten`), met de klok mee vanaf Gouda: Gouda, Schoonhoven, Woudrichem, Biesbosch,
   Geertruidenberg, Willemsdorp, Volkeraksluizen, Spui, Parksluizen, zee. Bovenaan Van ("… →") en Naar ("→ …"); de
