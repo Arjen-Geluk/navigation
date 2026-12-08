@@ -28,6 +28,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: **keuzelijst opgeschoond** (Arjen): alleen poorten, laatst gebruikt, op de kaart aangewezen en plaatsen;
+  jachthavens, havens en ligplaatsen niet meer (een al gekozen haven blijft staan). Gouda, Schoonhoven en Gorinchem staan
+  niet meer bij de plaatsen (`inLijst: false`, dubbel met de poorten; de gegevens blijven voor oude keuzes en tests).
+  Hernoemd: Schiedam, Nieuwe Haven; Vlaardingen, Oude Haven; Werkhaven Hitland; Maurik; poort Hollands Diep – Moerdijk
+  (was Willemsdorp). Nieuw: plaats Woudrichem (Stadshaven).
 - 08-12-2026: de hoogte van het schip heet **kruiphoogte** (was benodigde doorvaarthoogte), ook "Kruiphoogte met gestreken mast" (Arjen).
 - 08-12-2026: nog een keer tikken op het gekozen venster (Reis) klapt het dicht, en weer open; de keuze blijft staan (Arjen).
 - 08-12-2026: **zonder brugopening** (Arjen): vinkje naast Rekenen. Aan: een beweegbare brug telt als vaste brug en er wordt

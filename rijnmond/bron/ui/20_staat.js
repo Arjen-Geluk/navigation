@@ -17,7 +17,7 @@ const opslag = {
 // ---- plaatsen: vaste plaatsen, havens (VIN en OpenStreetMap), de eigen locatie en punten op de kaart ----
 // Havens: soort jachthaven / haven / ligplaats, met maxL (maximale lengte) als die bekend is (ONTWERP §4).
 const PLAATSEN = [
-  ...G.plaatsen.map(p => ({ id: 'p:' + p.id, naam: p.naam, ll: p.ll, groep: 'plaats' })),
+  ...G.plaatsen.map(p => ({ id: 'p:' + p.id, naam: p.naam, ll: p.ll, groep: 'plaats', inLijst: p.inLijst !== false })),
   // poorten: vaste punten aan de rand van het gebied, met de klok mee vanaf Gouda (besluit Arjen 08-12-2026)
   ...(G.poorten || []).map(p => ({ id: 'q:' + p.id, naam: p.naam, ll: p.ll, groep: 'poort', kant: p.kant })),
   ...NET.havens.filter(h => h.naam).sort((a, b) => a.naam.localeCompare(b.naam, 'nl')).map(h => ({ id: 'h:' + h.id, naam: h.naam, ll: h.ll, tak: h.tak, s: h.s, groep: h.soort, soort: h.soort, maxL: h.maxL }))
