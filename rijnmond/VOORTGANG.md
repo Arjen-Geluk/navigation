@@ -1,6 +1,10 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+08-12-2026 (later): Van huis, poorten in de keuzelijsten, laatst gebruikt, hoogte als beperkende factor (met stremming),
+buurbruggen samen open, aanvragen alleen bij een opening op verzoek, Maurik op de jachthaven (zie *Gedaan*); 48 tests
+slagen, `npm run controle` slaagt.
+
 08-12-2026: **versie 1.4**: vensterlijst per dag en dagdeel, kaart met reis en stroomatlas samen (tabblad Stroomatlas
 opgegaan in Kaart), Ivy in de schepenlijst (zie *Gedaan*); 40 tests slagen, `npm run controle` slaagt.
 
@@ -20,7 +24,8 @@ lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, a
 
 ## Volgende stap
 Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH). Atlas periodiek opnieuw maken met meer
-runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed van de rivierafvoer.
+runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12-2026: de atlas is goed zo; hij volgt
+het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
 - 08-12-2026: **Eiland van Maurik** op de ligging van Arjen (51.970330 N, 5.409160 O), in de jachthaven. Die ligt in de
@@ -274,7 +279,6 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`); open punt: invloed 
 
 ## Ideeën – later
 - Stremmingen automatisch uit de NtS-berichten zodra het datumformaat van de API bekend is.
-- Afvoerscenario's (hoog/laag) voor dagen ver vooruit.
 - QR-code voor de deellink van het schip.
 - Engelse teksten voor de meldingen uit de rekenkern.
 - GPS-snelheid over de grond gebruiken om de opgegeven snelheid te controleren.
