@@ -2,8 +2,9 @@
 // vertrekvensters van 30 minuten, elk met een eigen route; schuif per 15 minuten; brugregel (< 50 cm speling bij hoogwater).
 
 const VENSTER = 30 * MIN, SCHUIFSTAP = 15 * MIN, BRUGGRENS = 0.5;
-// schuif op het tabblad Reisplan (07-12-2026): per 30 minuten, tot 4 uur eerder of later
-const VERSCHUIF = 30 * MIN, VERSCHUIF_MAX = 8;
+// schuif op het tabblad Reisplan (07-12-2026): per 30 minuten eerder of later; sinds 09-12-2026 tot 12 uur (een heel
+// getij, verzoek Arjen: langer door kunnen klikken), was 4 uur
+const VERSCHUIF = 30 * MIN, VERSCHUIF_MAX = 24;
 // vaarwegen met minstens 1 m kielspeling worden niet apart vermeld (07-12-2026)
 const KIELSPELING = 1;
 

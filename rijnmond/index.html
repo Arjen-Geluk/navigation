@@ -1013,7 +1013,7 @@ footer{padding-bottom:24px}
       <h3 data-t="eerderLater">Vertrek eerder of later</h3>
       <div class="schuifknoppen">
         <button type="button" class="knop stil" data-schuif="-1">−30 min</button>
-        <input type="range" id="planSchuif" min="-8" max="8" step="1" value="0" aria-label="vertrek eerder of later per 30 minuten, tot 4 uur">
+        <input type="range" id="planSchuif" min="-24" max="24" step="1" value="0" aria-label="vertrek eerder of later per 30 minuten, tot 12 uur">
         <button type="button" class="knop stil" data-schuif="1">+30 min</button>
       </div>
       <div class="schuifvak" id="planSchuifTekst"></div>
@@ -1968,8 +1968,9 @@ function laatsteVertrek(net, omg, schip, van, naar, uiterlijk, { maxUren = 36, v
 // vertrekvensters van 30 minuten, elk met een eigen route; schuif per 15 minuten; brugregel (< 50 cm speling bij hoogwater).
 
 const VENSTER = 30 * MIN, SCHUIFSTAP = 15 * MIN, BRUGGRENS = 0.5;
-// schuif op het tabblad Reisplan (07-12-2026): per 30 minuten, tot 4 uur eerder of later
-const VERSCHUIF = 30 * MIN, VERSCHUIF_MAX = 8;
+// schuif op het tabblad Reisplan (07-12-2026): per 30 minuten eerder of later; sinds 09-12-2026 tot 12 uur (een heel
+// getij, verzoek Arjen: langer door kunnen klikken), was 4 uur
+const VERSCHUIF = 30 * MIN, VERSCHUIF_MAX = 24;
 // vaarwegen met minstens 1 m kielspeling worden niet apart vermeld (07-12-2026)
 const KIELSPELING = 1;
 
@@ -2336,7 +2337,7 @@ function toonDataKnop() {
 // ---- bron/ui/30_reis.js ----
 // Startscherm (versie 1.1, ONTWERP §6 Werkwijze): dag + van + naar → tijdvak dag ± 1 dag → lijst van gunstige vertrekvensters
 // van 30 minuten, elk met een eigen route. De schipper kiest een venster en gaat naar het Reisplan; daar zet de schuif het vertrek
-// per 30 minuten eerder of later (tot 4 uur), met de wat-als-snelheid.
+// per 30 minuten eerder of later (tot 12 uur), met de wat-als-snelheid.
 // "Aankomen vóór" blijft als tweede manier van rekenen (laatste vertrektijd).
 function vulPlaatsKeuzes() {
   const nodig = new Set([$('van').value, $('naar').value, $('sThuis').value, actiefSchip()?.thuis].filter(Boolean));
@@ -3571,7 +3572,7 @@ function toonBronnen() {
     <li>Bij <b>Wanneer weg?</b> staan de beste vertrektijden rond de gekozen dag, per dag en dagdeel (vroeg, ochtend, middag, avond, nacht): elk met één vertrektijd (± 15 minuten), aankomst en reisduur, het hoogwater van Hoek van Holland, <i>donker tot</i> of <i>licht tot</i> als je in het donker vertrekt of aankomt, en de brug of sluis die ertoe doet. Rechts zie je hoeveel langer een venster duurt dan het snelste. Zo vergelijk je snel bijvoorbeeld donderdagavond met vrijdagochtend. Met ‹ en › naast de datum blader je door de dagen; met ⇅ draai je Van en Naar om; met <i>Vertrek op</i> of <i>Aankomen vóór</i> reken je een vaste tijd.</li>
     <li>Tik op een venster om het te kiezen: het klapt open met de route en alle bruggen en sluizen. Daarna naar het <b>Reisplan</b>:
       <ul><li><b>Bruggen en sluizen</b>: per brug of sluis een kaartje. De naam linkt naar de pagina op vaarweginformatie.nl (bedientijden, marifoon, berichten). Bij een brug staat de doorvaarthoogte bij passage en <i>schip – brug</i>; is de brug rond hoogwater te laag, dan staat er het <b>passagevenster</b> (tussen welke tijden je eronder door kunt) en, als je erbuiten aankomt, de <b>eerstvolgende passage</b>.</li>
-      <li><b>Vertrek eerder of later</b>: met −30 min en +30 min of de schuif (tot 4 uur) zie je meteen het effect op aankomst, reistijd, stroom en de bruggen; met <i>Wat als, snelheid</i> sneller of langzamer varen. Is er bij het nieuwe vertrek geen route, bijvoorbeeld omdat een brug dan te laag is, dan staat er waarom en wanneer de eerstvolgende passage is.</li>
+      <li><b>Vertrek eerder of later</b>: met −30 min en +30 min of de schuif (tot 12 uur: een heel getij) zie je meteen het effect op aankomst, reistijd, stroom en de bruggen; met <i>Wat als, snelheid</i> sneller of langzamer varen. Is er bij het nieuwe vertrek geen route, bijvoorbeeld omdat een brug dan te laag is, dan staat er waarom en wanneer de eerstvolgende passage is.</li>
       <li><b>Reisplan</b>: de tijdlijn met de stroming per stuk en elke brug en sluis, met <i>Herinnering in agenda</i> en <i>Reis delen</i>.</li></ul></li></ol>
     <h3>Goed om te weten</h3>
     <ul><li><b>Aanvragen</b>: bij bruggen en sluizen met een aanvraagtermijn staat wanneer je uiterlijk moet aanvragen, met de toelichting (en het telefoonnummer) uit vaarweginformatie.nl. Bij een termijn van een dag of meer, als het moment al voorbij is, of als een brug alleen op afroep wordt bediend, komt er een melding. Gaat een brug op vaste tijden open en daarbuiten op verzoek (zoals de Spoorbrug Dordrecht), dan staat de aanvraag alleen bij een opening op verzoek.</li>

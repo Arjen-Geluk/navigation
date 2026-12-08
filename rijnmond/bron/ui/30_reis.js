@@ -1,6 +1,6 @@
 // Startscherm (versie 1.1, ONTWERP §6 Werkwijze): dag + van + naar → tijdvak dag ± 1 dag → lijst van gunstige vertrekvensters
 // van 30 minuten, elk met een eigen route. De schipper kiest een venster en gaat naar het Reisplan; daar zet de schuif het vertrek
-// per 30 minuten eerder of later (tot 4 uur), met de wat-als-snelheid.
+// per 30 minuten eerder of later (tot 12 uur), met de wat-als-snelheid.
 // "Aankomen vóór" blijft als tweede manier van rekenen (laatste vertrektijd).
 function vulPlaatsKeuzes() {
   const nodig = new Set([$('van').value, $('naar').value, $('sThuis').value, actiefSchip()?.thuis].filter(Boolean));
