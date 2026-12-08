@@ -11,7 +11,8 @@ analysetijden niet geeft (terugval elke 6 uur); lokaal staan nu 96 runs, `atlas.
 ## Volgende stap
 - Atlas periodiek opnieuw maken met meer runs (`npm run atlas:maak`): een langere periode dekt meer spring/doodtij-cycli
   en meer afvoersituaties. Daarna de lokale controle opnieuw draaien.
-- Open punt (niet nu bouwen): invloed van de rivierafvoer (Lobith) op de tabellen.
+- Besluit Arjen 08-12-2026: de atlas is goed zo (model van de benedenrivieren). De bovenrivieren en de invloed van de
+  rivierafvoer (Lobith) nemen we niet mee.
 
 ## Gedaan
 - 07-12-2026: `atlas/verzamel.mjs` (`npm run atlas:verzamel`): analysetijden via `get_anal_times.php`, terugval elke 6 uur
@@ -35,5 +36,5 @@ analysetijden niet geeft (terugval elke 6 uur); lokaal staan nu 96 runs, `atlas.
 - Waarschuwing "grove schatting" verschijnt als de route minstens 500 m door een groep met grote foutmarge vaart.
 
 ## Open punten
-- Rivierafvoer (Lobith) niet in de tabellen (open punt voor later, opdracht).
+- Rivierafvoer (Lobith) niet in de tabellen: bewust, zie het besluit onder *Volgende stap*.
 - De atlas is gemaakt uit drie weken runs (ruim één spring/doodtij-cyclus); meer runs maken hem stabieler.
