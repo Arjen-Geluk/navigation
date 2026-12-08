@@ -182,7 +182,7 @@ function toonVensters() {
     const v = V[i], gekozen = S.gekozen?.venster === i, voorbij = v.van < Date.now();
     if (voorbij && !gekozen) return '';
     const licht = lichtTekst(v);
-    let html = `<button type="button" class="regel ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-expanded="${gekozen}">
+    let html = `<button type="button" class="regel ${v.band}${gekozen ? ' gekozen' : ''}${voorbij ? ' voorbij' : ''}" data-v="${i}" aria-expanded="${gekozen && !S.dicht}">
       <span class="tijd">${klok(v.vertrek)} <small>±15 min</small></span>
       <span class="aan">${nl ? 'aan' : 'arr.'} ${klok(v.aankomst)} · ${duurKort(v.reistijd)}</span>
       <span class="hw">${esc(hwRegel(v.vertrek))}</span>
@@ -190,7 +190,7 @@ function toonVensters() {
       <span class="brug">${kortBrug(v.relevant.tonen)}</span>
       ${verschil(v)}
     </button>`;
-    if (gekozen) {
+    if (gekozen && !S.dicht) {
       const wacht = v.route.wacht > 15 * MIN ? ` · ${duurTekst(v.route.wacht)} ${nl ? 'wachten' : 'waiting'}` : '';
       html += `<div class="details">
         <p><b>${nl ? 'Gekozen.' : 'Chosen.'}</b> ${esc(tt('via'))} ${esc(v.via.join(' → '))}${wacht}</p>
@@ -210,7 +210,8 @@ function toonVensters() {
   el.innerHTML = `<h3>${nl ? 'Wanneer weg?' : 'When to leave?'} <span class="sub">${aantal} ${nl ? (aantal === 1 ? 'venster' : 'vensters') : (aantal === 1 ? 'window' : 'windows')}</span></h3>
     ${groepen.join('')}
     <p class="sub">${nl ? 'Per getij het vertrek met de kortste reistijd, ± 15 minuten; vensters die meer dan 1,5 × zo lang duren als het snelste zijn weggelaten. Rechts het verschil met het snelste venster. Licht en donker: burgerlijke schemering. Tik op een venster om het te kiezen.' : 'Per tide the departure with the shortest passage time, ± 15 minutes. On the right the difference with the fastest window. Light and dark: civil twilight. Tap a window to choose it.'}</p>`;
-  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => kiesVenster(+b.dataset.v));
+  // nog een keer tikken op het gekozen venster klapt het dicht en weer open (verzoek Arjen 08-12-2026); de keuze blijft staan
+  el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => +b.dataset.v === S.gekozen?.venster ? (S.dicht = !S.dicht, toonVensters()) : kiesVenster(+b.dataset.v));
   el.querySelectorAll('[data-ga]').forEach(b => b.onclick = () => { toonTab(b.dataset.ga); scrollTo(0, 0); });
 }
 
@@ -226,7 +227,7 @@ function hwHvH(t, advies = false, metVerw = true) {
 function kiesVenster(i) {
   const v = S.vensters.vensters[i];
   S.gekozen = { venster: i, basis: v.van, tijdvak: S.vensters.tijdvak, van: S.vensters.van, naar: S.vensters.naar };
-  S.schuif = 0; S.snelDelta = 0;
+  S.schuif = 0; S.snelDelta = 0; S.dicht = false;
   toonVensters(); rekenGekozen();
 }
 // vertrek op een willekeurig tijdstip (klik in de vertrekgrafiek)

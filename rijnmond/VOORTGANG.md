@@ -28,6 +28,7 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 08-12-2026: nog een keer tikken op het gekozen venster (Reis) klapt het dicht, en weer open; de keuze blijft staan (Arjen).
 - 08-12-2026: **zonder brugopening** (Arjen): vinkje naast Rekenen. Aan: een beweegbare brug telt als vaste brug en er wordt
   niet gewacht op lager water; past het schip er bij aankomst niet onder, dan zoekt de route een andere weg of is het
   venster niet haalbaar. Alleen zichtbaar (en alleen gerekend) als het zin heeft: een schip zonder strijkbare mast, of
