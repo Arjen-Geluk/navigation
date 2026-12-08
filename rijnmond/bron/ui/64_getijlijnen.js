@@ -90,10 +90,10 @@ function getijAnimatie() {
   cancelAnimationFrame(GL.raf); GL.raf = null;
   if (!A.speel) return tekenGetijOp(A.t);
   const stap = () => {
-    if (!A.speel) { GL.raf = null; return tekenGetijOp(A.t); }
+    if (!A.speel) { GL.raf = null; tekenBootOp(A.t); return tekenGetijOp(A.t); }
     let t = A.t + Math.min(1, (performance.now() - (A.tGezet ?? 0)) / SPEEL_MS) * HALF;
     if (reisAan()) t = Math.min(t, S.route.aankomst);
-    if (document.visibilityState === 'visible') tekenGetijOp(t);
+    if (document.visibilityState === 'visible') { tekenGetijOp(t); tekenBootOp(t); }   // het bootje vaart vloeiend mee (09-12-2026)
     GL.raf = requestAnimationFrame(stap);
   };
   GL.raf = requestAnimationFrame(stap);

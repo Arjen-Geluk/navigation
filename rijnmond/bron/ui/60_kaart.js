@@ -17,6 +17,14 @@ function maakKaart() {
   K.kaart.on('click', e => kaartKlik([e.latlng.lng, e.latlng.lat]));
   K.kaart.on('zoomend', tekenAtlas);
   K.kaart.on('resize', pasKaartTijd);
+  // ‹ en › bij de vertrektijd (09-12-2026): vertrek een half uur eerder of later; geen route bij dat vertrek, dan terug met een melding
+  $('schuiftijd').onclick = e => {
+    const b = e.target.closest('[data-kvertrek]'); if (!b || b.disabled) return;
+    const oud = S.schuif || 0; schuifVertrek(oud + Number(b.dataset.kvertrek));
+    if (S.route) return melding($('wijsMelding'), '');
+    schuifVertrek(oud);
+    melding($('wijsMelding'), TAAL === 'nl' ? 'Bij dat vertrek is er geen route; op het Reisplan staat waarom.' : 'No route for that departure; the passage plan says why.', 'let');
+  };
   kaartRoute(); kaartHier(); toonWijs();
 }
 const kleurVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();

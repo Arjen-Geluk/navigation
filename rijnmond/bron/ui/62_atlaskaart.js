@@ -93,15 +93,30 @@ function reisPlek(h, t) {
   return { xy: [a[1][0] + f * (b[1][0] - a[1][0]), a[1][1] + f * (b[1][1] - a[1][1])], c: b[2], traject: h.trajecten.find(x => t >= x.t0 && t <= x.t1) };
 }
 
-// bootje op de route met de stroom ter plekke (uit de reisberekening) als label erboven
-function tekenBoot() {
-  K.boot?.remove(); K.boot = null;
-  if (!reisAan()) return;
-  const p = reisPlek(S.route, A.t); if (!p) return;
+// bootje op de route met de stroom ter plekke (uit de reisberekening) als label erboven. Sinds 09-12-2026 (verzoek Arjen)
+// een scheepje in de vaarrichting in plaats van een bolletje; het blijft bestaan en schuift alleen op, zodat het bij
+// afspelen vloeiend over de route vaart (getijAnimatie roept tekenBootOp elk beeldje aan)
+const BOOT_SVG = '<svg width="14" height="26" viewBox="0 0 14 26" aria-hidden="true"><path d="M7 1.5 C10.8 6 12.5 10.5 12.5 15.5 L12.5 24.5 L1.5 24.5 L1.5 15.5 C1.5 10.5 3.2 6 7 1.5 Z" fill="#0b2545" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+function tekenBootOp(t) {
+  const h = S.route, p = reisAan() ? reisPlek(h, t) : null;
+  if (!p) { K.boot?.remove(); K.boot = null; return; }
   const nl = TAAL === 'nl', kn = p.c / KN, stroom = Math.abs(kn) < 0.05 ? (nl ? 'geen stroom' : 'no current') : `${snelheidTekst(Math.abs(kn))} ${kn > 0 ? tt('mee') : tt('tegen')}`;
-  K.boot = L.marker(naarLL(p.xy).reverse(), { icon: L.divIcon({ className: 'bootje', iconSize: [16, 16] }), zIndexOffset: 1000 })
-    .bindTooltip(`${p.traject ? esc(p.traject.naam) + ': ' : ''}${stroom}`, { permanent: true, direction: 'top', offset: [0, -10] }).addTo(K.kaart);
+  const tekst = `${p.traject ? esc(p.traject.naam) + ': ' : ''}${stroom}`, ll = naarLL(p.xy).reverse();
+  // vaarrichting: naar de plek over twee minuten (bij wachten of aan het eind: van twee minuten terug); anders de vorige
+  const verder = reisPlek(h, Math.min(t + 2 * MIN, h.aankomst)), terug = reisPlek(h, Math.max(t - 2 * MIN, h.vertrek));
+  const koers = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 1 ? Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI : null;
+  K.bootKoers = (verder && koers(p.xy, verder.xy)) ?? (terug && koers(terug.xy, p.xy)) ?? K.bootKoers ?? 0;
+  if (!K.boot) {
+    K.boot = L.marker(ll, { icon: L.divIcon({ className: 'bootje', iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="romp">${BOOT_SVG}</div>` }), zIndexOffset: 1000, keyboard: false })
+      .bindTooltip(tekst, { permanent: true, direction: 'top', offset: [0, -14] }).addTo(K.kaart);
+    K.bootTekst = tekst;
+  } else {
+    K.boot.setLatLng(ll);
+    if (K.bootTekst !== tekst) { K.boot.setTooltipContent(tekst); K.bootTekst = tekst; }
+  }
+  const romp = K.boot.getElement()?.querySelector('.romp'); if (romp) romp.style.transform = `rotate(${Math.round(K.bootKoers)}deg)`;
 }
+function tekenBoot() { tekenBootOp(A.t); }
 
 // "3h15 voor" / "1h30 na" (Engels: before/after); precies op het moment zelf alleen "0h00"
 function voorNa(ms) {
@@ -133,7 +148,9 @@ function tekenKaartTijd() {
     regels.push(`<b>${dr === 0 ? (nl ? 'bij' : 'at') : voorNa(A.t - A.ref.hw.t)} HW HvH ${nl ? 'op' : 'on'} ${dagH(A.t)}</b>`);
     regels.push(`HW HvH ${nl ? 'is op' : 'is on'} ${dagH(A.ref.hw.t)}`);
   } else if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})</b>`);
-  if (reisAan()) regels.push(`${nl ? 'vertrektijd' : 'departure'} ${klokH(h.vertrek)} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
+  // vertrek eerder of later met ‹ en › rond de vertrektijd (verzoek Arjen 09-12-2026), zoals −30/+30 min op het Reisplan
+  const vk = (n, teken, uitleg) => `<button type="button" class="vertrekknop" data-kvertrek="${n}" aria-label="${uitleg}"${Math.abs((S.schuif || 0) + n) > VERSCHUIF_MAX ? ' disabled' : ''}>${teken}</button>`;
+  if (reisAan()) regels.push(`${nl ? 'vertrek' : 'departure'} ${vk(-1, '‹', nl ? 'vertrek een half uur eerder' : 'leave half an hour earlier')}${klokH(h.vertrek)}${vk(1, '›', nl ? 'vertrek een half uur later' : 'leave half an hour later')} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   pasKaartTijd();
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis

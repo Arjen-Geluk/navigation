@@ -33,6 +33,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **bootje vaart vloeiend, vertrek verschuiven op de kaart** (Arjen): het bootje is een scheepje in de
+  vaarrichting (koers naar de plek over 2 minuten) en schuift bij ▶ elk beeldje mee, net als de driehoekjes. Boven de kaart
+  ‹ en › rond de vertrektijd: vertrek een half uur eerder of later (zelfde schuif als op het Reisplan, tot 12 uur); geen
+  route bij dat vertrek, dan blijft het vertrek staan met een melding.
 - 09-12-2026: **route gekleurd naar de stroom, kleine legenda** (Arjen): de reislijn is groen bij stroom mee, rood bij
   stroom tegen en blauw (#1d4fd8, token kaart-route) bij geen stroom (onder 0,2 kn of onbekend); stukken zonder lengte
   (wachten, begin van een traject) tellen niet. Knop *Stroom-/atlas* op twee regels. Legenda op één regel (▲ HW, ▼ LW,
