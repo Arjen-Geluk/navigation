@@ -13,7 +13,9 @@ function vulPlaatsKeuzes() {
     const huidig = sel.value, reis = rol !== 'thuis';
     const groep = (titel, lijst, lab = label) => lijst.length ? `<optgroup label="${esc(titel)}">${lijst.map(p => `<option value="${p.id}">${lab(p)}</option>`).join('')}</optgroup>` : '';
     const past = p => nodig.has(p.id) || havenPast(p, lengte);
-    const poortLabel = p => rol === 'naar' ? `→ ${esc(p.naam)}` : `${esc(p.naam)} →`;
+    // poort in de vaarrichting gelezen (Arjen 08-12-2026): Naar "→ Lek – Schoonhoven" (over de Lek naar Schoonhoven),
+    // Van het spiegelbeeld "Schoonhoven – Lek →" (van Schoonhoven over de Lek het gebied in)
+    const poortLabel = p => rol === 'naar' ? `→ ${esc(p.naam)}` : `${esc(p.naam.split(' – ').reverse().join(' – '))} →`;
     const recent = reis ? (actiefSchip()?.recent || []).map(plaatsBijId).filter(p => p && p.groep !== 'poort') : [];
     sel.innerHTML = (reis && S.hier ? `<option value="hier">${esc(S.hier.naam)}</option>` : '') +
       (reis ? groep(TAAL === 'nl' ? 'Poorten (rand van het gebied)' : 'Gateways (edge of the area)', PLAATSEN.filter(p => p.groep === 'poort'), poortLabel) : '') +
