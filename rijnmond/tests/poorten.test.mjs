@@ -33,7 +33,8 @@ test('30. Plaatsen langs de rivier van oost naar west, met Boerengat, Schiedam e
   assert.deepEqual(G.plaatsen.slice(0, 8).map(p => p.id), ['boerengat', 'leuvehaven', 'veerhaven', 'coolhaven', 'schiedam', 'vlaardingen', 'maassluis', 'hvh']);
   for (const id of ['boerengat', 'schiedam', 'vlaardingen', 'hitland', 'benedensas', 'maurik']) {
     const q = plek(G.plaatsen.find(p => p.id === id).ll);
-    if (id !== 'maurik') assert.ok(q.d < 300, `${id}: ${Math.round(q.d)} m van de vaarweg`);   // Maurik: ligging bij benadering (versie 1)
+    // Maurik: de jachthaven ligt in de plas, buiten het netwerk; de route eindigt op de Nederrijn bij de ingang
+    assert.ok(q.d < (id === 'maurik' ? 500 : 300), `${id}: ${Math.round(q.d)} m van de vaarweg`);
     const r = K.rekenRoute(net, omg, hoog, leuvehaven, plek(G.plaatsen.find(p => p.id === id).ll), t);
     assert.ok(!r.fout, `${id}: ${r.fout}`);
   }
