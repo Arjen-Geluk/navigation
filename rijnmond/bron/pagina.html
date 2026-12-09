@@ -114,7 +114,11 @@
     <div class="paneel">
       <div class="melding let" id="wijsMelding" hidden></div>
       <div class="kaartkop"><div id="schuiftijd" class="kaarttijd num"></div><button type="button" class="kaartknop" id="atlasKnop" hidden></button></div>
-      <div class="tijdknoppen" id="tijdknoppen"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur eerder">−30 min</button><button type="button" class="kaartknop" id="kaartNu">Nu</button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur later">+30 min</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div>
+      <!-- twee soorten tijd, elk met een eigen kopje (voorstel, akkoord Arjen 09-12-2026): boven de kaart het vertrek verschuiven
+           (rekent de reis opnieuw), op de kaart kijken langs de reis (alleen waar het bootje is) -->
+      <div class="vertrekrij" id="vertrekRij" hidden><span class="rijkop" data-t="vertrekVerschuiven">Vertrek verschuiven</span>
+        <div class="vertrekknoppen"><button type="button" class="knop stil klein" data-kvertrek="-1">− 30 min</button><b id="vertrekTijd" class="num"></b><button type="button" class="knop stil klein" data-kvertrek="1">+ 30 min</button></div></div>
+      <div class="tijdknoppen" id="tijdknoppen"><div class="tijdkop" id="tijdKop"></div><div class="tijdrij"><button type="button" class="kaartknop" id="kaartMin" aria-label="een half uur terug">◂ 30 min</button><button type="button" class="kaartknop kaarttijdknop" id="kaartNu"><b id="kaartTijd" class="num"></b><span id="kaartTijdSub"></span></button><button type="button" class="kaartknop" id="kaartPlus" aria-label="een half uur verder">30 min ▸</button><button type="button" class="kaartknop" id="kaartSpeel" aria-label="afspelen">▶</button></div></div>
       <div id="kaart"></div>
       <!-- legenda klein, één regel (verzoek Arjen 09-12-2026); de volledige uitleg staat op het tabblad Uitleg -->
       <div class="legenda"><span><b class="getijteken" style="color:#b5480f">▲</b> HW</span><span><b class="getijteken" style="color:#1f7a7a">▼</b> LW</span><span class="alleenReis"><i style="background:#1f8a5b"></i> <span data-t="routeMee">mee</span></span><span class="alleenReis"><i style="background:#c23a2b"></i> <span data-t="routeTegen">tegen</span></span><span class="alleenReis"><i style="background:#1d4fd8"></i> <span data-t="routeGeen">geen</span></span><button type="button" class="linkknop" id="legendaUitleg" data-t="legendaMeer">uitleg ›</button></div>

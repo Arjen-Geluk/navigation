@@ -223,8 +223,18 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 /* boven de kaart: tijdvak links, knop Stroomatlas rechts; op de kaart de tijdknoppen naast elkaar (08-12-2026) */
 .kaartkop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 8px}
 .kaartkop .kaartknop{flex:0 0 auto;min-height:38px;line-height:1.15}
-.tijdknoppen{display:flex;gap:6px}
-#kaart .tijdknoppen .kaartknop{height:40px;padding:6px 9px}
+.tijdknoppen{background:#fffe;border:1px solid #0002;border-radius:8px;padding:4px 6px 6px}
+.tijdkop{font:600 11px/1.3 system-ui,sans-serif;color:#5b6b7b;margin:0 0 4px;white-space:nowrap}
+.tijdrij{display:flex;gap:5px;align-items:stretch}
+#kaart .tijdknoppen .kaartknop{height:42px;padding:4px 8px;white-space:nowrap}
+#kaart .tijdknoppen .kaarttijdknop{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:84px}
+.kaarttijdknop b{font-size:14px}.kaarttijdknop span{font-weight:400;font-size:11px;color:#5b6b7b}
+/* Vertrek verschuiven boven de kaart (09-12-2026) */
+.vertrekrij{margin:0 0 8px}
+.vertrekrij .rijkop{display:block;font-size:12px;color:var(--muted);margin:0 0 3px}
+.vertrekknoppen{display:flex;align-items:center;gap:10px}
+.vertrekknoppen b{flex:1;text-align:center;font-size:15px}
+.vertrekknoppen .knop{white-space:nowrap}
 /* tijd linksboven op de kaart (08-12-2026): de ondergrond is altijd licht, dus vaste kleuren zoals de kaartknop */
 .kaarttijd{font-size:14px;line-height:1.45;margin:0 0 10px;min-width:0;flex:1 1 auto}
 .kaarttijd>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* één regel (09-12-2026); pasKaartTijd maakt de letter zo nodig kleiner */

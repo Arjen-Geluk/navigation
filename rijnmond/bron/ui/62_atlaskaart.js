@@ -145,19 +145,29 @@ function tekenKaartTijd() {
   //   HW HvH is op wo 9-12 14h30
   if (!reisAan() && A.ref) {
     const dr = Math.round((A.t - A.ref.hw.t) / MIN);
-    regels.push(`<b>${dr === 0 ? (nl ? 'bij' : 'at') : voorNa(A.t - A.ref.hw.t)} HW HvH ${nl ? 'op' : 'on'} ${dagH(A.t)}</b>`);
-    regels.push(`HW HvH ${nl ? 'is op' : 'is on'} ${dagH(A.ref.hw.t)}`);
-  } else if (d != null) regels.push(`<b>HW HvH ${klokH(A.hw.t)} (${voorNa(d)})</b>`);
-  // vertrek eerder of later met ‹ en › rond de vertrektijd (verzoek Arjen 09-12-2026), zoals −30/+30 min op het Reisplan
-  const vk = (n, teken, uitleg) => `<button type="button" class="vertrekknop" data-kvertrek="${n}" aria-label="${uitleg}"${Math.abs((S.schuif || 0) + n) > VERSCHUIF_MAX ? ' disabled' : ''}>${teken}</button>`;
-  if (reisAan()) regels.push(`${nl ? 'vertrek' : 'departure'} ${vk(-1, '‹', nl ? 'vertrek een half uur eerder' : 'leave half an hour earlier')}${klokH(h.vertrek)}${vk(1, '›', nl ? 'vertrek een half uur later' : 'leave half an hour later')} (${voorNa(A.t - h.vertrek)}) = ${klokH(A.t)}`);
+    regels.push(`<b>HW HvH ${nl ? 'is op' : 'is on'} ${dagH(A.ref.hw.t)}</b>`);
+  } else if (d != null) regels.push(`<b>HW HvH ${dagH(A.hw.t)}</b>`);
+  // (09-12-2026) de getoonde tijd staat nu midden in de knoppen op de kaart, het vertrek in de regel Vertrek verschuiven
+  // Vertrek verschuiven (rekent de reis opnieuw, zoals −30/+30 min op het Reisplan) en Kijken langs de reis (alleen de
+  // getoonde tijd): twee soorten tijd, elk met een eigen kopje (voorstel, akkoord Arjen 09-12-2026)
+  $('vertrekRij').hidden = !reisAan();
+  if (reisAan()) {
+    $('vertrekTijd').textContent = `${nl ? 'vertrek' : 'departure'} ${klokH(h.vertrek)}`; $('vertrekTijd').title = dagH(h.vertrek);
+    for (const b of $('vertrekRij').querySelectorAll('[data-kvertrek]')) b.disabled = Math.abs((S.schuif || 0) + Number(b.dataset.kvertrek)) > VERSCHUIF_MAX;
+  }
+  const dag = t => dagH(t).replace(/\s\d{2}h\d{2}$/, ''), onderweg = h && A.t - h.vertrek;
+  $('tijdKop').textContent = reisAan() ? (nl ? 'Kijken langs de reis' : 'Look along the trip') : `${nl ? 'Tijd op de kaart' : 'Time on the map'} · ${dag(A.t)}`;
+  $('kaartTijd').textContent = klokH(A.t);
+  $('kaartTijdSub').textContent = reisAan()
+    ? (onderweg <= 0 ? (nl ? 'vertrek' : 'departure') : A.t >= h.aankomst ? (nl ? 'aangekomen' : 'arrived') : `${voorNa(onderweg).replace(/ (na|after)$/, '')} ${nl ? 'onderweg' : 'under way'}`)
+    : A.ref ? (Math.round((A.t - A.ref.hw.t) / MIN) === 0 ? (nl ? 'bij HW' : 'at HW') : `${voorNa(A.t - A.ref.hw.t)} HW`) : '';
+  $('kaartNu').setAttribute('aria-label', reisAan() ? (nl ? 'terug naar het vertrek' : 'back to departure') : (nl ? 'naar nu' : 'to now'));
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   pasKaartTijd();
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
   if (knop) { knop.hidden = !h; knop.innerHTML = A.reis ? (nl ? 'Stroom-<br>atlas' : 'Current<br>atlas') : (nl ? '+ Reis' : '+ Trip'); }   // atlas op twee regels: smaller (09-12-2026)
-  $('kaartNu').textContent = reisAan() ? (nl ? 'Vertrek' : 'Departure') : (nl ? 'Nu' : 'Now');
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
 

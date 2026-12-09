@@ -33,6 +33,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **twee soorten tijd bij de kaart, elk met een kopje** (voorstel, akkoord Arjen): boven de kaart *Vertrek
+  verschuiven* (− 30 min · vertrek 13h45 · + 30 min; rekent de reis opnieuw, zoals op het Reisplan); op de kaart *Kijken
+  langs de reis* (◂ 30 min · getoonde tijd met "0h45 onderweg" · 30 min ▸ · ▶; tik op de tijd = terug naar vertrek).
+  Zonder reis: *Tijd op de kaart · dag*, onder de tijd "5h10 na HW", tik = nu. Bovenaan alleen nog het HW HvH. Uitleg bij.
 - 09-12-2026: **naam niet meer dubbel op Schip** (Arjen): het veld Naam staat alleen bij een eigen schip na ✎ (Naam
   wijzigen) of bij een nieuw schip; schepen uit de lijst houden hun naam (geen ✎).
 - 09-12-2026: **bootje vaart vloeiend, vertrek verschuiven op de kaart** (Arjen): het bootje is een scheepje in de
