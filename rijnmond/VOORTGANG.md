@@ -37,6 +37,13 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **tijdelijk nieuwsvak** (verzoek Arjen) bovenaan Reis, tot en met 23-12-2026, voor iedereen: "Nieuw in versie
+  1.5, dankzij de vragen en tips van de Damsterdiep: …" met een link naar de Uitleg (men ziet dat meedenken effect heeft en
+  wie er meedenken; geen persoonsnaam). Met de Damsterdiep als gekozen schip eerst "Dank je wel, Damsterdiep!". Weg te
+  klikken (`rijnmond.nieuwsWeg`). **Na 23-12-2026 de code weghalen** (`NIEUWS` en `toonNieuws` in 90_start.js, `#nieuws`
+  in pagina.html, `.nieuws` in stijl.css).
+- 09-12-2026: **fout uit 1.5 hersteld**: na herladen sprong het schip terug naar dat van de laatst berekende reis; de
+  laatste invoer zet het schip niet meer terug (het gekozen schip wordt al apart bewaard), alleen een bewaarde reis doet dat.
 - 09-12-2026: **versie 1.5, gebruikersvragen** (hoe bewaar ik een reis, hoe zet ik de tool op mijn bureaublad, onthoudt de
   app de datum?). Alles alleen in deze browser (localStorage), niets naar een server.
   - **Bewaar reis** (Reisplan) → **Mijn reizen** (tabblad Schip, boven Mijn plekken): van, naar, rekenwijze, dag of tijdstip,

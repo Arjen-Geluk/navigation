@@ -869,6 +869,11 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .reizenlijst{gap:12px}
 .reizenlijst li>.rij{flex-wrap:nowrap;gap:8px;margin-bottom:2px}
 .reizenlijst .voorbij{color:var(--warn)}
+/* tijdelijk nieuwsvak (1.5, tot en met 23-12-2026): een melding ok met rechtsboven ✕ */
+.nieuws{position:relative;padding-right:40px}
+.nieuws p{margin:0 0 4px}.nieuws p:last-child{margin:0}
+.nieuwsweg{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer;border-radius:4px}
+.nieuwsweg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .leaflet-tooltip.wijslabel{font:650 14px/1.3 system-ui,sans-serif;color:#0b2545;padding:4px 8px;border:2px solid #0b2545}
 /* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
 .veldgroep{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
@@ -1031,6 +1036,8 @@ footer{padding-bottom:24px}
   <section class="tab" id="tab-reis">
     <div class="paneel">
       <div class="melding let" id="offlineMelding" hidden></div>
+      <!-- tijdelijk (tot en met 23-12-2026): wat er nieuw is in 1.5, met een regel voor de Damsterdiep, die de vragen stelde -->
+      <div class="melding ok nieuws" id="nieuws" hidden></div>
       <h2 data-t="waarheen">Waarheen?</h2>
       <!-- compact (09-12-2026): snelkeuzes, van/naar met speldje en wisselknop, schakelaars op één regel, rekenregel;
            de vensters staan zo snel mogelijk in beeld -->
@@ -2495,7 +2502,7 @@ function toonKop() {
   $('zonderOpeningVeld').hidden = !zonderOpeningMogelijk(s);
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
   else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${snelheidTekst(s.snelheid)}`;
-  toonDataKnop();
+  toonDataKnop(); toonNieuws();
 }
 // Statusknop van de gegevens: "Actueel", of "Ververs" in signaalkleur als de gegevens ouder zijn dan DATA_VERS,
 // uit de offline-opslag komen of de modelrun ouder is dan 18 uur. Tikken = verversen (90_start.js).
@@ -4145,6 +4152,25 @@ function koppel() {
   addEventListener('online', () => ververs());
 }
 
+// ---- tijdelijk nieuwsvak (09-12-2026, tot en met 23-12-2026): wat er nieuw is in 1.5 en dat het kwam van de vragen en tips
+// van de Damsterdiep, voor iedereen (besluit Arjen: men ziet dat meedenken effect heeft en wie er meedenken); is de Damsterdiep het gekozen
+// schip, dan eerst een bedankje. Weg te klikken; daarna onthoudt deze browser dat. Na de einddatum verschijnt het niet meer;
+// de code kan dan weg. ----
+const NIEUWS = { id: '1.5', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
+function toonNieuws() {
+  const el = $('nieuws'); if (!el) return;
+  if (Date.now() >= NIEUWS.tot || opslag.lees('nieuwsWeg', '') === NIEUWS.id) { el.hidden = true; return; }
+  const nl = TAAL === 'nl', voorSchip = zelfdeNaam(actiefSchip()?.naam || '', NIEUWS.schip);
+  el.hidden = false;
+  el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten" aria-label="${nl ? 'Sluiten' : 'Close'}" title="${nl ? 'Sluiten' : 'Close'}">✕</button>` +
+    (voorSchip ? `<p><b>${nl ? 'Dank je wel, Damsterdiep!' : 'Thank you, Damsterdiep!'}</b></p>` : '') +
+    `<p><b>${nl ? 'Nieuw in versie 1.5, dankzij de vragen en tips van de Damsterdiep' : 'New in version 1.5, thanks to the questions and tips from the Damsterdiep'}:</b> ${nl
+      ? '<i>Bewaar reis</i> en <i>Mijn reizen</i> (vaste routes), <i>Afdrukken / PDF</i>, de app op je bureaublad of beginscherm (ook zonder internet), en de app onthoudt nu ook je dag en gekozen vertrek.'
+      : '<i>Save trip</i> and <i>My trips</i> (regular routes), <i>Print / PDF</i>, the app on your desktop or home screen (also offline), and the app now also remembers your day and chosen departure.'} <button type="button" class="linkknop" id="nieuwsUitleg">${nl ? 'Hoe werkt het? ›' : 'How does it work? ›'}</button></p>`;
+  el.querySelector('.nieuwsweg').onclick = () => { opslag.zet('nieuwsWeg', NIEUWS.id); el.hidden = true; };
+  $('nieuwsUitleg').onclick = () => { toonTab('bronnen'); const d = $('uitlegBewaren'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } };
+}
+
 // ---- installeren als app (gebruikersvragen 09-12-2026): de knop gebruikt beforeinstallprompt waar de browser dat biedt
 // (Chrome, Edge, Android); al geïnstalleerd (display-mode standalone) dan geen knop; op iPhone/iPad een korte aanwijzing ----
 const INST = { prompt: null, klaar: false };
@@ -4182,13 +4208,15 @@ async function start() {
   zetTaal(TAAL);
   $('toolversie').textContent = `v${TOOL.versie} · ${TOOL.datum}`;
   vulPlaatsKeuzes(); vulStremKeuze(); toonStremmingen(); koppel();
-  // laatste invoer terugzetten (van, naar, rekenwijze, dag, tijdstip, gekozen vertrek, schip); een link met reisgegevens gaat
+  // laatste invoer terugzetten (van, naar, rekenwijze, dag, tijdstip, gekozen vertrek); een link met reisgegevens gaat
   // voor op het bewaarde; een dag die voorbij is wordt vandaag, met een korte melding (gebruikersvragen 09-12-2026)
   const h = location.hash.slice(1);
   if (h.startsWith('schip=')) schipUitLink(h.slice(6));
   const inv = herstelInvoer({ link: h.includes('van=') ? new URLSearchParams(h) : null, vorige: opslag.lees('reis', null), nu: Date.now() });
   vulPlaatsKeuzes(); $('van').value = 'p:leuvehaven'; $('naar').value = 'p:gouda';   // standaard; een plek die niet meer bestaat valt hierop terug
-  zetReisInvoer(inv.bron === 'link' ? { ...inv, schip: null } : inv);
+  // het schip niet uit de laatste invoer: het laatst gekozen schip wordt al apart bewaard (een later gekozen schip sprong
+  // anders terug naar dat van de laatst berekende reis); alleen een bewaarde reis (Mijn reizen) zet het schip terug
+  zetReisInvoer({ ...inv, schip: null });
   const linkVertrek = inv.modus === 'vensters' ? inv.vertrek : null;
   if (inv.voorbij) melding($('reisMelding'), TAAL === 'nl' ? 'Datum van je vorige reis was voorbij; vandaag gekozen.' : 'The date of your previous trip had passed; today is chosen.', 'let');
   opslag.weg('speling');   // het vak Speling bruggen is vervallen (08-12-2026): schrikhoogte bij het schip

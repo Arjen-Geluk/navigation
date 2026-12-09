@@ -108,6 +108,25 @@ function koppel() {
   addEventListener('online', () => ververs());
 }
 
+// ---- tijdelijk nieuwsvak (09-12-2026, tot en met 23-12-2026): wat er nieuw is in 1.5 en dat het kwam van de vragen en tips
+// van de Damsterdiep, voor iedereen (besluit Arjen: men ziet dat meedenken effect heeft en wie er meedenken); is de Damsterdiep het gekozen
+// schip, dan eerst een bedankje. Weg te klikken; daarna onthoudt deze browser dat. Na de einddatum verschijnt het niet meer;
+// de code kan dan weg. ----
+const NIEUWS = { id: '1.5', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
+function toonNieuws() {
+  const el = $('nieuws'); if (!el) return;
+  if (Date.now() >= NIEUWS.tot || opslag.lees('nieuwsWeg', '') === NIEUWS.id) { el.hidden = true; return; }
+  const nl = TAAL === 'nl', voorSchip = zelfdeNaam(actiefSchip()?.naam || '', NIEUWS.schip);
+  el.hidden = false;
+  el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten" aria-label="${nl ? 'Sluiten' : 'Close'}" title="${nl ? 'Sluiten' : 'Close'}">✕</button>` +
+    (voorSchip ? `<p><b>${nl ? 'Dank je wel, Damsterdiep!' : 'Thank you, Damsterdiep!'}</b></p>` : '') +
+    `<p><b>${nl ? 'Nieuw in versie 1.5, dankzij de vragen en tips van de Damsterdiep' : 'New in version 1.5, thanks to the questions and tips from the Damsterdiep'}:</b> ${nl
+      ? '<i>Bewaar reis</i> en <i>Mijn reizen</i> (vaste routes), <i>Afdrukken / PDF</i>, de app op je bureaublad of beginscherm (ook zonder internet), en de app onthoudt nu ook je dag en gekozen vertrek.'
+      : '<i>Save trip</i> and <i>My trips</i> (regular routes), <i>Print / PDF</i>, the app on your desktop or home screen (also offline), and the app now also remembers your day and chosen departure.'} <button type="button" class="linkknop" id="nieuwsUitleg">${nl ? 'Hoe werkt het? ›' : 'How does it work? ›'}</button></p>`;
+  el.querySelector('.nieuwsweg').onclick = () => { opslag.zet('nieuwsWeg', NIEUWS.id); el.hidden = true; };
+  $('nieuwsUitleg').onclick = () => { toonTab('bronnen'); const d = $('uitlegBewaren'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } };
+}
+
 // ---- installeren als app (gebruikersvragen 09-12-2026): de knop gebruikt beforeinstallprompt waar de browser dat biedt
 // (Chrome, Edge, Android); al geïnstalleerd (display-mode standalone) dan geen knop; op iPhone/iPad een korte aanwijzing ----
 const INST = { prompt: null, klaar: false };
@@ -145,13 +164,15 @@ async function start() {
   zetTaal(TAAL);
   $('toolversie').textContent = `v${TOOL.versie} · ${TOOL.datum}`;
   vulPlaatsKeuzes(); vulStremKeuze(); toonStremmingen(); koppel();
-  // laatste invoer terugzetten (van, naar, rekenwijze, dag, tijdstip, gekozen vertrek, schip); een link met reisgegevens gaat
+  // laatste invoer terugzetten (van, naar, rekenwijze, dag, tijdstip, gekozen vertrek); een link met reisgegevens gaat
   // voor op het bewaarde; een dag die voorbij is wordt vandaag, met een korte melding (gebruikersvragen 09-12-2026)
   const h = location.hash.slice(1);
   if (h.startsWith('schip=')) schipUitLink(h.slice(6));
   const inv = herstelInvoer({ link: h.includes('van=') ? new URLSearchParams(h) : null, vorige: opslag.lees('reis', null), nu: Date.now() });
   vulPlaatsKeuzes(); $('van').value = 'p:leuvehaven'; $('naar').value = 'p:gouda';   // standaard; een plek die niet meer bestaat valt hierop terug
-  zetReisInvoer(inv.bron === 'link' ? { ...inv, schip: null } : inv);
+  // het schip niet uit de laatste invoer: het laatst gekozen schip wordt al apart bewaard (een later gekozen schip sprong
+  // anders terug naar dat van de laatst berekende reis); alleen een bewaarde reis (Mijn reizen) zet het schip terug
+  zetReisInvoer({ ...inv, schip: null });
   const linkVertrek = inv.modus === 'vensters' ? inv.vertrek : null;
   if (inv.voorbij) melding($('reisMelding'), TAAL === 'nl' ? 'Datum van je vorige reis was voorbij; vandaag gekozen.' : 'The date of your previous trip had passed; today is chosen.', 'let');
   opslag.weg('speling');   // het vak Speling bruggen is vervallen (08-12-2026): schrikhoogte bij het schip

@@ -190,6 +190,11 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .reizenlijst{gap:12px}
 .reizenlijst li>.rij{flex-wrap:nowrap;gap:8px;margin-bottom:2px}
 .reizenlijst .voorbij{color:var(--warn)}
+/* tijdelijk nieuwsvak (1.5, tot en met 23-12-2026): een melding ok met rechtsboven ✕ */
+.nieuws{position:relative;padding-right:40px}
+.nieuws p{margin:0 0 4px}.nieuws p:last-child{margin:0}
+.nieuwsweg{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer;border-radius:4px}
+.nieuwsweg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .leaflet-tooltip.wijslabel{font:650 14px/1.3 system-ui,sans-serif;color:#0b2545;padding:4px 8px;border:2px solid #0b2545}
 /* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
 .veldgroep{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
