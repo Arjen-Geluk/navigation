@@ -119,7 +119,7 @@ function toonKop() {
   $('zonderOpeningVeld').hidden = !zonderOpeningMogelijk(s);
   if (!schipCompleet(s)) $('kopSchip').textContent = `${s.naam} · ${TAAL === 'nl' ? 'gegevens invullen' : 'enter details'}`;
   else $('kopSchip').textContent = `${s.naam} · ${komma(r.hoogte, 2)} m · ${snelheidTekst(s.snelheid)}`;
-  toonDataKnop();
+  toonDataKnop(); toonNieuws();
 }
 // Statusknop van de gegevens: "Actueel", of "Ververs" in signaalkleur als de gegevens ouder zijn dan DATA_VERS,
 // uit de offline-opslag komen of de modelrun ouder is dan 18 uur. Tikken = verversen (90_start.js).
