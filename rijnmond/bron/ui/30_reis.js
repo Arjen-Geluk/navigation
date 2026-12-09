@@ -263,10 +263,12 @@ const gemStroomKmh = r => r?.afstand ? r.trajecten.reduce((s, x) => s + x.stroom
 // zodat de tekst bij schuiven niet verspringt. Verschillen t.o.v. het gekozen venster. Zonder de RWS-verwachting van het HW.
 function schuifVak(t, r, v, verschuif, isVenster = true) {
   const nl = TAAL === 'nl', leeg = '–', basis = isVenster ? (nl ? 'venster' : 'window') : (nl ? 'gekozen vertrek' : 'chosen departure');
-  const veld = (label, waarde, sub) => `<div><span>${esc(label)}</span><b>${waarde}</b><span class="onder">${sub || '&nbsp;'}</span></div>`;
+  // lege onderregel: op de telefoon weg (compacte rijen, 09-12-2026), op een breed scherm een lege regel zodat de vakjes gelijk staan
+  const veld = (label, waarde, sub) => `<div><span>${esc(label)}</span><b>${waarde}</b><span class="onder${sub ? '' : ' leeg'}">${sub || '&nbsp;'}</span></div>`;
   const vertrekSub = S.schuif ? `${S.schuif > 0 ? '+' : '−'}${verschuif} ${v ? (nl ? `t.o.v. ${basis}` : `from ${basis}`) : ''}` : v && isVenster ? basis : '';
   const anders = v && r && (S.schuif || S.snelDelta);
   const stroom = r ? gemStroomKmh(r) : null, stroomV = v ? gemStroomKmh(v.route) : null;
+  const stroomKort = nl ? 'Stroom gem.' : 'Mean current';
   const stroomTekst = stroom == null ? leeg : Math.abs(stroom) < 0.05 ? snelheidTekst(0) : `${snelheidTekst(Math.abs(stroom) / KMH_PER_KN)} ${stroom > 0 ? tt('mee') : tt('tegen')}`;
   let stroomSub = '';
   if (anders) { const d = stroom - stroomV; stroomSub = Math.abs(d) < 0.05 ? (nl ? `gelijk aan ${basis}` : `same as ${basis}`) : `<span class="verschil ${d > 0 ? 'sneller' : 'langzamer'}">${snelheidTekst(Math.abs(d) / KMH_PER_KN)} ${d > 0 ? (nl ? 'meer mee' : 'more fair') : (nl ? 'minder mee' : 'less fair')}</span>`; }
@@ -274,7 +276,7 @@ function schuifVak(t, r, v, verschuif, isVenster = true) {
   return veld(tt('vertrek'), dk(t), esc(vertrekSub)) +
     veld(tt('aankomst'), r ? dk(r.aankomst) : leeg, anders ? verschilHtml(r.aankomst - v.aankomst, nl ? ['eerder', 'later', 'zelfde tijd'] : ['earlier', 'later', 'same time']) : '') +
     veld(tt('reistijd'), r ? duurTekst(r.reistijd) : leeg, anders ? verschilHtml(r.reistijd - v.reistijd) : '') +
-    veld(nl ? 'Stroom gemiddeld' : 'Mean current', stroomTekst, stroomSub) +
+    veld(stroomKort, stroomTekst, stroomSub) +
     veld(nl ? 't.o.v. HW HvH' : 'from HW HvH', hw ? esc(hwTekst(hw.delta, TAAL).replace(/ HW HvH$| HW Hook of Holland$/, '')) : leeg, hw ? `HW ${nl ? 'op' : 'at'} ${klok(hw.hw.t)}` : '');
 }
 function schuifVertrek(n) {
