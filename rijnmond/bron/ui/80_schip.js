@@ -2,18 +2,26 @@
 const volgnr = s => { const i = (G.bekendeSchepen || []).findIndex(b => zelfdeNaam(b.naam, s.naam)); return i < 0 ? 1e9 : i; };
 function toonSchip() {
   const optie = s => `<option value="${s.id}">${esc(s.naam)}${schipCompleet(s) ? '' : (TAAL === 'nl' ? ' (gegevens invullen)' : ' (enter details)')}</option>`;
-  const eigen = SCHEPEN.lijst.filter(s => !s.bekend), bekend = SCHEPEN.lijst.filter(s => s.bekend)
-    // volgorde van gegevens/schepen.json (Poolster en Balu bovenaan, de rest op alfabet), ook als de browser een oudere volgorde bewaarde
-    .sort((a, b) => volgnr(a) - volgnr(b));
-  $('schipKeuze').innerHTML = (eigen.length ? `<optgroup label="${TAAL === 'nl' ? 'Eigen invoer' : 'Own entries'}">${eigen.map(optie).join('')}</optgroup>` : '') +
-    `<optgroup label="${TAAL === 'nl' ? 'Schepen in de lijst' : 'Listed vessels'}">${bekend.map(optie).join('')}</optgroup>`;
+  // korte lijst (besluit Arjen 09-12-2026): bovenaan Mijn schepen (zelf toegevoegd, of uit de lijst gekozen of ingevuld);
+  // de rest van de lijst achter "Ander schip kiezen…"; schepen uit de lijst die je uit je lijst haalde achter "Verborgen …"
+  const s = actiefSchip(), nl = TAAL === 'nl';
+  if (s.bekend && (!s.gebruikt || s.verborgen)) { s.gebruikt = true; s.verborgen = false; bewaarSchepen(); }
+  const { mijn, ander, verborgen } = schepenIndeling(SCHEPEN.lijst, SCHEPEN.actief);
+  // volgorde: eigen invoer zoals toegevoegd, dan de schepen uit de lijst in de volgorde van gegevens/schepen.json
+  const orde = l => [...l].sort((a, b) => (a.bekend ? volgnr(a) : -1) - (b.bekend ? volgnr(b) : -1));
+  $('schipKeuze').innerHTML = `<optgroup label="${nl ? 'Mijn schepen' : 'My vessels'}">${orde(mijn).map(optie).join('')}</optgroup>` +
+    (S.alleSchepen && ander.length ? `<optgroup label="${nl ? 'Andere schepen' : 'Other vessels'}">${orde(ander).map(optie).join('')}</optgroup>` : '') +
+    (!S.alleSchepen && ander.length ? `<option value="__ander">${nl ? 'Ander schip kiezen…' : 'Choose another vessel…'} (${ander.length})</option>` : '') +
+    (verborgen.length ? `<option value="__verborgen">${nl ? 'Verborgen schepen terugzetten' : 'Show hidden vessels again'} (${verborgen.length})</option>` : '');
   $('schipKeuze').value = SCHEPEN.actief;
-  const s = actiefSchip();
   $('sNaam').value = s.naam; $('sHoogte').value = s.hoogte ?? ''; $('sGestreken').value = s.gestreken ?? ''; $('sDiepgang').value = s.diepgang ?? '';
   $('sLengte').value = s.lengte ?? ''; $('sBreedte').value = s.breedte ?? '';
   toonEenheid(); $('sSnelheid').value = s.snelheid == null ? '' : +(s.snelheid * (EENHEID === 'kmh' ? KMH_PER_KN : 1)).toFixed(1);
   $('sSchrikStil').value = s.schrikStil ?? ''; $('sSchrikGetij').value = s.schrikGetij ?? '';
-  $('schipWeg').hidden = !!s.bekend;
+  // eigen invoer: verwijderen; een schip uit de lijst: uit mijn lijst halen (verbergen, terug te zetten); nooit het enige
+  $('schipWeg').hidden = !!s.bekend || SCHEPEN.lijst.length < 2;
+  $('schipVerberg').hidden = !s.bekend || mijn.length < 2;
+  toonMeenemen();
   // de naam stond twee keer in beeld (keuzelijst en veld; melding Arjen 09-12-2026): het veld alleen bij een eigen schip, na ✎
   // of bij een nieuw schip; schepen uit de lijst houden hun naam
   $('schipHernoem').hidden = !!s.bekend;
@@ -25,6 +33,60 @@ function toonSchip() {
   vulPlaatsKeuzes(); $('sThuis').value = s.thuis; toonEigen();
   toonKop();
 }
+// keuze in de schepenlijst: een schip, of "Ander schip kiezen…" / "Verborgen schepen terugzetten" (lijst uitklappen)
+function kiesSchipUitLijst() {
+  const v = $('schipKeuze').value;
+  if (v === '__ander' || v === '__verborgen') {
+    if (v === '__verborgen') { for (const x of SCHEPEN.lijst) x.verborgen = false; bewaarSchepen(); }
+    S.alleSchepen = true; toonSchip();
+    try { $('schipKeuze').showPicker?.(); } catch { $('schipKeuze').focus(); }
+    return;
+  }
+  SCHEPEN.actief = v; S.alleSchepen = false; bewaarSchepen(); toonSchip(); S.vensters = null;
+}
+// het gekozen schip uit de lijst uit mijn lijst halen; een ander schip uit Mijn schepen wordt gekozen
+function verbergSchip() {
+  const s = actiefSchip(), nl = TAAL === 'nl'; if (!s?.bekend) return;
+  const ander = schepenIndeling(SCHEPEN.lijst, SCHEPEN.actief).mijn.find(x => x.id !== s.id); if (!ander) return;
+  s.gebruikt = false; s.verborgen = true; SCHEPEN.actief = ander.id; S.alleSchepen = false; bewaarSchepen(); S.vensters = null; toonSchip();
+  melding($('schipMelding'), esc(nl ? `${s.naam} staat niet meer in je lijst. Terugzetten kan onderaan de schepenlijst.` : `${s.naam} is no longer in your list. You can bring it back at the bottom of the vessel list.`), 'ok');
+}
+function verwijderSchip() {
+  if (SCHEPEN.lijst.length < 2) return;
+  if (!confirm((TAAL === 'nl' ? 'Verwijderen: ' : 'Delete: ') + actiefSchip().naam + '?')) return;
+  SCHEPEN.lijst = SCHEPEN.lijst.filter(s => s.id !== SCHEPEN.actief);
+  SCHEPEN.actief = (schepenIndeling(SCHEPEN.lijst, null).mijn[0] || SCHEPEN.lijst[0]).id; bewaarSchepen(); toonSchip();
+}
+
+// ---- meenemen naar een ander apparaat (09-12-2026): Mijn schepen met gegevens, en desgewenst Mijn plekken en Mijn reizen,
+// in één link (#mee=…); wie hem opent, krijgt ze erbij (zelfde naam = bijwerken). Niets via een server. ----
+function meeneemSchepen() { return schepenIndeling(SCHEPEN.lijst, SCHEPEN.actief).mijn.filter(schipCompleet); }
+function toonMeenemen() {
+  const nl = TAAL === 'nl', n = meeneemSchepen().length, p = $('meePlekken').checked ? EIGEN.lijst.length : 0, r = $('meeReizen').checked ? REIZEN.length : 0;
+  $('meeInhoud').textContent = nl ? `${n} ${n === 1 ? 'schip' : 'schepen'}${p ? `, ${p} ${p === 1 ? 'plek' : 'plekken'}` : ''}${r ? `, ${r} ${r === 1 ? 'reis' : 'reizen'}` : ''}`
+    : `${n} ${n === 1 ? 'vessel' : 'vessels'}${p ? `, ${p} place(s)` : ''}${r ? `, ${r} trip(s)` : ''}`;
+  $('meeDeel').disabled = !n;
+}
+function meeneemLink() {
+  const u = new URL(location.href);
+  u.hash = 'mee=' + maakMeeneemPakket({ schepen: meeneemSchepen(), plekken: $('meePlekken').checked ? EIGEN.lijst : [], reizen: $('meeReizen').checked ? REIZEN : [] });
+  return u.toString();
+}
+// een meeneemlink openen: eerst vragen, dan samenvoegen; geeft een korte tekst voor de melding (of null)
+function neemMeeUitLink(tekst) {
+  const nl = TAAL === 'nl', pak = leesMeeneemPakket(tekst);
+  if (!pak) { alert(nl ? 'Deze meeneemlink is niet compleet of niet geldig.' : 'This link is incomplete or invalid.'); return null; }
+  const wat = [pak.schepen.length && `${pak.schepen.length} ${nl ? (pak.schepen.length === 1 ? 'schip' : 'schepen') : 'vessel(s)'} (${pak.schepen.map(s => s.naam).join(', ')})`,
+    pak.plekken.length && `${pak.plekken.length} ${nl ? (pak.plekken.length === 1 ? 'plek' : 'plekken') : 'place(s)'}`,
+    pak.reizen.length && `${pak.reizen.length} ${nl ? (pak.reizen.length === 1 ? 'reis' : 'reizen') : 'trip(s)'}`].filter(Boolean).join(', ');
+  if (!confirm(nl ? `Overnemen op dit apparaat: ${wat}?\n\nEen schip met dezelfde naam wordt bijgewerkt; de rest komt erbij.` : `Add to this device: ${wat}?\n\nA vessel with the same name is updated; the rest is added.`)) return null;
+  const r = voegMeeneemPakketToe({ schepen: SCHEPEN.lijst, plekken: EIGEN.lijst, reizen: REIZEN }, pak, () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  SCHEPEN.lijst = r.schepen; EIGEN.lijst = r.plekken; REIZEN = r.reizen;
+  if (pak.schepen[0]) SCHEPEN.actief = r.schipId[pak.schepen[0].id] ?? SCHEPEN.actief;
+  bewaarSchepen(); bewaarEigen(); bewaarReizen();
+  return (nl ? 'Overgenomen: ' : 'Added: ') + wat + '.';
+}
+
 // eenheid van snelheden (kn of km/h) voor de hele pagina: de keuzeknop bij Schip
 function toonEenheid() {
   document.querySelectorAll('[data-eenheid]').forEach(b => { const aan = b.dataset.eenheid === EENHEID; b.classList.toggle('stil', !aan); b.setAttribute('aria-pressed', aan); });

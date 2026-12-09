@@ -67,13 +67,13 @@ test('19. Brug te laag bij hoogwater: tijdsvenster waarin doorvaart zonder openi
 test('20. Bekende schepen: lijst met namen (en gegevens als bekend), geen eigenaren', () => {
   const o = JSON.parse(lees('gegevens/schepen.json'));
   assert.equal(o.formaat, 'rijnmond-schepen/1');
-  assert.ok(o.schepen.length >= 13);
+  assert.ok(o.schepen.length >= 11);
   assert.equal(new Set(o.schepen.map(s => s.naam.toLowerCase())).size, o.schepen.length, 'geen dubbele namen');
   const velden = new Set(['naam', 'doorvaarthoogte_m', 'doorvaarthoogte_gestreken_m', 'diepgang_m', 'lengte_m', 'breedte_m', 'snelheid_kn']);
   for (const s of o.schepen) for (const k of Object.keys(s)) assert.ok(velden.has(k), `${s.naam}: onbekend veld ${k} (geen eigenaren)`);
-  const namen = o.schepen.map(s => s.naam), rest = namen.slice(2);
-  assert.deepEqual(namen.slice(0, 2), ['Poolster', 'Balu'], 'Poolster en Balu bovenaan');
-  assert.deepEqual(rest, [...rest].sort((a, b) => a.localeCompare(b, 'nl')), 'de rest op alfabet');
+  // eigen schepen van Arjen staan er niet in (besluit 09-12-2026): de lijst is op alfabet
+  const namen = o.schepen.map(s => s.naam);
+  assert.deepEqual(namen, [...namen].sort((a, b) => a.localeCompare(b, 'nl')), 'op alfabet');
 });
 
 test('21. Gelijkwaardige routes: de route met de minste vaarwegen (geen zijtak Rietbaan of Bakkerskil voor een paar minuten)', () => {

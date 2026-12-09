@@ -190,6 +190,8 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .reizenlijst{gap:12px}
 .reizenlijst li>.rij{flex-wrap:nowrap;gap:8px;margin-bottom:2px}
 .reizenlijst .voorbij{color:var(--warn)}
+/* Op een ander apparaat (09-12-2026): wat er meegaat, naast de knop */
+#meePaneel .schakelaars{margin:8px 0}
 /* tijdelijk nieuwsvak (1.5, tot en met 23-12-2026): een melding ok met rechtsboven ✕ */
 .nieuws{position:relative;padding-right:40px}
 .nieuws p{margin:0 0 4px}.nieuws p:last-child{margin:0}

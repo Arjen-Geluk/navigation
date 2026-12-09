@@ -138,7 +138,8 @@
       <div class="vnrij schipkeuze"><select id="schipKeuze" data-tl="mijnSchepen" aria-label="Mijn schepen"></select>
         <button type="button" class="knop stil klein ikoon" id="schipNieuw" data-tl="nieuwSchip" aria-label="Nieuw schip" title="Nieuw schip">+</button>
         <button type="button" class="knop stil klein ikoon" id="schipHernoem" data-tl="hernoemSchip" aria-label="Naam wijzigen" title="Naam wijzigen">✎</button>
-        <button type="button" class="knop stil klein ikoon" id="schipWeg" data-tl="verwijder" aria-label="Verwijderen" title="Verwijderen">🗑</button></div>
+        <button type="button" class="knop stil klein ikoon" id="schipWeg" data-tl="verwijder" aria-label="Verwijderen" title="Verwijderen">🗑</button>
+        <button type="button" class="knop stil klein" id="schipVerberg" data-t="uitMijnLijst" hidden>Uit mijn lijst</button></div>
       <div class="schipvelden">
         <div class="groep" id="naamGroep"><label class="vol"><span data-t="naam">Naam</span> <input type="text" id="sNaam" maxlength="40"></label></div>
         <div class="groep"><span class="groepkop" data-t="kruiphoogteM">Kruiphoogte (m)</span>
@@ -161,7 +162,7 @@
       </div>
 
       <div class="melding" id="schipMelding" hidden></div>
-      <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd. Diepgang telt alleen in de Biesbosch. Lengte en breedte tellen bij sluizen (kolkmaat) en brugopeningen.</p>
+      <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd; naar een ander apparaat met Zet op een ander apparaat hieronder. Diepgang telt alleen in de Biesbosch. Lengte en breedte tellen bij sluizen (kolkmaat) en brugopeningen.</p>
       <div class="rij"><button type="button" class="knop stil klein" id="schipDeel" data-t="deelSchip">Deellink maken</button><span class="sub" id="deelUitleg"></span></div>
     </div>
     <div class="paneel" id="reizenPaneel" hidden>
@@ -173,6 +174,14 @@
       <h2 data-t="mijnPlekken">Mijn plekken</h2>
       <p class="sub" data-t="mijnPlekkenUitleg">Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.</p>
       <ul class="eigenlijst" id="eigenLijst"></ul>
+    </div>
+    <!-- meenemen naar een ander apparaat of naar een opvarende (09-12-2026): alles in de link, niets via een server -->
+    <div class="paneel" id="meePaneel">
+      <h2 data-t="meenemen">Op een ander apparaat</h2>
+      <p class="sub" data-t="meenemenUitleg">Zet je schepen met één link op een ander apparaat of bij een opvarende, desgewenst met je plekken en bewaarde reizen. De gegevens staan in de link zelf; er gaat niets via een server. Heb je later iets veranderd, stuur dan een nieuwe link.</p>
+      <div class="schakelaars"><label class="vink schakel"><input type="checkbox" id="meePlekken" checked> <span data-t="mijnPlekken">Mijn plekken</span></label><label class="vink schakel"><input type="checkbox" id="meeReizen" checked> <span data-t="mijnReizen">Mijn reizen</span></label></div>
+      <div class="rij"><button type="button" class="knop" id="meeDeel" data-t="meeDeel">Zet op een ander apparaat</button><span class="sub" id="meeInhoud"></span></div>
+      <div class="melding" id="meeMelding" hidden></div>
     </div>
     <div class="paneel">
       <h2 data-t="stremmingen">Stremmingen</h2>

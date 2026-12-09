@@ -1,25 +1,7 @@
 {
   "formaat": "rijnmond-schepen/1",
-  "toelichting": "Bekende schepen voor de lijst in Rijnmond Passage (besluit Arjen 07-12-2026): scheepsnamen en scheepsgegevens mogen openbaar; geen eigenaren. Lege velden vult de schipper zelf in (alleen in de eigen browser); gegevens uit een deellink worden hier opgenomen. Eenheden: m en kn. Volgorde (zo ook in de keuzelijst): Poolster en Balu bovenaan, de rest op alfabet.",
+  "toelichting": "Bekende schepen voor de lijst in Rijnmond Passage (besluit Arjen 07-12-2026): scheepsnamen en scheepsgegevens mogen openbaar; geen eigenaren. Lege velden vult de schipper zelf in (alleen in de eigen browser). Eigen schepen van Arjen staan hier niet in (besluit 09-12-2026): die gaan met de meeneemlink van apparaat naar apparaat. Eenheden: m en kn. Volgorde (zo ook in de keuzelijst): op alfabet.",
   "schepen": [
-    {
-      "naam": "Poolster",
-      "doorvaarthoogte_m": 4.4,
-      "doorvaarthoogte_gestreken_m": null,
-      "diepgang_m": 1.2,
-      "lengte_m": 31.5,
-      "breedte_m": 5.4,
-      "snelheid_kn": 5.4
-    },
-    {
-      "naam": "Balu",
-      "doorvaarthoogte_m": 2.6,
-      "doorvaarthoogte_gestreken_m": null,
-      "diepgang_m": 1.2,
-      "lengte_m": 12.5,
-      "breedte_m": 3.5,
-      "snelheid_kn": 5.4
-    },
     {
       "naam": "Amstelbrouwerij XII",
       "doorvaarthoogte_m": null,
