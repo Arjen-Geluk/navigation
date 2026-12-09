@@ -1,6 +1,10 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+09-12-2026 (avond): **versie 1.5**, gebruikersvragen (opdracht `lokaal/rijnmond/OPDRACHT_GEBRUIKERSVRAGEN.md`): reizen
+bewaren (Mijn reizen), afdrukken/PDF, installeren als app met offline-melding, laatste invoer met dag en vertrek onthouden,
+drie stukken Uitleg (zie *Gedaan*). 56 tests slagen, `npm run controle` slaagt.
+
 09-12-2026: **afgerond** na de reeks van 08/09-12 (stromende lijntjes en HW/LW-lijnen op de kaart, tabblad Uitleg,
 brugkaart met passagevenster en eerstvolgende passage, schrikhoogte stil/getij, kn of km/h, aanwijzen op de kaart en Mijn
 plekken, havens eruit, uitleg bij geen route, vinkjes Schrikhoogte en Brugbediening); Uitleg bijgewerkt, lessen in
@@ -33,6 +37,30 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **versie 1.5, gebruikersvragen** (hoe bewaar ik een reis, hoe zet ik de tool op mijn bureaublad, onthoudt de
+  app de datum?). Alles alleen in deze browser (localStorage), niets naar een server.
+  - **Bewaar reis** (Reisplan) → **Mijn reizen** (tabblad Schip, boven Mijn plekken): van, naar, rekenwijze, dag of tijdstip,
+    gekozen vertrek (venster plus schuif) en schip-id in `rijnmond.reizen` (max. 30, nieuwste bovenaan, dezelfde reis
+    vervangt de oude). Openen zet alles terug (ook het schip) en rekent opnieuw; het vertrek komt terug als venster plus
+    schuif. Naam wijzigen, verwijderen (🗑). Datum voorbij: "datum voorbij" in de lijst; bij openen staat de dag op vandaag,
+    een melding vraagt een nieuwe dag en de tool rekent zodra die gekozen is.
+  - **Afdrukken / PDF** (Reisplan, ook Ctrl+P): vak `#afdruk` wordt vlak voor het afdrukken gevuld (vertrek met HW HvH,
+    aankomst, reistijd, afstand, via; bruggen en sluizen met tijd, status, aanvragen, VHF/telefoon; het verloop; de
+    meldingen; gegevens met tijdstempels en bronnen; afgedrukt op, versie, disclaimer). Print-stylesheet toont alleen dat
+    vak; zonder reis gewoon de pagina.
+  - **Installeren**: knop *Installeer als app* in de Uitleg (stuk *Op je bureaublad of beginscherm*) met
+    `beforeinstallprompt`; al geïnstalleerd (`display-mode: standalone`) → "staat als app op dit apparaat"; iPhone/iPad →
+    aanwijzing Safari → Delen → Zet op beginscherm; anders de weg via het browsermenu. Offline: bovenaan Reis een melding
+    "Geen internet. Gerekend met de laatst opgehaalde gegevens van … (… oud)". Service worker `rijnmond-1.5-1`.
+  - **Laatste invoer**: `rijnmond.reis` bewaart nu ook dag, tijdstip, gekozen vertrek en schip. Bij openen terug; dag
+    voorbij → vandaag met "Datum van je vorige reis was voorbij; vandaag gekozen."; vertrek van vandaag dat geweest is valt
+    weg. Een link met reisgegevens gaat voor. De regels staan in `bron/kern/75_reizen.js` (`herstelInvoer`, `reisVoorbij`,
+    `reisOpDag`, `reizenMet` …); `naarInvoer`/`uitInvoer`/`datumUitInvoer` zijn daarheen verhuisd.
+  - **Uitleg** (NL en EN): *Reis bewaren, delen of afdrukken*, *Op je bureaublad of beginscherm*, *Wat de app onthoudt*.
+  - Tests 37–41 (`tests/reizen.test.mjs`). In de preview nagelopen: verlopen datum met melding, venster + schuif na
+    herladen terug, bewaren/openen/hernoemen/verwijderen, verlopen reis openen en nieuwe dag kiezen, link gaat voor,
+    afdrukweergave, installeerknop (event nagebootst; de preview-browser biedt zelf geen installatie), offline opstarten
+    (fetch geblokkeerd: gegevens uit de opslag, melding met leeftijd; pagina in de cache van de service worker), 375 px.
 - 09-12-2026: **vakken bovenaan het Reisplan minder hoog** (Arjen): op de telefoon één blok met rijen label – waarde –
   toelichting (rechts) in plaats van tegels; lege toelichtingen vallen weg; "Stroom gem.". Vak 245 → 169 px op 375 px.
 - 09-12-2026: **twee soorten tijd bij de kaart, elk met een kopje** (voorstel, akkoord Arjen): boven de kaart *Vertrek

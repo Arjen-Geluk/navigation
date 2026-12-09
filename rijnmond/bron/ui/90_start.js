@@ -24,7 +24,7 @@ async function haalOp() {
 
 function koppel() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => toonTab(b.dataset.tab));
-  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); if (S.gekozen) rekenGekozen(); };
+  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) toonBronnen(); };
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
   // legenda op de kaart → de uitleg over de kaart (09-12-2026)
@@ -46,7 +46,7 @@ function koppel() {
   $('kaartSpeel').onclick = () => speel();
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);
-  $('dag').onchange = toonDagKnoppen;
+  $('dag').onchange = () => { toonDagKnoppen(); if (S.nieuweDag) bereken(); };
 
   $('brugBediening').onchange = () => { opslag.zet('zonderOpening', $('brugBediening').checked ? '' : '1'); S.vensters = null; if (S.route || S.gekozen) bereken(); };
   $('planSchuif').oninput = () => schuifVertrek(+$('planSchuif').value);
@@ -75,6 +75,10 @@ function koppel() {
     $('naar').focus();
   };
   $('agenda').onclick = maakIcs;
+  $('bewaarReis').onclick = bewaarMijnReis;
+  $('afdrukReis').onclick = afdrukken;
+  // bewaarde reis met een datum die voorbij was: zodra de nieuwe dag (of tijd) gekozen is, meteen rekenen
+  $('tijdstip').addEventListener('change', () => { if (S.nieuweDag) bereken(); });
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
   $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
@@ -104,6 +108,32 @@ function koppel() {
   addEventListener('online', () => ververs());
 }
 
+// ---- installeren als app (gebruikersvragen 09-12-2026): de knop gebruikt beforeinstallprompt waar de browser dat biedt
+// (Chrome, Edge, Android); al geïnstalleerd (display-mode standalone) dan geen knop; op iPhone/iPad een korte aanwijzing ----
+const INST = { prompt: null, klaar: false };
+const isGeinstalleerd = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST.prompt = e; toonInstalleer(); });
+addEventListener('appinstalled', () => { INST.prompt = null; INST.klaar = true; toonInstalleer(); });
+function toonInstalleer() {
+  const el = $('installeer'); if (!el) return;   // staat in de uitleg, die bij elke taalwissel opnieuw wordt gemaakt
+  const nl = TAAL === 'nl';
+  if (isGeinstalleerd() || INST.klaar) { el.innerHTML = `<div class="melding ok">${nl ? 'Rijnmond Passage staat als app op dit apparaat.' : 'Rijnmond Passage is installed as an app on this device.'}</div>`; return; }
+  if (INST.prompt) {
+    el.innerHTML = `<button type="button" class="knop" id="installeerKnop">${nl ? 'Installeer als app' : 'Install as app'}</button>`;
+    $('installeerKnop').onclick = async () => {
+      const p = INST.prompt; INST.prompt = null; p.prompt();
+      const keuze = await p.userChoice.catch(() => null);
+      if (keuze?.outcome === 'accepted') INST.klaar = true;
+      toonInstalleer();
+    };
+    return;
+  }
+  el.innerHTML = isIOS()
+    ? `<div class="melding">${nl ? 'iPhone of iPad: open deze pagina in <b>Safari</b>, tik op <b>Delen</b> (vierkantje met pijl) en kies <b>Zet op beginscherm</b>.' : 'iPhone or iPad: open this page in <b>Safari</b>, tap <b>Share</b> (square with arrow) and choose <b>Add to Home Screen</b>.'}</div>`
+    : `<p class="sub">${nl ? 'Geen knop <i>Installeer als app</i>? Kies dan in het menu van je browser <i>App installeren</i> of <i>Toevoegen aan startscherm</i>, of tik op ⊕ in de adresbalk (Chrome, Edge).' : 'No <i>Install as app</i> button? Use <i>Install app</i> or <i>Add to Home screen</i> in your browser menu, or the ⊕ in the address bar (Chrome, Edge).'}</p>`;
+}
+
 function toonDagKnoppen() {
   const d = datumUitInvoer($('dag').value);
   // onzichtbaar maar met behoud van plek: de datum en +1 dag verspringen niet
@@ -115,26 +145,15 @@ async function start() {
   zetTaal(TAAL);
   $('toolversie').textContent = `v${TOOL.versie} · ${TOOL.datum}`;
   vulPlaatsKeuzes(); vulStremKeuze(); toonStremmingen(); koppel();
-  const vorige = opslag.lees('reis', null);
-  for (const id of [vorige?.van, vorige?.naar]) if (id?.startsWith('k:')) kaartPunt(id);
-  vulPlaatsKeuzes();
-  // een keuze die niet meer bestaat (zoals een vervallen haven) valt terug op de standaard
-  const geldig = id => id && plaatsBijId(id) ? id : null;
-  $('van').value = geldig(vorige?.van) || 'p:leuvehaven'; $('naar').value = geldig(vorige?.naar) || 'p:gouda';
-  $('modus').value = ['aankomst', 'vertrek'].includes(vorige?.modus) ? vorige.modus : 'vensters';
-  $('tijdstip').value = naarInvoer(Date.now() + 3 * UUR); $('dag').value = naarInvoer(Date.now()).slice(0, 10);
-  // link met een reis of een schip
+  // laatste invoer terugzetten (van, naar, rekenwijze, dag, tijdstip, gekozen vertrek, schip); een link met reisgegevens gaat
+  // voor op het bewaarde; een dag die voorbij is wordt vandaag, met een korte melding (gebruikersvragen 09-12-2026)
   const h = location.hash.slice(1);
   if (h.startsWith('schip=')) schipUitLink(h.slice(6));
-  let linkVertrek = null;
-  if (h.includes('van=')) {
-    const p = new URLSearchParams(h);
-    for (const k of ['van', 'naar']) if (p.get(k)) { if (p.get(k).startsWith('k:')) kaartPunt(p.get(k)); vulPlaatsKeuzes(); if (plaatsBijId(p.get(k))) $(k).value = p.get(k); }
-    $('modus').value = ['aankomst', 'vertrek'].includes(p.get('modus')) ? p.get('modus') : 'vensters';
-    if (p.get('t')) $('tijdstip').value = p.get('t');
-    if (p.get('dag')) $('dag').value = p.get('dag');
-    linkVertrek = uitInvoer(p.get('vertrek'));
-  }
+  const inv = herstelInvoer({ link: h.includes('van=') ? new URLSearchParams(h) : null, vorige: opslag.lees('reis', null), nu: Date.now() });
+  vulPlaatsKeuzes(); $('van').value = 'p:leuvehaven'; $('naar').value = 'p:gouda';   // standaard; een plek die niet meer bestaat valt hierop terug
+  zetReisInvoer(inv.bron === 'link' ? { ...inv, schip: null } : inv);
+  const linkVertrek = inv.modus === 'vensters' ? inv.vertrek : null;
+  if (inv.voorbij) melding($('reisMelding'), TAAL === 'nl' ? 'Datum van je vorige reis was voorbij; vandaag gekozen.' : 'The date of your previous trip had passed; today is chosen.', 'let');
   opslag.weg('speling');   // het vak Speling bruggen is vervallen (08-12-2026): schrikhoogte bij het schip
   EENHEID = opslag.lees('eenheid', 'kn') === 'kmh' ? 'kmh' : 'kn';
   $('brugBediening').checked = opslag.lees('zonderOpening', '') !== '1';
@@ -143,10 +162,13 @@ async function start() {
   toonSchip(); toonTab(tab);
   opslag.weg('prive'); // eigen stroomgegevens laden is vervallen (08-12-2026): oude opslag opruimen
   await ververs();
+  toonReizen(); toonInstalleer();
   if (S.omg) {
+    const vorigeMelding = inv.voorbij ? $('reisMelding').innerHTML : '';
     await bereken();
-    // gedeelde reis met een gekozen vertrektijd: dat venster (of die tijd) kiezen
-    if (linkVertrek && S.vensters) { const i = S.vensters.vensters.findIndex(v => v.van === linkVertrek); i >= 0 ? kiesVenster(i) : kiesVertrek(linkVertrek); }
+    // gedeelde of bewaarde reis met een gekozen vertrektijd: dat venster (eventueel met schuif), of die tijd
+    kiesBewaardVertrek(linkVertrek);
+    if (vorigeMelding && $('reisMelding').hidden) melding($('reisMelding'), vorigeMelding, 'let');
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

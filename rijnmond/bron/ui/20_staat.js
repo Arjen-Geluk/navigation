@@ -104,10 +104,7 @@ async function laadOmgeving({ voortgang } = {}) {
 
 
 KLOK_TEKEN = 'h';   // tijden op de pagina als "02h15" (verzoek Arjen 09-12-2026)
-// ---- tijd in invoervelden (lokale tijd Europe/Amsterdam) ----
-const naarInvoer = t => { const l = lokaal(t), z = n => String(n).padStart(2, '0'); return `${l.j}-${z(l.m)}-${z(l.d)}T${z(l.u)}:${z(l.min)}`; };
-const uitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], +m[4] * 60 + +m[5]) : null; };
-const datumUitInvoer = v => { const m = v?.match(/(\d+)-(\d+)-(\d+)/); return m ? lokaalNaarT(+m[1], +m[2], +m[3], 0) : null; };
+// tijd in invoervelden (naarInvoer, uitInvoer, datumUitInvoer): kern/75_reizen.js
 const dk = t => dagKlok(t, TAAL).replace(/ /g, '\u00a0').replace(/-/g, '\u2011');   // niet afbreken (verzoek Arjen 08-12-2026)
 const cm = m => Math.round(m * 100);
 const pauze = () => new Promise(r => setTimeout(r, 0));
@@ -136,4 +133,19 @@ function toonDataKnop() {
   k.textContent = vers ? tt('actueel') : '↻ ' + tt('verversKort');
   k.className = 'chip' + (vers ? '' : ' let');
   k.title = `${S.omg.uitCache ? tt('offline') + ' · ' : ''}${tt('gegevensVers')} ${dk(opg)} · model ${S.omg.rmm.analyse ? dk(Date.parse(S.omg.rmm.analyse)) : '–'}`;
+  // zonder internet (offline opgestart, ook als geïnstalleerde app): duidelijk zeggen hoe oud de gegevens zijn (09-12-2026)
+  const m = $('offlineMelding');
+  if (m) {
+    m.hidden = !S.omg.uitCache;
+    if (S.omg.uitCache) m.innerHTML = TAAL === 'nl'
+      ? `<b>Geen internet.</b> Gerekend met de laatst opgehaalde gegevens van ${dk(opg)} (${ouderdom(oud)} oud). Tik op <i>Ververs</i> zodra je weer verbinding hebt.`
+      : `<b>Offline.</b> Using the last data fetched on ${dk(opg)} (${ouderdom(oud)} old). Tap <i>Refresh</i> once you are back online.`;
+  }
+}
+// "25 min", "3 uur", "2 dagen"
+function ouderdom(ms) {
+  const m = Math.max(0, Math.round(ms / MIN)), nl = TAAL === 'nl';
+  if (m < 60) return `${m} min`;
+  if (m < 48 * 60) { const u = Math.round(m / 60); return nl ? `${u} uur` : `${u} ${u === 1 ? 'hour' : 'hours'}`; }
+  const d = Math.round(m / 1440); return nl ? `${d} dagen` : `${d} days`;
 }

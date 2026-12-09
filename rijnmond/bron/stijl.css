@@ -186,6 +186,10 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .wijsvelden label:not(.vink){flex:1 1 200px}
 .eigenlijst{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
 .eigenlijst input{flex:1 1 auto;min-width:0}
+/* Mijn reizen (09-12-2026): naam (te wijzigen), Openen en verwijderen op één regel, daaronder waarheen en wanneer */
+.reizenlijst{gap:12px}
+.reizenlijst li>.rij{flex-wrap:nowrap;gap:8px;margin-bottom:2px}
+.reizenlijst .voorbij{color:var(--warn)}
 .leaflet-tooltip.wijslabel{font:650 14px/1.3 system-ui,sans-serif;color:#0b2545;padding:4px 8px;border:2px solid #0b2545}
 /* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
 .veldgroep{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
@@ -295,5 +299,28 @@ footer{padding-bottom:24px}
   .regel .aan .heel{white-space:nowrap}   /* breekt tussen "aan 04h56" en "· 2u41", niet erin */   /* 375 px: "snelst" viel rechts buiten het kader (09-12-2026) */
 }
 @media print{header nav,.kopknoppen,footer .knop{display:none}}
+/* Afdrukken / PDF (09-12-2026): alleen het vak #afdruk, zwart op wit, compact op A4; zonder gekozen reis gewoon de pagina */
+.afdruk{display:none}
+@media print{
+  @page{margin:14mm 12mm}
+  body.afdrukken>*:not(#afdruk){display:none!important}
+  body.afdrukken{background:#fff;color:#000;font-size:11pt;line-height:1.35}
+  body.afdrukken #afdruk{display:block}
+  .afdruk h1{font-size:15pt;letter-spacing:0;text-transform:none;display:block;margin:0 0 2mm}
+  .afdruk h2{font-size:12pt;margin:5mm 0 2mm;border-bottom:1px solid #999;padding-bottom:1mm;break-after:avoid}
+  .afdruk .kop{margin:0 0 3mm}
+  .afdruk table{border-collapse:collapse;width:100%}
+  .afdruk th,.afdruk td{text-align:left;vertical-align:top;padding:1mm 2mm 1mm 0;border-bottom:1px solid #ddd}
+  .afdruk .afdrukvak th{width:22mm;font-weight:600}
+  .afdruk tr,.afdruk li{break-inside:avoid}
+  .afdruk .sub{color:#333;font-size:9.5pt}
+  .afdruk .tijdlijn{list-style:none;padding:0;margin:0}
+  .afdruk .tijdlijn li{display:flex;gap:3mm;padding:.8mm 0;border-bottom:1px solid #eee}
+  .afdruk .tijdlijn .tijd{min-width:13mm;font-weight:600}
+  .afdruk .st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .afdruk .st.groen{background:#1f8a5b}.afdruk .st.oranje{background:#d9861c}.afdruk .st.rood{background:#c23a2b}
+  .afdruk .stroompijl{color:#000;background:none;padding:0}
+  .afdruk a{color:#000;text-decoration:none}
+}
 /* brugkaart (08-12-2026): passagevenster op twee regels en eerstvolgende passage op één regel, ook op een telefoon van 375 px breed */
 .brugvenster{font-size:14px;margin-left:-6px;margin-right:-6px}

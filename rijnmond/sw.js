@@ -1,6 +1,6 @@
 // Service worker van Rijnmond Passage: werkt zonder internet (ONTWERP §8).
 // Pagina en modelgegevens: eerst het netwerk, anders de bewaarde versie. Kaarttegels: bewaarde versie eerst.
-const VERSIE = 'rijnmond-1.1-1';
+const VERSIE = 'rijnmond-1.5-1';
 const PAGINA = ['./', './index.html', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSIE).then(c => c.addAll(PAGINA)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

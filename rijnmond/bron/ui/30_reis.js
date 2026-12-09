@@ -60,7 +60,8 @@ async function bereken() {
   if (!r.van || !r.naar) { melding($('reisMelding'), TAAL === 'nl' ? 'Kies van en naar.' : 'Choose from and to.', 'fout'); return; }
   if (!schipCompleet(actiefSchip())) { melding($('reisMelding'), esc(TAAL === 'nl' ? `Vul eerst de gegevens van ${actiefSchip().naam} in (tabblad Schip).` : `First enter the details of ${actiefSchip().naam} (Vessel tab).`), 'let'); return; }
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
-  bewaarReis(r); onthoudRecent(r); S.snelDelta = 0;
+  S.nieuweDag = false;   // een nieuwe dag is gekozen (bewaarde reis met een datum die voorbij was)
+  bewaarReis({ vertrek: null }); onthoudRecent(r); S.snelDelta = 0;
   if (r.modus === 'aankomst') return berekenAankomst(r);
   if (r.modus === 'vertrek') return berekenVertrek(r);
   S.bezig = true;
@@ -254,7 +255,7 @@ function rekenGekozen() {
   $('planSchuifTerug').style.visibility = S.schuif ? 'visible' : 'hidden';   // ruimte blijft, de tekst verspringt niet
   $('snelTekst').textContent = snelheidTekst(rekenSchip().snelheid) + (S.snelDelta ? ` (${S.snelDelta > 0 ? '+' : '−'}${snelheidTekst(Math.abs(S.snelDelta))})` : '');
   toonUitkomst(hoofd, G0.laatste);
-  toonReisplan(); kaartRoute();
+  toonReisplan(); kaartRoute(); bewaarReis();
   if (S.route) haalWind(S.route);
 }
 // gemiddelde stroom langs de route in km/h (+ = mee, − = tegen)
@@ -390,8 +391,143 @@ async function haalWind(r) {
   } catch { /* zonder internet: geen wind */ }
 }
 
-// ---- reis bewaren en delen (in de link, alleen plaatsen en dag of tijd) ----
-function bewaarReis(r) { opslag.zet('reis', { van: r.vanId, naar: r.naarId, modus: r.modus }); }
+// ---- laatste invoer onthouden (gebruikersvragen 09-12-2026): van, naar, rekenwijze, dag en tijdstip, het gekozen vertrek
+// (venster plus schuif) en het schip, in 'rijnmond.reis'. Bij openen zet 90_start.js dit terug (herstelInvoer, kern). ----
+function huidigeReis() {
+  const modus = $('modus').value, deelId = id => id === 'hier' && S.hier ? kaartId(S.hier.ll) : id;   // "mijn locatie" als punt op de kaart
+  const vertrek = modus === 'vensters' && S.gekozen && S.route ? S.gekozen.basis + S.schuif * VERSCHUIF : null;
+  return { van: deelId($('van').value), naar: deelId($('naar').value), modus, dag: $('dag').value, tijdstip: $('tijdstip').value, vertrek, schip: SCHEPEN.actief };
+}
+function bewaarReis(extra = {}) { if (!S.herstellen) opslag.zet('reis', schoneReis({ ...huidigeReis(), ...extra })); }
+
+// de invoervelden vullen met een reis (laatste invoer of een bewaarde reis); false als een plaats niet meer bestaat
+function zetReisInvoer(r) {
+  if (r.schip && r.schip !== SCHEPEN.actief && SCHEPEN.lijst.some(s => s.id === r.schip)) { SCHEPEN.actief = r.schip; bewaarSchepen(); S.vensters = null; toonSchip(); }
+  for (const id of [r.van, r.naar]) if (id?.startsWith('k:')) kaartPunt(id);
+  vulPlaatsKeuzes();
+  for (const k of ['van', 'naar']) if (r[k] && plaatsBijId(r[k])) $(k).value = r[k];
+  $('modus').value = REIS_MODI.includes(r.modus) ? r.modus : 'vensters';
+  if (r.dag) $('dag').value = r.dag;
+  if (r.tijdstip) $('tijdstip').value = r.tijdstip;
+  toonModus(); toonDagKnoppen(); verbergStartPoort();
+  return !!(plaatsBijId(r.van) && plaatsBijId(r.naar));
+}
+// na het rekenen van de vensters: het bewaarde vertrek weer kiezen (een venster, of een venster plus schuif, of die tijd)
+function kiesBewaardVertrek(t) {
+  if (!t || t < Date.now() || !S.vensters) return;
+  const V = S.vensters.vensters, i = V.findIndex(v => v.van === t);
+  if (i >= 0) return kiesVenster(i);
+  const j = V.map((v, k) => ({ k, d: t - v.van })).filter(x => Math.abs(x.d) <= VERSCHUIF_MAX * VERSCHUIF && x.d % VERSCHUIF === 0)
+    .sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
+  if (j) { kiesVenster(j.k); schuifVertrek(j.d / VERSCHUIF); } else kiesVertrek(t);
+}
+
+// ---- Mijn reizen (tabblad Schip, bij Mijn plekken): bewaren, openen, naam wijzigen, verwijderen; alleen in deze browser ----
+let REIZEN = schoneReizen(opslag.lees('reizen', []));
+const bewaarReizen = () => opslag.zet('reizen', REIZEN);
+function bewaarMijnReis() {
+  const nl = TAAL === 'nl', r = huidigeReis();
+  if (!plaatsBijId(r.van) || !plaatsBijId(r.naar) || r.van === r.naar) { melding($('planMelding'), nl ? 'Kies eerst van en naar (tabblad Reis).' : 'First choose from and to (Trip tab).', 'let'); return; }
+  const b = maakBewaardeReis(r, Date.now(), reisNaam(plaatsBijId(r.van).naam, plaatsBijId(r.naar).naam));
+  REIZEN = reizenMet(REIZEN, b);
+  const ok = bewaarReizen(); toonReizen();
+  melding($('planMelding'), ok ? (nl ? 'Bewaard bij <b>Mijn reizen</b> (tabblad Schip), alleen in deze browser.' : 'Saved under <b>My trips</b> (Vessel tab), in this browser only.')
+    : (nl ? 'Bewaren lukt niet (privé-venster of opslag vol?).' : 'Could not save (private window or storage full?).'), ok ? 'ok' : 'let');
+}
+// "vertrekvensters rond wo 10-12, vertrek 14h30" / "vertrek op wo 10-12 14h30" / "aankomen vóór …"
+function reisWanneer(r) {
+  const nl = TAAL === 'nl';
+  if (r.modus === 'vensters') {
+    const d = datumUitInvoer(r.dag), zelfdeDag = r.vertrek && d != null && middernacht(r.vertrek) === d;
+    return `${nl ? 'vertrekvensters' : 'departure windows'} ${d != null ? dagDatum(d + 12 * UUR) : ''}${r.vertrek ? `, ${nl ? 'vertrek' : 'departure'} ${zelfdeDag ? klokH(r.vertrek) : dagH(r.vertrek)}` : ''}`;
+  }
+  const t = uitInvoer(r.tijdstip);
+  return `${r.modus === 'vertrek' ? tt('modusVertrek').toLowerCase() : tt('modusAankomst').toLowerCase()} ${t != null ? dagH(t) : ''}`;
+}
+function toonReizen() {
+  const nl = TAAL === 'nl', nu = Date.now();
+  $('reizenPaneel').hidden = !REIZEN.length;
+  $('reizenLijst').innerHTML = REIZEN.map(r => {
+    const schip = SCHEPEN.lijst.find(s => s.id === r.schip), voorbij = reisVoorbij(r, nu);
+    const plaatsen = [r.van, r.naar].map(id => plaatsBijId(id)?.naam || (nl ? 'plek bestaat niet meer' : 'place no longer exists')).join(' → ');
+    return `<li><div class="rij"><input type="text" maxlength="60" value="${esc(r.naam)}" data-reis="${r.id}" aria-label="${nl ? 'naam van de reis' : 'trip name'}">
+      <button type="button" class="knop klein" data-reisopen="${r.id}">${nl ? 'Openen' : 'Open'}</button>
+      <button type="button" class="knop stil klein ikoon" data-reisweg="${r.id}" data-tl="verwijder" aria-label="${esc(tt('verwijder'))}" title="${esc(tt('verwijder'))}">🗑</button></div>
+      <div class="sub">${esc(plaatsen)} · ${esc(reisWanneer(r))}${schip ? ` · ${esc(schip.naam)}` : ''}${voorbij ? ` · <b class="voorbij">${nl ? 'datum voorbij' : 'date passed'}</b>` : ''}</div></li>`;
+  }).join('');
+  $('reizenLijst').querySelectorAll('[data-reis]').forEach(i => i.onchange = () => { REIZEN = reizenHernoemd(REIZEN, i.dataset.reis, i.value); bewaarReizen(); });
+  $('reizenLijst').querySelectorAll('[data-reisopen]').forEach(b => b.onclick = () => openReis(b.dataset.reisopen));
+  $('reizenLijst').querySelectorAll('[data-reisweg]').forEach(b => b.onclick = () => {
+    const r = REIZEN.find(x => x.id === b.dataset.reisweg); if (!r || !confirm((nl ? 'Verwijderen: ' : 'Delete: ') + r.naam + '?')) return;
+    REIZEN = reizenZonder(REIZEN, r.id); bewaarReizen(); toonReizen();
+  });
+}
+// openen: alles terugzetten en opnieuw rekenen. Is de datum voorbij (een vaste route die je vaker vaart), dan staat de
+// dag op vandaag en kiest de schipper een nieuwe dag; de tool rekent zodra die gekozen is.
+async function openReis(id) {
+  const b = REIZEN.find(x => x.id === id); if (!b) return;
+  const nl = TAAL === 'nl', voorbij = reisVoorbij(b, Date.now()), r = voorbij ? { ...reisOpDag(b, Date.now()), vertrek: null } : b;
+  const ok = zetReisInvoer(r);
+  toonTab('reis'); scrollTo(0, 0);
+  if (!ok) { melding($('reisMelding'), nl ? 'Een plek van deze reis bestaat niet meer in deze browser: kies van en naar opnieuw.' : 'A place of this trip no longer exists in this browser: choose from and to again.', 'let'); return; }
+  if (voorbij) {
+    S.nieuweDag = true;
+    const veld = r.modus === 'vensters' ? $('dag') : $('tijdstip'), was = reisDag(b);
+    melding($('reisMelding'), nl ? `<b>${esc(b.naam)}</b> was voor ${esc(dagDatum(was + 12 * UUR))}, die datum is voorbij. Kies een nieuwe ${r.modus === 'vensters' ? 'dag' : 'dag en tijd'}; de tool rekent dan meteen.`
+      : `<b>${esc(b.naam)}</b> was for ${esc(dagDatum(was + 12 * UUR))}, which has passed. Choose a new ${r.modus === 'vensters' ? 'day' : 'day and time'}; the tool then calculates.`, 'let');
+    veld.focus(); try { veld.showPicker?.(); } catch { /* niet overal toegestaan */ }
+    return;
+  }
+  melding($('reisMelding'), '');
+  await bereken();
+  if (b.modus === 'vensters') kiesBewaardVertrek(b.vertrek);
+}
+
+// ---- afdrukken of PDF (gebruikersvragen 09-12-2026): een printvriendelijk reisplan via window.print() en de print-stylesheet.
+// Het vak #afdruk wordt vlak voor het afdrukken gevuld; met body.afdrukken toont de print-stylesheet alleen dat vak. ----
+function vulAfdruk() {
+  const h = S.route, el = $('afdruk');
+  if (!h || !S.omg) { el.innerHTML = ''; document.body.classList.remove('afdrukken'); return false; }
+  const nl = TAAL === 'nl', s = actiefSchip(), rs = rekenSchip(), o = S.omg, b = G.netwerk.bron;
+  const rel = S.relevant || { tonen: [], verborgen: [] };
+  const rij = (l, w) => `<tr><th>${esc(l)}</th><td>${w}</td></tr>`;
+  const kw = rel.tonen.map(g => {
+    const aanvraag = g.status === 'opening' && g.voormelding?.min ? `; ${tt('aanvragen')} ${aanvraagKlok(g)}` : g.status === 'opening' && g.voormelding?.afroep ? `; ${nl ? 'alleen op afroep' : 'on request only'}` : '';
+    return `<tr><td class="num">${klokH(g.tAan)}</td><td><b>${esc(g.naam)}</b></td><td>${esc(regelTekst(g) + aanvraag)}</td><td>${contact(g).replace(/<[^>]+>/g, '')}</td></tr>`;
+  }).join('');
+  const waarschuwing = $('waarschuwingPaneel').hidden ? '' : $('waarschuwingen').innerHTML;
+  el.innerHTML = `<h1>${esc(tt('titel'))} – ${esc(tt('tijdlijn'))}</h1>
+    <p class="kop"><b>${esc(plaatsBijId($('van').value)?.naam || '')} → ${esc(plaatsBijId($('naar').value)?.naam || '')}</b> · ${esc(s.naam)}, ${tt('hoogteSchip')} ${komma(rs.hoogte, 2)} m, ${snelheidTekst(rs.snelheid)}${rs.schrik ? `, ${nl ? 'met schrikhoogte' : 'with safety clearance'}` : ''}${rs.zonderOpening ? `, ${nl ? 'zonder brugbediening' : 'without bridge operation'}` : ''}</p>
+    <table class="afdrukvak">
+      ${rij(tt('vertrek'), `<b>${dk(h.vertrek)}</b>${hwHvH(h.vertrek) ? ` · ${esc(hwHvH(h.vertrek))}` : ''}`)}
+      ${rij(tt('aankomst'), `<b>${dk(h.aankomst)}</b>`)}
+      ${rij(tt('reistijd'), `${duurTekst(h.reistijd)}${h.wacht > 0 ? ` (${nl ? 'waarvan wachten' : 'incl. waiting'} ${duurTekst(h.wacht)})` : ''}`)}
+      ${rij(tt('afstand'), `${komma(h.afstand / 1000, 1)} km · ${komma(h.afstand / 1852, 1)} NM`)}
+      ${rij(tt('via'), esc(h.via.join(' → ')))}
+    </table>
+    <h2>${esc(tt('bruggenSluizen'))}</h2>
+    ${kw ? `<table class="afdruklijst">${kw}</table>` : `<p>${nl ? 'Geen bruggen met een opening of krappe speling, en geen sluizen.' : 'No bridges needing an opening or with tight clearance, and no locks.'}</p>`}
+    ${rel.verborgen.length ? `<p class="sub">${esc(verborgenTekst(rel.verborgen.filter(g => g.soort === 'brug' && g.regel.reden !== 'sluis').length))}</p>` : ''}
+    <h2>${nl ? 'Verloop' : 'Timeline'}</h2>
+    <ol class="tijdlijn">${$('tijdlijn').innerHTML}</ol>
+    ${waarschuwing ? `<h2>${esc(tt('waarschuwingen'))}</h2><ul>${waarschuwing}</ul>` : ''}
+    <h2>${nl ? 'Gegevens en bronnen' : 'Data and sources'}</h2>
+    <ul class="sub">
+      <li>${nl ? 'Waterstanden' : 'Water levels'}: Rijkswaterstaat (Waterinfo), ${nl ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</li>
+      <li>${nl ? 'Stroom en waterstand (model)' : 'Current and level (model)'}: ${o.rmm.analyse ? `RWS RMM (Matroos), run ${dk(Date.parse(o.rmm.analyse))}${isFinite(o.rmm.tot) ? `, ${nl ? 'tot' : 'until'} ${dk(o.rmm.tot)}` : ''}` : (nl ? 'niet beschikbaar' : 'not available')}${G.atlas ? `; ${nl ? 'daarna de stroomatlas' : 'after that the current atlas'}` : ''}</li>
+      <li>${nl ? 'Vaarwegen, bruggen, sluizen en bedientijden' : 'Fairways, bridges, locks and operating times'}: vaarweginformatie.nl, ${nl ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</li>
+      ${S.wind ? `<li>Wind: Open-Meteo, ${dk(S.wind.opgehaald)}</li>` : ''}
+      <li>${nl ? 'Afgedrukt' : 'Printed'} ${dk(Date.now())} · ${esc(tt('titel'))} v${TOOL.versie} · ${esc(location.href.split('#')[0])}</li>
+    </ul>
+    <p class="sub">${esc(document.querySelector('[data-t="disclaimer"]')?.textContent || '')}</p>`;
+  document.body.classList.add('afdrukken');
+  return true;
+}
+function afdrukken() {
+  if (!vulAfdruk()) { melding($('planMelding'), TAAL === 'nl' ? 'Kies eerst een reis en een vertrek.' : 'First choose a trip and a departure.', 'let'); return; }
+  window.print();
+}
+addEventListener('beforeprint', vulAfdruk);   // ook bij Ctrl+P of het menu van de browser
 function deelReisLink() {
   const r = reisInvoer(), u = new URL(location.href);
   // een eigen plek bestaat alleen in deze browser: in de link als punt op de kaart
