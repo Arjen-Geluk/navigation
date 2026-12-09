@@ -24,7 +24,7 @@ async function haalOp() {
 
 function koppel() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => toonTab(b.dataset.tab));
-  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) toonBronnen(); };
+  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); toonSchip(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) toonBronnen(); };
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
   // legenda op de kaart → de uitleg over de kaart (09-12-2026)
@@ -80,14 +80,13 @@ function koppel() {
   // bewaarde reis met een datum die voorbij was: zodra de nieuwe dag (of tijd) gekozen is, meteen rekenen
   $('tijdstip').addEventListener('change', () => { if (S.nieuweDag) bereken(); });
   $('deelReis').onclick = () => deel(deelReisLink(), tt('titel'), reisTekst());
-  $('schipKeuze').onchange = () => { SCHEPEN.actief = $('schipKeuze').value; bewaarSchepen(); toonSchip(); S.vensters = null; };
+  $('schipKeuze').onchange = kiesSchipUitLijst;
+  $('schipVerberg').onclick = verbergSchip;
+  $('meePlekken').onchange = toonMeenemen; $('meeReizen').onchange = toonMeenemen;
+  $('meeDeel').onclick = () => deel(meeneemLink(), tt('titel'), TAAL === 'nl' ? 'Mijn schepen voor Rijnmond Passage (open de link op het andere apparaat)' : 'My vessels for Rijnmond Passage (open the link on the other device)');
   $('schipNieuw').onclick = () => { const s = { ...standaardSchip(), naam: TAAL === 'nl' ? 'Nieuw schip' : 'New vessel' }; SCHEPEN.lijst.push(s); SCHEPEN.actief = s.id; bewaarSchepen(); toonSchip(); $('sNaam').focus(); };
   $('schipHernoem').onclick = () => { S.naamOpen = !S.naamOpen; toonSchip(); if (S.naamOpen) $('sNaam').focus(); };
-  $('schipWeg').onclick = () => {
-    if (SCHEPEN.lijst.length < 2) return;
-    if (!confirm((TAAL === 'nl' ? 'Verwijderen: ' : 'Delete: ') + actiefSchip().naam + '?')) return;
-    SCHEPEN.lijst = SCHEPEN.lijst.filter(s => s.id !== SCHEPEN.actief); SCHEPEN.actief = SCHEPEN.lijst[0].id; bewaarSchepen(); toonSchip();
-  };
+  $('schipWeg').onclick = verwijderSchip;
   $('schipBewaar').onclick = bewaarSchip;
 
   $('reisGestreken').onchange = () => {
@@ -168,6 +167,9 @@ async function start() {
   // voor op het bewaarde; een dag die voorbij is wordt vandaag, met een korte melding (gebruikersvragen 09-12-2026)
   const h = location.hash.slice(1);
   if (h.startsWith('schip=')) schipUitLink(h.slice(6));
+  // meeneemlink (#mee=…): schepen, plekken en reizen van een ander apparaat overnemen; daarna de link uit de adresbalk
+  const meeMelding = h.startsWith('mee=') ? neemMeeUitLink(h.slice(4)) : null;
+  if (h.startsWith('mee=')) history.replaceState(null, '', location.pathname + '#schip');
   const inv = herstelInvoer({ link: h.includes('van=') ? new URLSearchParams(h) : null, vorige: opslag.lees('reis', null), nu: Date.now() });
   vulPlaatsKeuzes(); $('van').value = 'p:leuvehaven'; $('naar').value = 'p:gouda';   // standaard; een plek die niet meer bestaat valt hierop terug
   // het schip niet uit de laatste invoer: het laatst gekozen schip wordt al apart bewaard (een later gekozen schip sprong
@@ -179,11 +181,12 @@ async function start() {
   EENHEID = opslag.lees('eenheid', 'kn') === 'kmh' ? 'kmh' : 'kn';
   $('brugBediening').checked = opslag.lees('zonderOpening', '') !== '1';
   toonModus(); toonDagKnoppen();
-  const tab = h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
+  const tab = h.startsWith('mee=') ? 'schip' : h === 'vertrek' ? 'plan' : ['reis', 'plan', 'kaart', 'schip', 'bronnen'].includes(h) ? h : 'reis';   // oude link #vertrek → Reisplan
   toonSchip(); toonTab(tab);
   opslag.weg('prive'); // eigen stroomgegevens laden is vervallen (08-12-2026): oude opslag opruimen
   await ververs();
   toonReizen(); toonInstalleer();
+  if (meeMelding) melding($('meeMelding'), esc(meeMelding), 'ok');
   if (S.omg) {
     const vorigeMelding = inv.voorbij ? $('reisMelding').innerHTML : '';
     await bereken();

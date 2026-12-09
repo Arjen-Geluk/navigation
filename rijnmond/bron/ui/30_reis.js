@@ -430,7 +430,7 @@ function bewaarMijnReis() {
   if (!plaatsBijId(r.van) || !plaatsBijId(r.naar) || r.van === r.naar) { melding($('planMelding'), nl ? 'Kies eerst van en naar (tabblad Reis).' : 'First choose from and to (Trip tab).', 'let'); return; }
   const b = maakBewaardeReis(r, Date.now(), reisNaam(plaatsBijId(r.van).naam, plaatsBijId(r.naar).naam));
   REIZEN = reizenMet(REIZEN, b);
-  const ok = bewaarReizen(); toonReizen();
+  const ok = bewaarReizen(); toonReizen(); toonMeenemen();
   melding($('planMelding'), ok ? (nl ? 'Bewaard bij <b>Mijn reizen</b> (tabblad Schip), alleen in deze browser.' : 'Saved under <b>My trips</b> (Vessel tab), in this browser only.')
     : (nl ? 'Bewaren lukt niet (privé-venster of opslag vol?).' : 'Could not save (private window or storage full?).'), ok ? 'ok' : 'let');
 }
@@ -459,7 +459,7 @@ function toonReizen() {
   $('reizenLijst').querySelectorAll('[data-reisopen]').forEach(b => b.onclick = () => openReis(b.dataset.reisopen));
   $('reizenLijst').querySelectorAll('[data-reisweg]').forEach(b => b.onclick = () => {
     const r = REIZEN.find(x => x.id === b.dataset.reisweg); if (!r || !confirm((nl ? 'Verwijderen: ' : 'Delete: ') + r.naam + '?')) return;
-    REIZEN = reizenZonder(REIZEN, r.id); bewaarReizen(); toonReizen();
+    REIZEN = reizenZonder(REIZEN, r.id); bewaarReizen(); toonReizen(); toonMeenemen();
   });
 }
 // openen: alles terugzetten en opnieuw rekenen. Is de datum voorbij (een vaste route die je vaker vaart), dan staat de

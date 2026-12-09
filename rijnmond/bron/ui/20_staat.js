@@ -52,6 +52,9 @@ if (!SCHEPEN?.lijst?.length) SCHEPEN = { actief: null, lijst: [standaardSchip()]
 // bekende schepen (gegevens/schepen.json, 07-12-2026): staan al in de lijst; ontbrekende gegevens vult de schipper zelf in
 // (alleen in deze browser). Eigen invoer gaat voor; lege velden worden aangevuld uit de lijst.
 const zelfdeNaam = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+// opnieuw bepalen wat uit de lijst komt: een schip dat er niet meer in staat (zoals de eigen schepen van Arjen, 09-12-2026)
+// wordt eigen invoer en houdt zijn gegevens
+for (const s of SCHEPEN.lijst) delete s.bekend;
 for (const b of G.bekendeSchepen || []) {
   let s = SCHEPEN.lijst.find(x => zelfdeNaam(x.naam, b.naam));
   if (!s) { s = { id: 'b:' + b.naam, naam: b.naam, hoogte: null, gestreken: null, diepgang: null, snelheid: null, eenheid: 'kn', lengte: null, breedte: null, thuis: 'p:leuvehaven', metGestreken: false }; SCHEPEN.lijst.push(s); }
@@ -59,6 +62,8 @@ for (const b of G.bekendeSchepen || []) {
   for (const k of ['hoogte', 'gestreken', 'diepgang', 'snelheid', 'lengte', 'breedte']) if (s[k] == null && b[k] != null) s[k] = b[k];
 }
 if (!SCHEPEN.lijst.some(s => s.id === SCHEPEN.actief)) SCHEPEN.actief = SCHEPEN.lijst[0].id;   // het laatst gekozen schip blijft gekozen
+// Mijn schepen (09-12-2026): een schip uit de lijst dat al gekozen is of gegevens heeft, hoort bij Mijn schepen
+for (const s of SCHEPEN.lijst) if (s.bekend && s.gebruikt == null) s.gebruikt = s.id === SCHEPEN.actief || (s.hoogte > 0 && s.diepgang > 0 && s.snelheid > 0);
 const actiefSchip = () => SCHEPEN.lijst.find(s => s.id === SCHEPEN.actief);
 const bewaarSchepen = () => opslag.zet('schepen', SCHEPEN);
 // genoeg gegevens om te rekenen: doorvaarthoogte, diepgang en snelheid

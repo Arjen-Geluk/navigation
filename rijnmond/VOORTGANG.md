@@ -37,6 +37,14 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 09-12-2026: **versie 1.6: Mijn schepen en Op een ander apparaat** (besluit Arjen). De schepenlijst toont bovenaan
+  *Mijn schepen* (zelf toegevoegd, gekozen of ingevuld); de rest van de lijst achter *Ander schip kiezen…*. Een schip uit de
+  lijst kan *Uit mijn lijst* (verbergen, terug te zetten onderaan de lijst). Nieuw paneel *Op een ander apparaat* (Schip):
+  één link (`#mee=…`) met Mijn schepen en desgewenst Mijn plekken en Mijn reizen; openen vraagt eerst, zelfde naam wordt
+  bijgewerkt. Alles in de link, niets via een server; geen QR-code (de link wordt met reizen te lang). Regels in
+  `kern/76_schepen.js`, tests 42–44. De eigen schepen van Arjen staan niet meer in `gegevens/schepen.json`: wie ze al had,
+  houdt ze als eigen invoer met gegevens; naar een ander apparaat of naar een opvarende met de meeneemlink. Uitleg: nieuw blok
+  *Mijn schepen en een ander apparaat*.
 - 09-12-2026: **tijdelijk nieuwsvak** (verzoek Arjen) bovenaan Reis, tot en met 23-12-2026, voor iedereen: "Nieuw in versie
   1.5, dankzij de vragen en tips van de Damsterdiep: …" met een link naar de Uitleg (men ziet dat meedenken effect heeft en
   wie er meedenken; geen persoonsnaam). Met de Damsterdiep als gekozen schip eerst "Dank je wel, Damsterdiep!". Weg te
@@ -122,7 +130,7 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - 09-12-2026: **termen** (Arjen): het vinkje heet "Zonder brugbediening" (was "Zonder brugopening"; bediening is de term
   van vaarweginformatie.nl), het vinkje voor de schrikhoogte heet alleen "Schrikhoogte". De melding "geen route" op het
   Reisplan zegt erbij als er zonder brugbediening is gerekend.
-- 09-12-2026: **reisplan valt niet meer leeg weg** (melding Arjen: Poolster, schrikhoogte getij 30 cm, zonder
+- 09-12-2026: **reisplan valt niet meer leeg weg** (melding Arjen: eigen schip, schrikhoogte getij 30 cm, zonder
   brugopening, venster 01:30; na +30 min was het reisplan leeg). Bij het verschoven vertrek past de Nieuwe Leuvebrug niet
   meer, dus is er geen route; het tabblad Reisplan zegt nu "Geen route bij vertrek …", welke brug niet past met
   "eerstvolgende passage om …", en verwijst naar de schuif of terug naar het venster (`geenRouteHtml`).
@@ -292,7 +300,7 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
   vooraf, voor 16:00", "voorafgaande werkdag tussen 09:00-16:00"; zinnen over bijzondere transporten tellen niet. 135 van de
   338 bediende objecten hebben nu een termijn (was 94). Het aanvraagmoment staat met datum als het op een andere dag valt;
   bij een termijn van een dag of meer, of als het moment al voorbij is, een melding bij de waarschuwingen. Test 22.
-- 08-12-2026: schepen in de lijst: Poolster en Balu bovenaan, de rest op alfabet (ook als de browser een oudere volgorde
+- 08-12-2026: schepen in de lijst: de eigen schepen bovenaan, de rest op alfabet (ook als de browser een oudere volgorde
   bewaarde). Terugknop, NL/EN en Thema op één rij in de kopbalk, ook op de telefoon (scheelt schermhoogte).
 - 08-12-2026: **eigen stroomgegevens laden** vervallen (verzoek Arjen): paneel op Schip, chip in de kopbalk en vermelding bij
   de bronnen weg; oude opslag wordt opgeruimd. `70_prive.js` blijft voor beheer en tests, niet meer in de pagina. Stremmingen
@@ -314,8 +322,8 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - 07-12-2026: vak *Vertrek eerder of later* (Reisplan) met vaste velden: vertrek, aankomst, reistijd, stroom gemiddeld (km/h mee/
   tegen), t.o.v. HW HvH; eronder steeds één regel met het verschil t.o.v. het venster (eerder/later, sneller/langzamer,
   km/h meer/minder mee). Zonder de RWS-verwachting van het HW. De knop *terug naar het venster* houdt zijn plek, zodat
-  niets verspringt. Schepenlijst: Poolster doorvaarthoogte 4,40 m, diepgang Poolster en Balu 1,20 m (opgave Arjen).
-- 07-12-2026: maten van Poolster en Balu (doorvaarthoogte, lengte, breedte, snelheid) in `gegevens/schepen.json` (akkoord Arjen
+  niets verspringt. Schepenlijst: maten van de eigen schepen aangevuld (opgave Arjen).
+- 07-12-2026: maten van de eigen schepen (doorvaarthoogte, lengte, breedte, snelheid) in `gegevens/schepen.json` (akkoord Arjen
   07-12-2026); geen thuishaven of opmerkingen. Diepgang nog onbekend: in de pagina nog "gegevens invullen".
 - 07-12-2026: **schepen in de lijst en Vertrektijden naar het Reisplan** (verzoek Arjen 07-12-2026), branch `rijnmond-schepen`:
   - `gegevens/schepen.json` (formaat `rijnmond-schepen/1`): 13 bekende schepen, alleen namen; velden voor doorvaarthoogte,
