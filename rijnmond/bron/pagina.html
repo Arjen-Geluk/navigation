@@ -41,6 +41,7 @@
   <!-- ======== startscherm ======== -->
   <section class="tab" id="tab-reis">
     <div class="paneel">
+      <div class="melding let" id="offlineMelding" hidden></div>
       <h2 data-t="waarheen">Waarheen?</h2>
       <!-- compact (09-12-2026): snelkeuzes, van/naar met speldje en wisselknop, schakelaars op één regel, rekenregel;
            de vensters staan zo snel mogelijk in beeld -->
@@ -104,7 +105,9 @@
     </div>
     <div class="paneel">
       <h2 data-t="tijdlijn">Reisplan</h2>
-      <div class="rij"><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button></div>
+      <!-- bewaren, delen, agenda, afdrukken (gebruikersvragen 09-12-2026) -->
+      <div class="rij"><button type="button" class="knop klein" id="bewaarReis" data-t="bewaarReis">Bewaar reis</button><button type="button" class="knop stil klein" id="deelReis" data-t="deelReis">Reis delen</button><button type="button" class="knop stil klein" id="agenda" data-t="agenda">Herinnering in agenda (.ics)</button><button type="button" class="knop stil klein" id="afdrukReis" data-t="afdrukReis">Afdrukken / PDF</button></div>
+      <div class="melding" id="planMelding" hidden></div>
       <ol class="tijdlijn" id="tijdlijn"></ol>
     </div>
   </section>
@@ -159,6 +162,11 @@
       <p class="sub" data-t="schipPrivacy">Je schip wordt alleen in deze browser bewaard en nergens heen gestuurd. Diepgang telt alleen in de Biesbosch. Lengte en breedte tellen bij sluizen (kolkmaat) en brugopeningen.</p>
       <div class="rij"><button type="button" class="knop stil klein" id="schipDeel" data-t="deelSchip">Deellink maken</button><span class="sub" id="deelUitleg"></span></div>
     </div>
+    <div class="paneel" id="reizenPaneel" hidden>
+      <h2 data-t="mijnReizen">Mijn reizen</h2>
+      <p class="sub" data-t="mijnReizenUitleg">Reizen die je met Bewaar reis (Reisplan) hebt bewaard, alleen in deze browser. Openen zet alles terug en rekent opnieuw; is de datum voorbij, dan kies je een nieuwe dag.</p>
+      <ul class="eigenlijst reizenlijst" id="reizenLijst"></ul>
+    </div>
     <div class="paneel" id="eigenPaneel" hidden>
       <h2 data-t="mijnPlekken">Mijn plekken</h2>
       <p class="sub" data-t="mijnPlekkenUitleg">Plekken die je op de kaart hebt aangetikt en bewaard, alleen in deze browser. Ze staan bij Van, Naar en Thuishaven.</p>
@@ -194,6 +202,8 @@
 </main>
 <footer><p class="sub" data-t="disclaimer">Hulpmiddel voor de voorbereiding, geen navigatiemiddel: de officiële berichten aan de scheepvaart, de marifoon, de bediening en de kaart gaan altijd voor. Zonder schrikhoogte is de marge onder bruggen 0: de getoonde ruimte is wat er overblijft, de schipper beslist.</p>
   <p class="sub">© Arjen Geluk · Licentie CC BY-NC-ND 4.0 · <span data-t="bronvermelding">Gegevens: Rijkswaterstaat (Waterinfo, Matroos, vaarweginformatie.nl), Open-Meteo, kaart © Esri</span></p></footer>
+<!-- afdrukken of PDF: wordt vlak voor het afdrukken gevuld (30_reis.js, vulAfdruk); op het scherm onzichtbaar -->
+<div id="afdruk" class="afdruk" aria-hidden="true"></div>
 <script type="application/json" id="gegevens">/*@@GEGEVENS@@*/</script>
 <script>
 /*@@LEAFLET_JS@@*/
