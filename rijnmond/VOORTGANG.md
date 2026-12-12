@@ -1,7 +1,7 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
-12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
+12-12-2026 (avond): **versie 1.8** (besluit Arjen; eerst als uitbreiding van 1.7 gebouwd): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
 beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 73 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
 - **RWS-verwachting en daarna de stroomatlas** (236 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
@@ -51,6 +51,8 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **versie 1.8** (besluit Arjen): alles van 12-12 na 1.7 (heel Nederland, stroom bovenrivieren, kaartje met de dekking, aansluitende stroom, getij
+  2027, getij kiezen op de kaart). Nieuwsvak met 1.8 bovenaan, ook voor wie 1.7 had weggeklikt; *Hoe werkt het?* opent het kaartje op Uitleg.
 - 12-12-2026: **kiezen welk getij de kaart toont** (verzoek Arjen): in de stand Stroomatlas opent een tik op de tijd een venster met *Reis* (HW HvH bij het
   vertrek), *Vandaag* en *Op datum* (kalender): het eerste HW HvH van die dag (tot en met het laatste getij
   van RWS). De tik ging eerst naar nu. Doorstappen voorbij het geladen getij laadt de volgende maand bij. Test 58. Knop *Stroomatlas* weer op
