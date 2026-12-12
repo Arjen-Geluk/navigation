@@ -51,6 +51,8 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **Uitleg aangevuld** (vraag Arjen): havens, sluizen en kanalen zonder rivierstroom, korte stukken met de stroom van het vak ernaast,
+  waar nog stroom ontbreekt, stadshavens alleen ter indicatie. **Lessen vastgelegd**: VIN in `docs/VAARWEGEN_VIN.md`, algemeen in de root-`CLAUDE.md`.
 - 12-12-2026: **stroom sluit aan op doorlopende vaarwegen, en weg uit havens** (verzoek Arjen). Opgelost in `maak_netwerk.mjs`; het netwerk is
   opnieuw gemaakt uit dezelfde VIN-gegevens (zonder de wijziging was de uitvoer exact gelijk, dus alleen de stroom verandert).
   - *Hollandsch Diep en Haringvliet*: de rekenpunten per geul (`HD_990.00_l`, `_r`, `_m`) werden niet herkend, en de vaargeul ligt soms meer

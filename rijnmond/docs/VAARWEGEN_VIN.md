@@ -96,7 +96,8 @@ De pagina leest het netwerk als `gegevens/netwerk.json`. Bij een wijziging: `npm
 
 1. `node beheer/haal_vin.mjs --nederland`
 2. `node beheer/maak_netwerk.mjs --nederland`, dan het resultaat naar `gegevens/netwerk.json` kopiëren
-3. Tests en privacycontrole draaien. Blijft een test rood, dan verschilt de nieuwe geogeneratie in een
+3. `npm run rmm` en `npm run bouw`: de modelrun bevat alleen de rekenpunten die het netwerk gebruikt
+4. Tests en privacycontrole draaien. Blijft een test rood, dan verschilt de nieuwe geogeneratie in een
    verwacht punt; eerst de oorzaak zoeken voordat je publiceert.
 
 Een ververs-workflow in `.github/workflows/` is nog niet gebouwd (het ophalen vraagt geen sleutel, maar de
@@ -116,6 +117,12 @@ pagina blijft statisch tot de workflow er is).
   een route daar alleen een afstandsberekening met vaarsnelheid.
 - **Namen zijn niet uniek.** Eén vaarweg heeft vaak meerdere vakken met dezelfde naam. Groepeer op naam met
   de dichtstbijzijnde tak per naam als je één keuze per vaarweg wilt tonen.
+- **Een naam zegt niet genoeg.** Zoek op hele woorden: "Waal" vindt anders ook de Spiegelwaal, "Amer" ook de Amertak. Spelling
+  verschilt per bron (Hollandsche / Hollandse IJssel, Neder-Rijn / Nederrijn).
+- **Dichtbij is niet hetzelfde water.** Koppel je andere gegevens (stroom, waterstand) op afstand, sluit dan havens, voorhavens,
+  kanalen en dode armen uit: die liggen vaak evenwijdig vlak naast de rivier.
+- **Eerst namaken, dan wijzigen.** Draai het bouwscript ongewijzigd op de bewaarde ruwe gegevens en vergelijk met het bestaande
+  netwerk. Is dat gelijk, dan komt elk verschil daarna van je wijziging (zo gedaan op 12-12-2026).
 
 ## 8. Licentie en privacy
 
@@ -124,6 +131,21 @@ De gegevens bevatten geen persoonsgegevens, behalve zakelijke telefoonnummers va
 in de ruwe data, niet in de publieke pagina, tenzij ze in de bedientijden voorkomen.
 
 ## 9. Hergebruik voor andere tools
+
+Geteld in geogeneratie 5024, met ruime kaders waar ook vasteland in valt:
+
+| | Waddengebied en omgeving | IJsselmeergebied en omgeving |
+|---|---|---|
+| Sluizen | 96 | 64 |
+| Bruggen | 1285 | 561 |
+| Jachthavens | 211 | 244 |
+| Vaarwegdiepten | 279 | 229 |
+
+- **Getijkaart:** havens en sluizen met bedientijden (Lorentzsluizen, Harlingen). De diepte op het wad blijft uit de eigen bodemkaart komen.
+- **Wedstrijden:** ligging, kolkmaten en bedientijden van sluizen (Krabbersgat, Houtrib). Finishlijnen en havenlichten blijven uit
+  het reglement, de IENC en de betonning komen.
+- **Polartool:** niets. Dit zijn mogelijkheden, nog geen plannen.
+
 
 - De **ophaal- en bouwscripts** zijn los te gebruiken: kopieer `beheer/lib/net.mjs`, `haal_vin.mjs` en
   `maak_netwerk.mjs`, en wijzig `KADER` en de uitvoer.
