@@ -4,6 +4,7 @@
 // is. Alleen langs de vaarwegen: de atlas kent de stroom alleen langs de rivieras.
 const SL = { canvas: null, ctx: null, banen: null, deeltjes: [], kn: null, tKn: null, raf: 0, vorige: 0, zicht: null };
 const SL_BREED = 110;        // m: lijntjes liggen tot zo ver naast de rivieras (en minstens 5 px)
+const AANSLUIT_MAX = 1800;   // m: zo ver mag een uiteinde worden doorgetrokken tot de volgende rivier
 const SL_SMAL = 20;          // m: in de stadshavens
 const SL_PX_PER_KN = 40;     // px per seconde per knoop op het scherm (recht evenredig: 2 kn loopt twee keer zo snel als 1 kn)
 const SL_PX_PER_LIJN = 22;   // px rivier in beeld per lijntje (zo blijft het bij elke zoom even dicht)
@@ -25,6 +26,20 @@ function stroomBanen() {
       if (!baan || d > 2500) { baan = { pt: [], s: [] }; SL.banen.push(baan); }
       baan.s.push(baan.pt.length ? baan.s[baan.s.length - 1] + d : 0); baan.pt.push(x);
     }
+  }
+  // elke rivier is een eigen reeks rekenpunten; trek de uiteinden door tot de rivier waar hij op uitkomt, zodat de lijntjes bij een
+  // splitsing op elkaar aansluiten (vraag Arjen 12-12-2026), met de stroom van het laatste eigen punt
+  const rivieren = SL.banen.filter(b => b.pt.length > 1).map(b => ({ b, xy: b.pt.map(x => x.xy) }));
+  for (const { b, xy } of rivieren) for (const begin of [true, false]) {
+    const e = begin ? xy[0] : xy[xy.length - 1], v = begin ? xy[1] : xy[xy.length - 2]; let best = null;
+    for (const r of rivieren) if (r.b !== b) for (let i = 1; i < r.xy.length; i++) {
+      const [p, q] = [r.xy[i - 1], r.xy[i]], dx = q[0] - p[0], dy = q[1] - p[1], f = Math.max(0, Math.min(1, ((e[0] - p[0]) * dx + (e[1] - p[1]) * dy) / (dx * dx + dy * dy || 1)));
+      const z = [p[0] + f * dx, p[1] + f * dy], d = afstand(e, z); if (!best || d < best.d) best = { z, d };
+    }
+    // niet verder dan AANSLUIT_MAX en niet terug langs de eigen rivier
+    if (!best || best.d < 20 || best.d > AANSLUIT_MAX || (best.z[0] - e[0]) * (e[0] - v[0]) + (best.z[1] - e[1]) * (e[1] - v[1]) < 0) continue;
+    const x = { ...b.pt[begin ? 0 : b.pt.length - 1], xy: best.z };
+    if (begin) { b.pt.unshift(x); b.s = [0, ...b.s.map(m => m + best.d)]; } else { b.pt.push(x); b.s.push(b.s[b.s.length - 1] + best.d); }
   }
   // stadshavens Rotterdam (verzoek Arjen 12-12-2026): stroom van de Nieuwe Maas ernaast, licht getekend omdat hij is overgenomen
   const hp = NET.atlas.punten.get(STADSHAVENS.punt);
