@@ -43,7 +43,12 @@ function koppel() {
   // kaart met reis en stroomatlas: −30/+30 min; Alleen stroomatlas aan/uit (de reis is de standaard)
   $('kaartMin').onclick = () => kaartStap(-1);
   $('kaartPlus').onclick = () => kaartStap(1);
-  $('kaartNu').onclick = kaartNu;
+  $('kaartNu').onclick = () => reisAan() ? kaartNu() : getijMenu();   // met reis: terug naar het vertrek; alleen stroomatlas: welk getij
+  $('getijSluit').onclick = () => $('getijKeuze').close();
+  $('getijKeuze').onclick = e => { if (e.target === $('getijKeuze')) $('getijKeuze').close(); };   // tik naast het venster
+  $('getijReis').onclick = () => toonGetij(hwKeuze.reis());
+  $('getijVandaag').onclick = () => toonGetij(hwKeuze.vandaag());
+  $('getijToon').onclick = getijOpDatum;
   $('kaartSpeel').onclick = () => speel();
   $('dagMin').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) - DAG + 12 * UUR);
   $('dagPlus').onclick = () => zetDag((datumUitInvoer($('dag').value) ?? Date.now()) + DAG + 12 * UUR);

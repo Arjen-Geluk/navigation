@@ -46,6 +46,17 @@ test('56. Een jaar vooruit (13-12-2027): stroom uit de atlas, waterstand astrono
   assert.ok(K.naasteHW(K.hwAstro(omg), omg.nu + DAG));
 });
 
+test('58. HW Hoek van Holland op een dag (keuzevenster op de kaart): op die kalenderdag, het dichtst bij het gevraagde tijdstip', async () => {
+  const omg = laadMomentopname(K);
+  for (const [j, m, d] of [[2027, 3, 28], [2027, 7, 1], [2027, 10, 31], [2027, 12, 13]]) {   // ook de dagen van de klokwisseling
+    const dag = K.lokaalNaarT(j, m, d, 0); await K.haalAstroVooruit(omg, codes, dag, dag + 30 * UUR, vanSchijf);
+    const hw = K.hwAstro(omg), x = K.hwOpDag(hw, dag, dag + 12 * UUR), l = K.lokaal(x.t);
+    assert.deepEqual([l.j, l.m, l.d].join('-'), [j, m, d].join('-'));
+    assert.ok(Math.abs(x.t - (dag + 12 * UUR)) < 6.5 * UUR);
+  }
+  assert.equal(K.hwOpDag(K.hwAstro(omg), K.lokaalNaarT(2028, 2, 1, 0), 0), null);
+});
+
 test('57. Voorbij het laatste jaar van RWS: geen stroom en geen fout', async () => {
   const omg = laadMomentopname(K), t = index.tot + 40 * DAG;
   await K.haalAstroVooruit(omg, codes, t, t + DAG, vanSchijf);

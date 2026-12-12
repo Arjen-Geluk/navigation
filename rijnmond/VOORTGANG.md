@@ -2,7 +2,7 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 72 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 73 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
 - **RWS-verwachting en daarna de stroomatlas** (236 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
   Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-12-2027).
@@ -51,6 +51,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **kiezen welk getij de kaart toont** (verzoek Arjen): in de stand Stroomatlas opent een tik op de tijd een venster met *Reis* (HW HvH bij het
+  vertrek), *Vandaag* (HW HvH van vandaag, het dichtst bij nu) en *Op datum* (kalender, HW HvH het dichtst bij de middag, tot en met het laatste getij
+  van RWS). De tik ging eerst naar nu. Doorstappen voorbij het geladen getij laadt de volgende maand bij. Test 58. Knop *Stroomatlas* weer op
+  één regel (verzoek Arjen, betere vlakverdeling op de telefoon).
 - 12-12-2026: **getij voor heel 2027** (verzoek Arjen): `npm run getij` haalt het astronomisch getij van alle 15 getijstations op bij RWS Waterwebservices
   (geen CORS) en schrijft per maand `data/getij/JJJJ-MM.json` (in git, samen 2,3 MB). De pagina laadt alleen de maanden rond de gekozen datum;
   lukt dat niet, dan zoals eerst `S_4` (enkele weken). Waarden gelijk aan S_4 (85.603 vergeleken). Keizersveer heet daar `hank.bergschemaas`.
