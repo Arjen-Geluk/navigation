@@ -2,25 +2,21 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 61 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 62 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
-- **RWS-verwachting en daarna de stroomatlas** (241 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
+- **RWS-verwachting en daarna de stroomatlas** (245 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
   Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
-- **Alleen RWS-verwachting Rijn-Maasmonding**, ongeveer 7 dagen (255 km): o.a. Hollandsch Diep, Haringvliet, Amer, Bergsche Maas.
+- **Alleen RWS-verwachting Rijn-Maasmonding**, ongeveer 7 dagen (251 km): o.a. Hollandsch Diep, Haringvliet, Amer, Bergsche Maas.
 - **Alleen RWS-verwachting Maas en Rijn**, ongeveer 5 dagen (445 km): Maas, Waal, Nederrijn, Lek boven Hagestein, IJssel.
 - **Zonder stroom** (9907 km): kanalen, havens, vakken zonder rekenpunt.
 
 ## Volgende stap
-1. **Zijtakken op de lange termijn** (fout, gevonden 12-12-2026): de Bakkerskil en de Rietbaan liggen voor het grootste deel buiten de
-   atlas. Na de RWS-verwachting is de stroom daar 0 en winnen ze tegen stroom in schijnbaar tot 10 min: op 22-12 in 12 van de
-   24 vertrekuren naar Dordrecht en 11 van de 24 naar Schoonhoven (op 15-12, binnen de verwachting, 1 van de 24). Test 21 kijkt
-   alleen naar 15-12 en ziet dit niet. `WISSEL_STRAF` (2 min) is hiervoor te klein.
-2. **Einde van de verwachting op het Reisplan**: "actuele RWS-verwachting (loopt tot …)" gebruikt `rmm.tot`, het einde van de
+1. **Einde van de verwachting op het Reisplan**: "actuele RWS-verwachting (loopt tot …)" gebruikt `rmm.tot`, het einde van de
    langste reeks (Rijn-Maasmonding). Op de bovenrivieren stopt de verwachting ongeveer twee dagen eerder. Alleen als meer dan 20 % van
    de reis zonder stroom is, staat er een melding.
-3. **Test 3** controleert niets meer boven Hagestein: `soorten.astronomisch` bestaat niet bij stroom, dus de voorwaarde is altijd
+2. **Test 3** controleert niets meer boven Hagestein: `soorten.astronomisch` bestaat niet bij stroom, dus de voorwaarde is altijd
    waar. Beter: boven Hagestein rivierstroom uit de verwachting, stroomafwaarts (mee).
-4. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
+3. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
    de datums mee. Koppel ze dan aan de run én aan de weekdag (tests 1, 6 en 22 rekenen met zaterdag, zondag en maandag).
    `reizen.test.mjs` en `schepen.test.mjs` gebruiken geen modelrun en hoeven niet mee.
 
@@ -60,6 +56,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **Rietbaan en Bakkerskil in de stroomatlas** (akkoord Arjen). Na de RWS-verwachting was de stroom daar 0 en wonnen ze tegen
+  stroom in tot ruim 9 min; nu hoogstens 2,4 min, zoals binnen de verwachting. Het RWS-model heeft er gewoon rekenpunten; `atlas/maak.mjs`
+  sloeg ze over door hun code. Opnieuw gemaakt uit dezelfde 96 runs: 5 punten erbij (225), de 220 bestaande ongewijzigd. Aanname: zelfde
+  correctie als de Noord en de Nieuwe Maas ernaast (30 min, × 1,2), niet apart getoetst. Sliksloot bewust niet: maakt voor
+  de route geen verschil. Test 47 (met datums t.o.v. de modelrun), A6 aangepast.
 - 12-12-2026: **kaartje op Uitleg: Waar rekent de tool met stroom?** (besluit Arjen; blijft versie 1.7). Alle vaarwegen: groen = ook lange
   termijn, rood = alleen korte termijn, grijs = zonder stroom (uit te zetten); per laag de bron en het aantal dagen; tik op een
   vaarweg voor de naam en de gegevens daar. Indeling in `bron/kern/46_dekking.js`, met dezelfde gegevens als `stroomOp`; kaart in

@@ -25,6 +25,9 @@ const K = laadKern(), MIN = 60000, UUR = 3600000, DAG = 86400000;
 const GROF = 'grote foutmarge';
 const GROEPEN = {
   rivieren: { naam: 'Rivieren', takken: { NM: [990, 1013], OM: [976, 1007], NO: [976, 985], DK: [980, 988], HY: [15, 19] },
+    // zijtakken naast de Noord en de Nieuwe Maas (12-12-2026): zonder tabel was de stroom er 0 en wonnen ze tegen
+    // stroom in schijnbaar tijd. Zelfde correctie als de hoofdvaarweg ernaast (aanname), zodat de vergelijking eerlijk is.
+    los: ['Rietbaan_1', 'Rietbaan_2', 'Bakkerskil_1', 'Bakkerskil_2', 'Bakkerskil_3'],
     verschuiving_min: 30, factor: 1.2, kwaliteit: 'goed', fout: 'mediaan ~0,2 kn' },
   waterweg: { naam: 'Nieuwe Waterweg/Maasmond', takken: { NW: [1013, 1033], MO: [1033, 1036] },
     verschuiving_min: 45, factor: 1.4, kwaliteit: GROF, fout: '~0,4–1 kn' },
@@ -40,6 +43,7 @@ const GROEPEN = {
     verschuiving_min: 0, factor: 1, kwaliteit: K.ATLAS_ONDERGRENS, fout: 'ondergrens: getij bij lage afvoer; bij hogere afvoer stroomt het 0,5–1 kn of meer harder stroomafwaarts' }
 };
 const groepVan = id => {
+  for (const [g, d] of Object.entries(GROEPEN)) if (d.los?.includes(id)) return g;
   const m = id.match(/^([A-Z]{2})_([\d.]+)$/); if (!m) return null;
   for (const [g, d] of Object.entries(GROEPEN)) { const r = d.takken[m[1]]; if (r && +m[2] >= r[0] && +m[2] <= r[1]) return g; }
   return null;
@@ -132,7 +136,7 @@ const atlas = {
     rms: 'restfout van de tabel t.o.v. de RWS-reeks in de periode (cm/s, zonder correctie)',
     ondergrens: 'groepen met kwaliteit "ondergrens" (Boven en Nieuwe Merwede): stroom = getij + b·(Q − qMin); de tabel is het getij bij de laagste afvoer qMin (m3/s, gemiddeld over een getijdag) in de periode, perAfvoer = b in cm/s per 100 m3/s; bij hogere afvoer is de stroom stroomafwaarts groter'
   },
-  groepen: Object.fromEntries(Object.entries(GROEPEN).map(([k, g]) => [k, { naam: g.naam, takken: g.takken, verschuiving_min: g.verschuiving_min, factor: g.factor, kwaliteit: g.kwaliteit, fout: g.fout }])),
+  groepen: Object.fromEntries(Object.entries(GROEPEN).map(([k, g]) => [k, { naam: g.naam, takken: g.takken, ...(g.los ? { los: g.los } : {}), verschuiving_min: g.verschuiving_min, factor: g.factor, kwaliteit: g.kwaliteit, fout: g.fout }])),
   bronnen: [
     'RWS, model Rijn-Maasmonding (Matroos maps1d, fews_rmm_km): stroomsnelheid per rivierkilometer, alle runs in de periode (open data, CC0)',
     'RWS, astronomisch getij Hoek van Holland (RWsOS, HOEK, S_4, WT; open data, CC0)',
