@@ -19,8 +19,7 @@ function vulPlaatsKeuzes() {
     sel.innerHTML = (reis && S.hier ? `<option value="hier">${esc(S.hier.naam)}</option>` : '') +
       (reis ? groep(TAAL === 'nl' ? 'Poorten (rand van het gebied)' : 'Gateways (edge of the area)', PLAATSEN.filter(p => p.groep === 'poort'), poortLabel) : '') +
       groep(TAAL === 'nl' ? 'Laatst gebruikt' : 'Recently used', recent) +
-      groep(TAAL === 'nl' ? 'Mijn plekken' : 'My places', EIGEN.lijst) +
-      groep(TAAL === 'nl' ? 'Op de kaart aangewezen' : 'Picked on the map', [...PUNTEN.values()]) +
+      groep(TAAL === 'nl' ? 'Mijn plekken' : 'My places', [...EIGEN.lijst, ...(rol === 'thuis' ? [] : PUNTEN.values())]) +
       groep(TAAL === 'nl' ? 'Plaatsen' : 'Places', PLAATSEN.filter(p => p.groep === 'plaats' && (p.inLijst || nodig.has(p.id))));
     if (huidig && [...sel.options].some(o => o.value === huidig)) sel.value = huidig;
   };

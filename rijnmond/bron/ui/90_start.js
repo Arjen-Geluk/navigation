@@ -111,7 +111,7 @@ function koppel() {
 // van de Damsterdiep, voor iedereen (besluit Arjen: men ziet dat meedenken effect heeft en wie er meedenken); is de Damsterdiep het gekozen
 // schip, dan eerst een bedankje. Weg te klikken; daarna onthoudt deze browser dat. Na de einddatum verschijnt het niet meer;
 // de code kan dan weg. ----
-const NIEUWS = { id: '1.5', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
+const NIEUWS = { id: '1.7', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
 function toonNieuws() {
   const el = $('nieuws'); if (!el) return;
   if (Date.now() >= NIEUWS.tot || opslag.lees('nieuwsWeg', '') === NIEUWS.id) { el.hidden = true; return; }
@@ -119,9 +119,9 @@ function toonNieuws() {
   el.hidden = false;
   el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten" aria-label="${nl ? 'Sluiten' : 'Close'}" title="${nl ? 'Sluiten' : 'Close'}">✕</button>` +
     (voorSchip ? `<p><b>${nl ? 'Dank je wel, Damsterdiep!' : 'Thank you, Damsterdiep!'}</b></p>` : '') +
-    `<p><b>${nl ? 'Nieuw in versie 1.5, dankzij de vragen en tips van de Damsterdiep' : 'New in version 1.5, thanks to the questions and tips from the Damsterdiep'}:</b> ${nl
-      ? '<i>Bewaar reis</i> en <i>Mijn reizen</i> (vaste routes), <i>Afdrukken / PDF</i>, de app op je bureaublad of beginscherm (ook zonder internet), en de app onthoudt nu ook je dag en gekozen vertrek.'
-      : '<i>Save trip</i> and <i>My trips</i> (regular routes), <i>Print / PDF</i>, the app on your desktop or home screen (also offline), and the app now also remembers your day and chosen departure.'} <button type="button" class="linkknop" id="nieuwsUitleg">${nl ? 'Hoe werkt het? ›' : 'How does it work? ›'}</button></p>`;
+    `<p><b>${nl ? 'Nieuw in versie 1.7, dankzij de vragen en tips van de Damsterdiep' : 'New in version 1.7, thanks to the questions and tips from the Damsterdiep'}:</b> ${nl
+      ? 'Punten die je op de kaart aanwijst, staan bij <i>Mijn plekken</i>; een punt bewaar je door het een eigen naam te geven. Van en naar houden elk één onbenoemd punt. De nieuwe havens in Rotterdam komen op aangeven van de Zuiderzee.'
+      : 'Points you pick on the map are listed under <i>My places</i>; give one its own name to save it. From and To each keep one unnamed point. The new harbours in Rotterdam were suggested by the Zuiderzee.'} <button type="button" class="linkknop" id="nieuwsUitleg">${nl ? 'Hoe werkt het? ›' : 'How does it work? ›'}</button></p>`;
   el.querySelector('.nieuwsweg').onclick = () => { opslag.zet('nieuwsWeg', NIEUWS.id); el.hidden = true; };
   $('nieuwsUitleg').onclick = () => { toonTab('bronnen'); const d = $('uitlegBewaren'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } };
 }
