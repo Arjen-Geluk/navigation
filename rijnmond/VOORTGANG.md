@@ -2,10 +2,10 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 69 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 72 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
 - **RWS-verwachting en daarna de stroomatlas** (236 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
-  Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
+  Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-12-2027).
 - **Alleen RWS-verwachting Rijn-Maasmonding**, ongeveer 7 dagen (332 km): o.a. Hollandsch Diep, Haringvliet, Amer, Bergsche Maas.
 - **Alleen RWS-verwachting Maas en Rijn**, ongeveer 5 dagen (438 km): Maas, Waal, Nederrijn, Lek boven Hagestein, IJssel.
 - **Zonder stroom** (9842 km): kanalen, havens, vakken zonder rekenpunt.
@@ -51,6 +51,10 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **getij voor heel 2027** (verzoek Arjen): `npm run getij` haalt het astronomisch getij van alle 15 getijstations op bij RWS Waterwebservices
+  (geen CORS) en schrijft per maand `data/getij/JJJJ-MM.json` (in git, samen 2,3 MB). De pagina laadt alleen de maanden rond de gekozen datum;
+  lukt dat niet, dan zoals eerst `S_4` (enkele weken). Waarden gelijk aan S_4 (85.603 vergeleken). Keizersveer heet daar `hank.bergschemaas`.
+  Een HW verder dan 7 uur weg telt niet meer (gat in de reeks). Tests 55, 56 en 57.
 - 12-12-2026: **geen schijnvensters meer op de rand van het tijdvak** (melding Arjen: advies 00h00). De vergelijking loopt nu 3 uur door aan
   beide kanten (`RAND` in `65_vensters.js`); Leuvehaven → Hoek van Holland rond 15-12 gaf "ma 14-12 00h00". Precies even snel (datum voorbij het
   getij, zoals 13-12-2027, of stil water): het vertrek het dichtst bij 12h00 in plaats van het vroegste. Tests 53 en 54.
@@ -529,6 +533,7 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - Feestdagen: Nieuwjaar, Pasen, Koningsdag, Bevrijdingsdag (lustrum), Hemelvaart, Pinksteren, Kerst.
 
 ## Open punten
+- **Getij 2028**: RWS geeft nu tot en met 31-12-2027. Draai `npm run getij` opnieuw zodra 2028 er is; tot dan rekent een reis in 2028 zonder stroom.
 - **Enige venster is een randgeval**: ligt het betere vertrek meer dan 3 uur na het tijdvak, of blijft er anders niets over, dan staat er nog een
   traag venster. Testschip hoog (gestreken) Leuvehaven → Gouda op 12-12: alleen zo 23h45 met 6 uur; ma 05h00 is veel sneller. Gevonden 12-12-2026.
 - `npm run vin` werkt niet meer: het roept het verwijderde `haal_osm_havens.mjs` aan en haalt niet heel Nederland op. Volg tot dan de

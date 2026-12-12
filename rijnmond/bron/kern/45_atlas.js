@@ -36,12 +36,13 @@ function hwUitReeks(r) {
 function hwAstro(omg) { if (!omg) return []; return omg._hwAtlas ||= hwUitReeks(omg.stations?.HOEK?.astro); }
 function hwVerwachting(omg) { if (!omg) return []; return omg._hwVerw ||= hwUitReeks(omg.stations?.HOEK?.verw); }
 
-// Dichtstbijzijnde HW in een gesorteerde lijst; null als t niet binnen het bereik van de lijst valt (meer dan 7 uur erbuiten)
+// Dichtstbijzijnde HW in een gesorteerde lijst; null als er binnen 7 uur geen HW is (buiten de lijst, of in een gat in de reeks)
 function naasteHW(hw, t) {
   if (!hw?.length || t < hw[0].t - 7 * UUR || t > hw[hw.length - 1].t + 7 * UUR) return null;
   let lo = 0, hi = hw.length - 1;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (hw[m].t <= t) lo = m; else hi = m; }
-  return Math.abs(t - hw[lo].t) <= Math.abs(t - hw[hi].t) ? hw[lo] : hw[hi];
+  const h = Math.abs(t - hw[lo].t) <= Math.abs(t - hw[hi].t) ? hw[lo] : hw[hi];
+  return Math.abs(t - h.t) <= 7 * UUR ? h : null;
 }
 
 // Plaats in de tabel: uur k (0 = HW−6 … 12 = HW+6), fractie f naar uur k+1, weging w

@@ -51,6 +51,7 @@ function getijRef(t) {
   if (i === 0) return { hw: hw[0], lw: null };
   if (i < 0) return { hw: hw[hw.length - 1], lw: null };
   const a = hw[i - 1], b = hw[i];
+  if (b.t - a.t > 20 * UUR) return { hw: t - a.t < b.t - t ? a : b, lw: null };   // gat in de reeks (verre datum)
   let lw = null;
   for (let k = Math.ceil((a.t - r.t0) / r.dt); r.t0 + k * r.dt < b.t; k++) { const v = r.a[k]; if (!isNaN(v) && (!lw || v < lw.h)) lw = { t: r.t0 + k * r.dt, h: v }; }
   return lw && t > lw.t ? { hw: b, lw } : { hw: a, lw };
