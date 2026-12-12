@@ -52,7 +52,7 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 
 ## Gedaan
 - 12-12-2026: **kiezen welk getij de kaart toont** (verzoek Arjen): in de stand Stroomatlas opent een tik op de tijd een venster met *Reis* (HW HvH bij het
-  vertrek), *Vandaag* (HW HvH van vandaag, het dichtst bij nu) en *Op datum* (kalender, HW HvH het dichtst bij de middag, tot en met het laatste getij
+  vertrek), *Vandaag* en *Op datum* (kalender): het eerste HW HvH van die dag (tot en met het laatste getij
   van RWS). De tik ging eerst naar nu. Doorstappen voorbij het geladen getij laadt de volgende maand bij. Test 58. Knop *Stroomatlas* weer op
   één regel (verzoek Arjen, betere vlakverdeling op de telefoon).
 - 12-12-2026: **getij voor heel 2027** (verzoek Arjen): `npm run getij` haalt het astronomisch getij van alle 15 getijstations op bij RWS Waterwebservices

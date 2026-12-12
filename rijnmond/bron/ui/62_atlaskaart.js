@@ -70,9 +70,9 @@ function kaartNu() {
   kaartTijd(Math.round(Date.now() / HALF) * HALF);
 }
 // ---- alleen stroomatlas: tik op de tijd → kiezen welk getij de kaart toont (verzoek Arjen 12-12-2026) ----
-//   Reis: het HW HvH bij het vertrek van de reis · Vandaag: het HW HvH van vandaag, het dichtst bij nu · Op datum: het HW HvH
-//   van die dag, het dichtst bij de middag. De kaart staat daarna op dat HW; −/+ 30 min en afspelen gaan vandaar verder.
-const hwKeuze = { reis: () => S.route && S.omg ? naasteHW(hwAstro(S.omg), S.route.vertrek) : null, vandaag: () => S.omg ? hwOpDag(hwAstro(S.omg), Date.now(), Date.now()) : null };
+//   Reis: het HW HvH bij het vertrek van de reis · Vandaag en Op datum: het eerste HW HvH
+//   van die dag (verzoek Arjen 12-12-2026). De kaart staat daarna op dat HW; −/+ 30 min en afspelen gaan vandaar verder.
+const hwKeuze = { reis: () => S.route && S.omg ? naasteHW(hwAstro(S.omg), S.route.vertrek) : null, vandaag: () => S.omg ? hwOpDag(hwAstro(S.omg), Date.now()) : null };
 function getijMenu() {
   const v = $('getijKeuze'), reis = hwKeuze.reis(), nu = hwKeuze.vandaag();
   speel(false);
@@ -90,7 +90,7 @@ async function getijOpDatum() {
   knop.disabled = true;
   try { if (S.omg) await getijVooruit(d, d + 30 * UUR); } finally { knop.disabled = false; }
   if (!$('getijKeuze').open) return;   // intussen gesloten
-  const hw = S.omg ? hwOpDag(hwAstro(S.omg), d, d + 12 * UUR) : null;
+  const hw = S.omg ? hwOpDag(hwAstro(S.omg), d) : null;
   if (hw) return toonGetij(hw);
   const tot = D.getijTot ? (nl ? ` RWS geeft het getij tot en met ${dagDatum(D.getijTot)}-${lokaal(D.getijTot).j}.` : ` RWS provides the tide until ${dagDatum(D.getijTot)}-${lokaal(D.getijTot).j}.`) : '';
   melding($('getijMelding'), (nl ? 'Voor deze dag is geen getij beschikbaar.' : 'No tide available for this day.') + tot, 'let');
