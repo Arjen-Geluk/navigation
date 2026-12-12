@@ -68,8 +68,10 @@ Het bouwscript maakt van de ruwe objecten één netwerk:
 2. **Takken:** stukken vaarweg tussen de knopen, met lengte en een vereenvoudigde lijn.
 3. **Kunstwerken:** bruggen (per doorvaartopening op de vaarweg) en sluizen (met kolken), op hun tak, op
    afstand vanaf het begin.
-4. **Stroompunten:** een tak krijgt alleen stroomgegevens als hij binnen 300 m van de rivieras van het
-   RWS-model ligt (`gegevens/rmm_punten.json`). Elders is er geen stroom: aanname "stilstaand water".
+4. **Stroompunten:** een tak krijgt stroom van het dichtstbijzijnde rekenpunt als hij binnen 300 m van de rivieras van het
+   model ligt en er ongeveer evenwijdig aan loopt (tot 1000 m als het punt naar hetzelfde water heet). Havens, voorhavens, sluizen,
+   kanalen en andere stille zijwateren alleen van een punt in dat water zelf. Gaten op doorlopende vaarwegen worden gevuld uit de
+   buren. Haal na een nieuw netwerk de modelrun opnieuw op (`npm run rmm`): `data/rmm.json` bevat alleen de gebruikte punten.
 5. **Bodem:** alleen in de Biesbosch telt de diepte van `fairwaydepth`.
 6. **Stuwen:** de knoop waar een bovenstroomse en een benedenstroomse stuw samenkomen.
 

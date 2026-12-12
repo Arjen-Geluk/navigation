@@ -160,33 +160,112 @@ for (const k of kunstwerken) if (k.bt && ot.has(k.bt)) {
 }
 
 // ---- stroompunten van het RWS-model ----
-const RP = rmm.punten.map(p => { const m = p.id.match(/^(.*)_(\d+(?:\.\d+)?)$/); return { ...p, code: m ? m[1] : p.id, km: m ? +m[2] : 0, xy: xy([p.lon, p.lat]) }; });
+// Id's: CODE_km, en waar de rivier in geulen is verdeeld CODE_km_l / _m / _r (Hollandsch Diep, Haringvliet) of _N / _Z (Maas bij Linne).
+// Elke geul is een eigen reeks; waar hij begint of eindigt sluit hij aan op de reeks zonder letter.
+const RP = rmm.punten.map(p => { const m = p.id.match(/^(.*?)_(\d+(?:\.\d+)?)(?:_([lmrNZ]))?$/); return { ...p, water: p.naam.replace(/ km.*$/, ''), code: m ? m[1] + (m[3] ? '_' + m[3] : '') : p.id, hoofd: m ? m[1] : p.id, geul: m?.[3] || null, km: m ? +m[2] : 0, xy: xy([p.lon, p.lat]) }; });
 const perCode = new Map(); for (const p of RP) (perCode.get(p.code) || perCode.set(p.code, new Map()).get(p.code)).set(p.km, p);
+const opKm = (p, km) => {   // het volgende of vorige punt: in dezelfde geul, anders de rivier zonder geulen of (bij een splitsing) alle geulen
+  const eigen = perCode.get(p.code).get(km); if (eigen) return [eigen];
+  if (p.geul) return [perCode.get(p.hoofd)?.get(km)].filter(Boolean);
+  return ['l', 'm', 'r', 'N', 'Z'].map(g => perCode.get(`${p.code}_${g}`)?.get(km)).filter(Boolean);
+};
 for (const p of RP) {   // richting van oplopende km
-  const m = perCode.get(p.code), n = m.get(p.km + 1), v = m.get(p.km - 1);
+  const n = opKm(p, p.km + 1)[0], v = opKm(p, p.km - 1)[0];
   const [a, b] = n ? [p.xy, n.xy] : v ? [v.xy, p.xy] : [p.xy, p.xy]; const l = afst(a, b) || 1;
   p.dir = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
 }
 // Een tak krijgt alleen stroom als hij op de rivieras van het model ligt: binnen 300 m van het lijnstuk tussen twee
-// opeenvolgende rekenpunten van dezelfde vaarweg en ongeveer evenwijdig. Zo krijgen havens en vaarwegen achter een
-// sluis geen rivierstroom (aanname: stilstaand water).
+// opeenvolgende rekenpunten van dezelfde vaarweg en ongeveer evenwijdig. Op breed water (Hollandsch Diep, Haringvliet) ligt de vaargeul
+// verder van die as: heet het rekenpunt naar hetzelfde water, dan mag het tot 1000 m.
 const asStukken = [];
-for (const [code, m] of perCode) for (const [km, p] of m) { const n = m.get(km + 1); if (n) asStukken.push([p, n]); }
-function stroomPunt(p, r) {   // beste rekenpunt voor plek p met vaarrichting r: [index, cos] of null
-  let best = null;
+for (const p of RP) for (const n of opKm(p, p.km + 1)) asStukken.push([p, n]);
+// Stil zijwater (besluit Arjen 12-12-2026): havens, voorhavens en sluizen, kanalen, plassen, dode armen en zijrivieren liggen vaak
+// vlak naast en evenwijdig aan een rivier, maar daar staat de stroom van die rivier niet. Ze krijgen alleen stroom van een
+// rekenpunt dat in dat water zelf ligt (zelfde naam, zoals de Waalhaven of het Hartelkanaal).
+const STIL = /haven|havens|sluis|sluizen|toeloop|toeleiding|kanaal|vaart|plas\b|singel|werf|papier|beton|dutch harbour|gouden ham|hatenboer|doncker nack|oude bassin|dieze|oude ijssel|^roer$|ganzendiep|reevediep|rivierarm|^dode |oude maasje|vossegat|buizengat|spiegelwaal|^de wacht|mallegat|krabbegeul|rosandepolder|brielse meer|middenplaat|eiland van maurik/i;
+const WEL_STROOM = /^Koningshaven$|^Hartelsluis$|Stuwkanaal|^Bijlandsch Kanaal|^Yangtzehaven$|^Pannerdensch Kanaal$/i;   // rivierarm, open verbinding of de rivier bij een stuw
+const kaal = n => n.toLowerCase().replace(/prinses /g, 'pr').replace(/[^a-z0-9]/g, '').replace(/(.)\1/g, '$1');
+const isStil = naam => STIL.test(naam) && !WEL_STROOM.test(naam);
+function stroomPunt(p, r, naam) {   // beste rekenpunt voor plek p met vaarrichting r: [index, cos] of null
+  let best = null; const stil = isStil(naam), nk = kaal(naam), woorden = ` ${naam.toLowerCase().replace('neder-rijn', 'nederrijn').replace(/[^a-z0-9]+/g, ' ')} `;
   for (const [a, b] of asStukken) {
-    const [d, f] = projectie(p, a.xy, b.xy); if (d > 300) continue;
+    if (stil && !(STIL.test(a.water) && !/voorhaven|sluis/i.test(naam) && nk.includes(kaal(a.water)))) continue;
+    const [d0, f] = projectie(p, a.xy, b.xy); if (d0 > 300 && !(d0 <= 1000 && !stil && woorden.includes(` ${a.water.toLowerCase()} `))) continue;
+    const d = d0 > 300 ? d0 + 1000 : d0;   // een punt binnen 300 m gaat altijd voor
     const q = f < 0.5 ? a : b, c = r[0] * q.dir[0] + r[1] * q.dir[1];
     if (Math.abs(c) < 0.5) continue;
     if (!best || d < best.d) best = { i: RP.indexOf(q), c, d };
   }
   return best ? [best.i, +best.c.toFixed(2)] : null;
 }
+const takNaam = t => t.naam || (t.vak != null ? vakVan.get(t.vak)?.naam : null) || 'verbinding';
 for (const t of takken) {
   const n = Math.max(1, Math.round(t.L / 250)); t.stroom = [];
-  for (let k = 0; k < n; k++) { const s = (k + 0.5) * t.L / n; const sp = stroomPunt(puntOp(t.lijn, s), richtingOp(t.lijn, s)); t.stroom.push(sp ? sp : 0); }
-  if (t.stroom.every(x => x === 0)) t.stroom = [];
+  for (let k = 0; k < n; k++) { const s = (k + 0.5) * t.L / n; const sp = stroomPunt(puntOp(t.lijn, s), richtingOp(t.lijn, s), takNaam(t)); t.stroom.push(sp ? sp : 0); }
 }
+// In een haarspeldbocht snijdt de as van het model de bocht af en lijkt een vak tegen de rivier in te lopen: zo'n vak (schuin, en
+// met een ander teken dan de rest van dezelfde rivier op die tak) wordt leeggemaakt en hieronder gevuld uit de buren.
+for (const t of takken) {
+  const som = new Map(); for (const e of t.stroom) if (e) som.set(RP[e[0]].hoofd, (som.get(RP[e[0]].hoofd) || 0) + Math.sign(e[1]));
+  t.stroom = t.stroom.map(e => e && Math.abs(e[1]) < 0.6 && Math.sign(e[1]) * som.get(RP[e[0]].hoofd) < 0 ? 0 : e);
+}
+// Gaten op doorlopende vaarwegen dichten (vraag Arjen 12-12-2026): in een scherpe bocht, bij een splitsing, waar de as van het model
+// meer dan 300 m van de vaargeul ligt of waar twee modellen op elkaar aansluiten, vindt een vak geen rekenpunt. Ligt er aan beide
+// kanten wel stroom, dan krijgt het vak het dichtstbijzijnde rekenpunt van de buren. Een los eind (aan één kant stroom) blijft leeg,
+// behalve de laatste 300 m tot een knoop. Nooit in stil zijwater. Aan een monding telt het teken van het eigen water, niet dat van de
+// andere rivier (die stroomt er dwars op).
+const GAT_MAX = 3000, GAT_VREEMD = 750, EIND_MAX = 300;
+const perKnoop = new Map(); for (const t of takken) for (const k of new Set([t.a, t.b])) (perKnoop.get(k) || perKnoop.set(k, []).get(k)).push(t);
+const om = (e, teken) => [e[0], teken * e[1]];
+// rekenpunt van een buurtak bij knoop k, met het teken voor een vaart die bij k de tak t in gaat (positief = van a naar b)
+function buurStroom(t, k, aanBegin) {
+  const r = richtingOp(t.lijn, aanBegin ? 0 : t.L); let best = null;
+  for (const u of perKnoop.get(k)) {
+    if (u === t || isStil(takNaam(u)) || !u.stroom.length) continue;
+    const bijA = u.a === k, e = bijA ? u.stroom[0] : u.stroom[u.stroom.length - 1]; if (!e) continue;
+    const q = richtingOp(u.lijn, bijA ? 0 : u.L), recht = Math.abs(r[0] * q[0] + r[1] * q[1]) + (takNaam(u) === takNaam(t) ? 1 : 0);
+    if (!best || recht > best.recht) best = { recht, zelfde: takNaam(u) === takNaam(t), e: om(e, bijA === aanBegin ? -1 : 1) };   // allebei vanaf k (of allebei naar k): omgekeerd
+  }
+  return best;
+}
+// loopt de vaarweg vanaf knoop k door, over vakken zonder stroom, tot een vak met stroom binnen rest meter?
+function looptDoor(k, van, rest, naam) {
+  const rij = [[k, van, rest]], gezien = new Set([van]);
+  while (rij.length) {
+    const [q, , m] = rij.shift();
+    for (const u of perKnoop.get(q)) {
+      if (gezien.has(u) || takNaam(u) !== naam) continue; gezien.add(u);
+      const van0 = u.a === q ? u.stroom : [...u.stroom].reverse(), leeg = van0.findIndex(Boolean), L = (leeg < 0 ? van0.length : leeg) * u.L / van0.length;
+      if (L > m) continue; if (leeg >= 0) return true;
+      rij.push([u.a === q ? u.b : u.a, u, m - L]);
+    }
+  }
+  return false;
+}
+const gevuld = new Map(), botst = [];
+for (let ronde = 0, klaar = false; !klaar && ronde < 20; ronde++) {
+  klaar = true;
+  for (const t of takken) {
+    if (isStil(takNaam(t)) || t.stroom.every(Boolean)) continue;
+    const n = t.stroom.length, vak = t.L / n;
+    for (let i = 0; i < n; i++) {
+      if (t.stroom[i]) continue;
+      let j = i; while (j + 1 < n && !t.stroom[j + 1]) j++;
+      const vb = i > 0 ? { e: t.stroom[i - 1], zelfde: true } : buurStroom(t, t.a, true), nb = j < n - 1 ? { e: t.stroom[j + 1], zelfde: true } : buurStroom(t, t.b, false), m = (j - i + 1) * vak;
+      let voor = vb?.e, na = nb?.e;
+      if (voor && na && Math.sign(voor[1]) !== Math.sign(na[1]) && vb.zelfde !== nb.zelfde) { if (vb.zelfde) na = voor; else voor = na; }
+      const zet = (k, e) => { t.stroom[k] = e; gevuld.set(takNaam(t), (gevuld.get(takNaam(t)) || 0) + vak); klaar = false; };
+      if (voor && na) {
+        if (Math.sign(voor[1]) !== Math.sign(na[1])) botst.push(`${takNaam(t)} (${Math.round(m)} m)`);
+        else if (m <= (vb.zelfde || nb.zelfde ? GAT_MAX : GAT_VREEMD)) for (let k = i; k <= j; k++) zet(k, k - i <= j - k ? voor : na);
+      } else if ((voor || na) && ((n > 1 && m <= EIND_MAX && (voor ? i > 0 : j < n - 1)) || ((voor ? vb : nb).zelfde && m <= GAT_MAX && looptDoor(voor ? t.b : t.a, t, GAT_MAX - m, takNaam(t))))) for (let k = i; k <= j; k++) zet(k, voor || na);
+      i = j;
+    }
+  }
+}
+console.log('gaten gedicht (km): ' + [...gevuld].sort((a, b) => b[1] - a[1]).map(([n, m]) => `${n} ${(m / 1000).toFixed(1)}`).join(', '));
+if (botst.length) console.log('niet gedicht, stroom van twee kanten botst: ' + [...new Set(botst)].join(', '));
+for (const t of takken) if (t.stroom.every(x => x === 0)) t.stroom = [];
 
 // ---- bodem in de Biesbosch (alleen daar telt diepgang mee) ----
 const BIESBOSCH = [[4.70, 51.70], [4.93, 51.70], [4.93, 51.805], [4.70, 51.805]];

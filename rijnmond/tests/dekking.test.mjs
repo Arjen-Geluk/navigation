@@ -50,7 +50,8 @@ test('47. Zijtakken na de verwachting: geen schijnvoordeel door ontbrekende stro
     assert.ok(!r.fout, r.fout); gerekend++;
     if (!r.trajecten.some(x => zijtak.test(x.naam))) continue;
     const zonder = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek(naar), t, { verbodenTakken });
-    meest = Math.max(meest, (zonder.reistijd - r.reistijd) / MIN);
+    // vaartijd, zonder wachten: twee minuten te laat bij een brug die voor de nacht sluit is geen schijnvoordeel
+    meest = Math.max(meest, ((zonder.reistijd - zonder.wacht) - (r.reistijd - r.wacht)) / MIN);
   }
   assert.ok(gerekend === 50 && meest < 4, `zijtak wint ${meest.toFixed(1)} min`);
   console.log(`    grootste winst van een zijtak na de verwachting: ${meest.toFixed(1)} min`);
@@ -104,4 +105,35 @@ test('50. Stadshavens tussen Boerengatbrug en Nieuwe Leuvebrug: stroom van de Ni
   for (const l of net.havenlijnen) for (let k = 1; k < l.length; k++) assert.ok(K.afstand(l[k - 1], l[k]) < 600, 'gat in de havenlijn');
   const mond = net.havenlijnen[0].map(K.naarLL); assert.ok(mond[0][0] > 4.499 && mond.at(-1)[0] < 4.487 && mond.at(-1)[1] < 51.911, 'van Boerengat naar Leuvehaven');
   assert.equal(K.stroomOp(net, omg, tak('Nieuwe Leuvebrug'), 200, omg.rmm.tot + 6 * UUR).soort, 'atlas');
+});
+
+test('51. Doorlopende vaarwegen: de stroom sluit overal aan en keert niet om', () => {
+  const rivier = /^(Maas|Geldersche IJssel|Waal|Lek|Neder-Rijn|Oude Maas|Nieuwe Maas|Bergsche Maas|Nieuwe Merwede|Beneden-Merwede|Boven-Merwede|Spui|Het Scheur|Nieuwe Waterweg|Amer|Dordtsche Kil|Hollandsch Diep|Haringvliet|Noord|Pannerdensch Kanaal|Koningshaven|Wantij)$/;
+  const gaten = [], keert = []; let km = 0;
+  for (const t of net.takken) {
+    const ijssel = t.naam === 'Hollandsche IJssel'; if (!rivier.test(t.naam) && !ijssel) continue;
+    const n = Math.max(1, t.stroom.length); km += t.L / 1000;
+    for (let k = 0; k < n; k++) {
+      const ll = K.naarLL(K.puntOpTak(t, (k + 0.5) * t.L / n));
+      if (!t.stroom[k] && !(ijssel && ll[0] > 4.719)) gaten.push(`${t.naam} ${ll.map(v => v.toFixed(3))}`);   // boven Gouda begint het model pas
+    }
+    const code = e => net.rmm[e[0]].id.split('_').slice(0, net.rmm[e[0]].id.startsWith('R_') ? 2 : 1).join('_');
+    for (let k = 1; k < n; k++) { const a = t.stroom[k - 1], b = t.stroom[k]; if (a && b && code(a) === code(b) && a[1] * b[1] < 0) keert.push(t.naam); }
+  }
+  // en elk gebruikt rekenpunt heeft ook echt een reeks (data/rmm.json bevat alleen de punten die het netwerk gebruikt)
+  const leeg = new Set(net.takken.flatMap(t => t.stroom.filter(Boolean)).filter(e => isNaN(K.reeksWaarde(omg.rmm.v[e[0]], omg.nu + UUR))).map(e => net.rmm[e[0]].id));
+  assert.deepEqual([...leeg], []);
+  assert.ok(km > 600, `${km} km`); assert.deepEqual(gaten, []); assert.deepEqual(keert, []);
+});
+
+test('52. Havens, voorhavens, sluizen en zijkanalen krijgen geen stroom van de rivier ernaast', () => {
+  const eigen = /haven|kanaal/i;   // rekenpunten die in een haven of kanaal zelf liggen
+  const fout = net.takken.filter(t => !t.stroomVan && /haven|sluiscomplex|toeloop|Zuid-Willemsvaart|Julianakanaal|Kanaal Zutphen|Buizengat|Oude IJssel|Scheepvaartkanaal/i.test(t.naam) && t.naam !== 'Koningshaven'
+    && t.stroom.some(e => e && !eigen.test(net.rmm[e[0]].naam))).map(t => t.naam);
+  assert.deepEqual(fout, []);
+  for (const naam of ['Spiegelwaal', 'Nieuwe haven Arnhem', 'Haven Bergambacht', 'Buizengat', 'Voorhavens Sluiscomplex Hagestein, Lek']) {
+    const l = net.takken.filter(t => t.naam === naam); assert.ok(l.length, naam); assert.ok(l.every(t => !t.stroom.some(Boolean)), naam);
+  }
+  // een haven met een eigen rekenpunt houdt dat
+  for (const naam of ['Maashaven', 'Europahaven', 'Hartelkanaal', 'Calandkanaal']) assert.ok(net.takken.some(t => t.naam === naam && t.stroom.some(Boolean)), naam);
 });

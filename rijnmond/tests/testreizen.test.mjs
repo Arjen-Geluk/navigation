@@ -52,7 +52,15 @@ test('3. Eiland van Maurik → Leuvehaven: sluis Hagestein, van peil naar getij'
   const s = gebeurtenis(r, /^Sluis Hagestein$/)[0]; assert.ok(s, 'sluis Hagestein niet op de route');
   const boven = r.trajecten.filter(t => t.t1 <= s.tAan), beneden = r.trajecten.filter(t => t.t0 >= s.tAf);
   assert.ok(boven.length && beneden.length);
-  assert.ok(boven.every(t => !t.soorten.astronomisch), 'boven Hagestein mag geen getijstroom zitten (alleen rivierstroom uit de verwachting)');
+  // boven Hagestein: rivierstroom uit de verwachting van de bovenrivieren (gestuwd, dus bijna stil en nooit echt tegen), geen atlas
+  const som = k => boven.reduce((m, t) => m + (t.soorten[k] || 0), 0);
+  assert.ok(som('verwachting') > 15000, `boven Hagestein maar ${som('verwachting')} m met de RWS-verwachting`);
+  assert.equal(som('atlas') + som('geen'), 0, 'boven Hagestein stroomatlas of ontbrekende stroom');
+  assert.ok(boven.every(t => t.stroomKn > -0.1 && t.stroomKn < 1.5), 'stroom boven Hagestein: ' + boven.map(t => `${t.naam} ${t.stroomKn.toFixed(2)}`).join(', '));
+  assert.ok(r.trajecten.filter(t => /^Voorhavens Sluiscomplex/.test(t.naam)).every(t => !t.soorten.verwachting), 'rivierstroom in de voorhaven van een sluis');
+  // ongestuwd: op de Waal stroomaf duidelijk mee, stroomop tegen
+  const nijmegen = K.plekOpNet(net, [5.862, 51.853]), tiel = K.plekOpNet(net, [5.437, 51.883]), waal = (a, b) => gemStroom(K.rekenRoute(net, omg, hoog, a, b, r.vertrek));
+  assert.ok(waal(nijmegen, tiel) > 0.5 && waal(tiel, nijmegen) < -0.5, 'Waal: stroomaf mee, stroomop tegen');
   assert.ok(beneden.some(t => (t.soorten.verwachting || 0) > 10000), 'beneden Hagestein ontbreekt de getijstroom');
   const bruggenBeneden = r.gebeurtenissen.filter(g => g.soort === 'brug' && g.tAan > s.tAf && g.water);
   assert.ok(bruggenBeneden.every(g => ['verwachting', 'gemeten'].includes(g.water.soort)), 'waterstand beneden Hagestein niet uit de getijverwachting');

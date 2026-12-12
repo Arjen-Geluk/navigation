@@ -2,18 +2,16 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 65 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 67 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
-- **RWS-verwachting en daarna de stroomatlas** (245 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
+- **RWS-verwachting en daarna de stroomatlas** (236 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
   Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
-- **Alleen RWS-verwachting Rijn-Maasmonding**, ongeveer 7 dagen (251 km): o.a. Hollandsch Diep, Haringvliet, Amer, Bergsche Maas.
-- **Alleen RWS-verwachting Maas en Rijn**, ongeveer 5 dagen (445 km): Maas, Waal, Nederrijn, Lek boven Hagestein, IJssel.
-- **Zonder stroom** (9907 km): kanalen, havens, vakken zonder rekenpunt.
+- **Alleen RWS-verwachting Rijn-Maasmonding**, ongeveer 7 dagen (332 km): o.a. Hollandsch Diep, Haringvliet, Amer, Bergsche Maas.
+- **Alleen RWS-verwachting Maas en Rijn**, ongeveer 5 dagen (438 km): Maas, Waal, Nederrijn, Lek boven Hagestein, IJssel.
+- **Zonder stroom** (9842 km): kanalen, havens, vakken zonder rekenpunt.
 
 ## Volgende stap
-1. **Test 3** controleert niets meer boven Hagestein: `soorten.astronomisch` bestaat niet bij stroom, dus de voorwaarde is altijd
-   waar. Beter: boven Hagestein rivierstroom uit de verwachting, stroomafwaarts (mee).
-2. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
+1. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
    de datums mee. Koppel ze dan aan de run én aan de weekdag (tests 1, 6 en 22 rekenen met zaterdag, zondag en maandag).
    `reizen.test.mjs` en `schepen.test.mjs` gebruiken geen modelrun en hoeven niet mee.
 
@@ -53,12 +51,28 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **stroom sluit aan op doorlopende vaarwegen, en weg uit havens** (verzoek Arjen). Opgelost in `maak_netwerk.mjs`; het netwerk is
+  opnieuw gemaakt uit dezelfde VIN-gegevens (zonder de wijziging was de uitvoer exact gelijk, dus alleen de stroom verandert).
+  - *Hollandsch Diep en Haringvliet*: de rekenpunten per geul (`HD_990.00_l`, `_r`, `_m`) werden niet herkend, en de vaargeul ligt soms meer
+    dan 300 m van de as (nu tot 1000 m als het rekenpunt naar hetzelfde water heet). `data/rmm.json` bevat alleen gebruikte punten: na een
+    nieuw netwerk dus `npm run rmm`. De momentopname is uit dezelfde run aangevuld met 54 reeksen.
+  - *Kleine gaten* (bocht, splitsing, overgang tussen modellen): krijgen het rekenpunt van de buren als er aan beide kanten stroom is (tot 3 km).
+  - *Haarspeldbocht Hollandsche IJssel*: één vak had de stroom omgekeerd; hersteld.
+  - *Stil zijwater* (havens, voorhavens, sluizen, kanalen, plassen, dode armen, zijrivieren): alleen nog stroom van een rekenpunt in dat
+    water zelf; ruim 60 km onterechte rivierstroom weg. Herkend aan de naam (`STIL`, uitzonderingen `WEL_STROOM`).
+  - Nog zonder stroom: Hollandsche IJssel boven Gouda (buiten het model), de stuwkanalen bij Lith (daar vaar je door de sluis), Afgedamde
+    Maas bij Woudrichem (4 km) en stukjes Caland- en Beerkanaal.
+  - *Atlaskaart*: de stromende lijntjes lopen door tot de rivier waar ze op uitkomen.
+  - Effect: Leuvehaven → Hoek van Holland en → Maurik hoogstens 1 min, → Dordrecht 3 min, Moerdijk → Hellevoetsluis tot 6 min. Tests 51 en 52.
+- 12-12-2026: **test 3 gerepareerd**: boven Hagestein rivierstroom uit de verwachting, geen atlas of ontbrekende stroom, geen stroom in
+  de voorhavens; op de Waal stroomaf mee en stroomop tegen. Test 47 vergelijkt nu vaartijd zonder wachten (een brug die net voor de nacht
+  sloot gaf 631 min "winst").
 - 12-12-2026: **stadshavens Rotterdam met de stroom van de Nieuwe Maas** (besluit Arjen), van Boerengatbrug tot Nieuwe Leuvebrug, ook in de
-  stroomatlas op de kaart (lichte lijntjes). RWS heeft er geen rekenpunt en er is geen bron met snelheden gevonden; één artikel
-  (watertaxirotterdam.nl, zwemmen in de stadshavens) zegt alleen dát het in de Wijnhaven stroomt, met het getij. Eén punt voor alle
+  stroomatlas op de kaart (lichte lijntjes). RWS heeft er geen rekenpunt en er is geen bron met snelheden gevonden. Eén punt voor alle
   havens: Nieuwe Maas km 1000; bij eb van het Boerengat naar de Leuvehaven. Doodlopende stukken blijven zonder stroom. Regel
   `STADSHAVENS` in `20_netwerk.js` (niet in `netwerk.json`, zodat hij een nieuwe VIN-ophaling overleeft). Waarschijnlijk te sterk: een
   schatting uit het verhang tussen de mondingen (enkele cm) geeft eerder een paar tienden knoop. Effect op een reis: hoogstens ruim 1 min.
+  Besluit Arjen: goed zo; deze stroom is ter indicatie, niet bedoeld om een reis te bekorten.
   Hiermee is ook een fout weg: de Scheepmakershaven en een stuk Wijnhaven hadden al rivierstroom, de rest van de havens niet. Test 50.
 - 12-12-2026: **stroom van nu op het kaartje bij Uitleg** (verzoek Arjen): tik op een vaarweg voor snelheid, richting en rekenpunt, met
   dezelfde waarde als de route (`stroomTer` in `46_dekking.js`). De Kaart toont de atlas, en die is 30 min later en × 1,2 (correctie),
@@ -510,9 +524,6 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - Feestdagen: Nieuwjaar, Pasen, Koningsdag, Bevrijdingsdag (lustrum), Hemelvaart, Pinksteren, Kerst.
 
 ## Open punten
-- **Havens naast een rivier krijgen een stuk rivierstroom**: `maak_netwerk.mjs` koppelt elk vak binnen 300 m van de rivieras en ongeveer
-  evenwijdig daaraan. Daardoor hebben o.a. Nieuwe haven Arnhem (1,3 km), Haven Bergambacht, Buizengat en de eerste 200–500 m van tientallen
-  andere havens stroom die er niet is. Gevonden 12-12-2026, niet aangepast.
 - `npm run vin` werkt niet meer: het roept het verwijderde `haal_osm_havens.mjs` aan en haalt niet heel Nederland op. Volg tot dan de
   stappen in `docs/VAARWEGEN_VIN.md`.
 - **NLTides-export nodig (Arjen):** stroompunten op de Lek tussen Hagestein en Amerongen (daar heeft het RWS-model geen
