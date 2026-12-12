@@ -76,10 +76,34 @@ async function haalOmgeving(net, { nu = Date.now(), rmmJson = null, rmmUrl = 'da
   return { formaat: 'rijnmond-omgeving/1', nu, opgehaald: new Date().toISOString(), stations, rmm, fouten, prive: null, stremmingen: [] };
 }
 
-// Astronomisch getij verder vooruit (planningsstand) voor enkele stations bijhalen
-async function haalAstroVooruit(omg, codes, dagen, fetchFn = fetch) {
+// Astronomisch getij verder vooruit (planningsstand) bijhalen voor het tijdvak van–tot. Eerst de maandbestanden data/getij/JJJJ-MM.json
+// (beheer/haal_getij.mjs: RWS Waterwebservices, het hele jaar vooruit); lukt dat niet, dan de RWsOS-reeks S_4 (enkele weken vooruit).
+// De reeks kan een gat hebben tussen nu en een verre datum: dat zijn NaN's, nooit een tussenwaarde.
+const GETIJ_MAP = 'data/getij/', S4_VOORUIT = 120 * DAG;
+function voegSamen(a, b) {   // twee reeksen met dezelfde stap op hetzelfde raster; a gaat voor waar beide een waarde hebben
+  if (!a) return b; if (!b) return a;
+  const t0 = Math.min(a.t0, b.t0), n = Math.round((Math.max(reeksTot(a), reeksTot(b)) - t0) / a.dt) + 1, uit = new Float32Array(n).fill(NaN);
+  for (const r of [b, a]) { const o = Math.round((r.t0 - t0) / r.dt); for (let i = 0; i < r.a.length; i++) if (!isNaN(r.a[i])) uit[o + i] = r.a[i]; }
+  return { t0, dt: a.dt, a: uit, analyse: a.analyse };
+}
+const astroVolledig = (omg, codes, van, tot) => codes.every(c => { const r = omg.stations[c]?.astro; return !isNaN(reeksWaarde(r, van)) && !isNaN(reeksWaarde(r, tot)); });
+function getijMaanden(van, tot) {
+  const uit = []; let d = new Date(van); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+  for (; +d <= tot; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) uit.push(d.toISOString().slice(0, 7));
+  return uit;
+}
+async function haalAstroVooruit(omg, codes, van, tot, fetchFn = fetch) {
+  omg.getijMaanden ||= new Set();
+  // ruimer dan het tijdvak: het hoogwater ervoor en een lange reis erna
+  await parallel(getijMaanden(van - DAG, tot + 2 * DAG).filter(m => !omg.getijMaanden.has(m)).map(m => async () => {
+    const r = await fetchFn(`${GETIJ_MAP}${m}.json`); if (!r.ok) return;
+    const j = await r.json(); if (j.formaat !== 'rijnmond-getij/1') return;
+    for (const c of codes) if (j.reeksen[c]) (omg.stations[c] ||= {}).astro = voegSamen(omg.stations[c]?.astro, tekstNaarReeks({ t0: j.t0, dt: j.dt, b64: j.reeksen[c] }));
+    omg.getijMaanden.add(m);
+  }), 3);
   const n0 = Math.floor(omg.nu / STAP) * STAP;
-  await parallel(codes.map(c => async () => { (omg.stations[c] ||= {}).astro = await haalReeks(c, 'S_4', 'WT', n0 - DAG, n0 + dagen * DAG, fetchFn); }), 4);
+  if (!astroVolledig(omg, codes, van, tot) && tot < omg.nu + S4_VOORUIT)
+    await parallel(codes.map(c => async () => { const r = await haalReeks(c, 'S_4', 'WT', n0 - DAG, Math.ceil(tot / STAP) * STAP + DAG, fetchFn); (omg.stations[c] ||= {}).astro = voegSamen(omg.stations[c].astro, r); }), 4);
   delete omg._hw; delete omg._hwBrug; delete omg._hwAtlas;
 }
 

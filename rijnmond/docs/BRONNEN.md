@@ -20,6 +20,20 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 | Betrouwbaarheid | hoog voor metingen; de eindverwachting is de officiële RWS-verwachting; astronomisch getij houdt geen rekening met wind en afvoer. DORD gaf op 5-12 geen actuele meting (wel verwachting en astronomisch). Er is geen lijst-endpoint voor locaties: codes zijn gevonden door te proberen. |
 | Voorbeeld | HOEK, S_1: `{"timeStamp":"2026-12-05T22:00:00Z","value":29}` → 0,29 m NAP gemeten om 23:00 lokale tijd. HOEK, S_4: `{"timeStamp":"2026-12-20T12:00:00Z","value":52}` |
 
+### 1b. Astronomisch getij ver vooruit: RWS Waterwebservices
+
+| | |
+|---|---|
+| Eigenaar | Rijkswaterstaat |
+| URL | `https://ddapi20-waterwebservices.rijkswaterstaat.nl/ONLINEWAARNEMINGENSERVICES/OphalenWaarnemingen` (POST; `WATHTE`, `ProcesType: astronomisch`) |
+| Formaat | JSON; `WaarnemingenLijst[].MetingenLijst[] = {Tijdstip, Meetwaarde.Waarde_Numeriek (cm NAP)}`, stap 10 min |
+| Dekking | de 15 getijstations van de tool (KEIZ heet hier `hank.bergschemaas`); per kalenderjaar, op 12-12-2026 tot en met 31-12-2027 (lokale tijd) |
+| Verversing | `npm run getij` (`beheer/haal_getij.mjs`) → `data/getij/JJJJ-MM.json` en `index.json`; opnieuw draaien zodra RWS het volgende jaar publiceert |
+| Toegang | zonder account, geen CORS: daarom vooraf opgehaald en als bestand bij de pagina |
+| Licentie | open data van Rijkswaterstaat (CC0) |
+| Betrouwbaarheid | gelijk aan `S_4` waar beide iets geven (85.603 waarden vergeleken); zonder wind en rivierafvoer |
+| Voorbeeld | `hoekvanholland`, 20-12-2026: 145 waarden, alle gelijk aan `S_4` |
+
 ## 2. Stroming en waterstand per rivierkilometer: RWS-model Rijn-Maasmonding (Matroos)
 
 | | |

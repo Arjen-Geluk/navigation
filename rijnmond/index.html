@@ -1623,10 +1623,34 @@ async function haalOmgeving(net, { nu = Date.now(), rmmJson = null, rmmUrl = 'da
   return { formaat: 'rijnmond-omgeving/1', nu, opgehaald: new Date().toISOString(), stations, rmm, fouten, prive: null, stremmingen: [] };
 }
 
-// Astronomisch getij verder vooruit (planningsstand) voor enkele stations bijhalen
-async function haalAstroVooruit(omg, codes, dagen, fetchFn = fetch) {
+// Astronomisch getij verder vooruit (planningsstand) bijhalen voor het tijdvak van–tot. Eerst de maandbestanden data/getij/JJJJ-MM.json
+// (beheer/haal_getij.mjs: RWS Waterwebservices, het hele jaar vooruit); lukt dat niet, dan de RWsOS-reeks S_4 (enkele weken vooruit).
+// De reeks kan een gat hebben tussen nu en een verre datum: dat zijn NaN's, nooit een tussenwaarde.
+const GETIJ_MAP = 'data/getij/', S4_VOORUIT = 120 * DAG;
+function voegSamen(a, b) {   // twee reeksen met dezelfde stap op hetzelfde raster; a gaat voor waar beide een waarde hebben
+  if (!a) return b; if (!b) return a;
+  const t0 = Math.min(a.t0, b.t0), n = Math.round((Math.max(reeksTot(a), reeksTot(b)) - t0) / a.dt) + 1, uit = new Float32Array(n).fill(NaN);
+  for (const r of [b, a]) { const o = Math.round((r.t0 - t0) / r.dt); for (let i = 0; i < r.a.length; i++) if (!isNaN(r.a[i])) uit[o + i] = r.a[i]; }
+  return { t0, dt: a.dt, a: uit, analyse: a.analyse };
+}
+const astroVolledig = (omg, codes, van, tot) => codes.every(c => { const r = omg.stations[c]?.astro; return !isNaN(reeksWaarde(r, van)) && !isNaN(reeksWaarde(r, tot)); });
+function getijMaanden(van, tot) {
+  const uit = []; let d = new Date(van); d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+  for (; +d <= tot; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) uit.push(d.toISOString().slice(0, 7));
+  return uit;
+}
+async function haalAstroVooruit(omg, codes, van, tot, fetchFn = fetch) {
+  omg.getijMaanden ||= new Set();
+  // ruimer dan het tijdvak: het hoogwater ervoor en een lange reis erna
+  await parallel(getijMaanden(van - DAG, tot + 2 * DAG).filter(m => !omg.getijMaanden.has(m)).map(m => async () => {
+    const r = await fetchFn(`${GETIJ_MAP}${m}.json`); if (!r.ok) return;
+    const j = await r.json(); if (j.formaat !== 'rijnmond-getij/1') return;
+    for (const c of codes) if (j.reeksen[c]) (omg.stations[c] ||= {}).astro = voegSamen(omg.stations[c]?.astro, tekstNaarReeks({ t0: j.t0, dt: j.dt, b64: j.reeksen[c] }));
+    omg.getijMaanden.add(m);
+  }), 3);
   const n0 = Math.floor(omg.nu / STAP) * STAP;
-  await parallel(codes.map(c => async () => { (omg.stations[c] ||= {}).astro = await haalReeks(c, 'S_4', 'WT', n0 - DAG, n0 + dagen * DAG, fetchFn); }), 4);
+  if (!astroVolledig(omg, codes, van, tot) && tot < omg.nu + S4_VOORUIT)
+    await parallel(codes.map(c => async () => { const r = await haalReeks(c, 'S_4', 'WT', n0 - DAG, Math.ceil(tot / STAP) * STAP + DAG, fetchFn); (omg.stations[c] ||= {}).astro = voegSamen(omg.stations[c].astro, r); }), 4);
   delete omg._hw; delete omg._hwBrug; delete omg._hwAtlas;
 }
 
@@ -1736,12 +1760,13 @@ function hwUitReeks(r) {
 function hwAstro(omg) { if (!omg) return []; return omg._hwAtlas ||= hwUitReeks(omg.stations?.HOEK?.astro); }
 function hwVerwachting(omg) { if (!omg) return []; return omg._hwVerw ||= hwUitReeks(omg.stations?.HOEK?.verw); }
 
-// Dichtstbijzijnde HW in een gesorteerde lijst; null als t niet binnen het bereik van de lijst valt (meer dan 7 uur erbuiten)
+// Dichtstbijzijnde HW in een gesorteerde lijst; null als er binnen 7 uur geen HW is (buiten de lijst, of in een gat in de reeks)
 function naasteHW(hw, t) {
   if (!hw?.length || t < hw[0].t - 7 * UUR || t > hw[hw.length - 1].t + 7 * UUR) return null;
   let lo = 0, hi = hw.length - 1;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (hw[m].t <= t) lo = m; else hi = m; }
-  return Math.abs(t - hw[lo].t) <= Math.abs(t - hw[hi].t) ? hw[lo] : hw[hi];
+  const h = Math.abs(t - hw[lo].t) <= Math.abs(t - hw[hi].t) ? hw[lo] : hw[hi];
+  return Math.abs(t - h.t) <= 7 * UUR ? h : null;
 }
 
 // Plaats in de tabel: uur k (0 = HW−6 … 12 = HW+6), fractie f naar uur k+1, weging w
@@ -2842,11 +2867,11 @@ async function bereken() {
 // ---- vensters rekenen: reeks per 30 min over het tijdvak, in stukjes met pauzes (de pagina blijft bruikbaar) ----
 // astronomisch getij vooruit bijhalen als tot (ms) voorbij de opgehaalde reeksen ligt; nodig voor de stroomatlas en de
 // waterstand bij bruggen, in alle rekenwijzen (12-12-2026: gebeurde alleen bij de vertrekvensters)
-async function getijVooruit(tot) {
+async function getijVooruit(van, tot) {
+  van = Math.max(van, S.omg.nu);
   const codes = STATIONS.filter(s => !s.stuwpand).map(s => s.code);   // een stuwpand heeft geen getij en telt niet mee
-  const astroTot = Math.min(...codes.map(k => S.omg.stations[k]?.astro).filter(Boolean).map(reeksTot));
-  if (astroTot >= tot) return;
-  try { await haalAstroVooruit(S.omg, codes, Math.ceil((tot - S.omg.nu) / DAG) + 1); }
+  if (tot <= van || astroVolledig(S.omg, codes, van, tot)) return;
+  try { await haalAstroVooruit(S.omg, codes, van, tot); GL.ext.clear(); }   // GL: de HW/LW-lijnen op de kaart opnieuw bepalen
   catch { /* zonder internet: rekenen met wat er is */ }
 }
 async function rekenVensters(r) {
@@ -2854,7 +2879,7 @@ async function rekenVensters(r) {
   if (S.vensters?.sleutel === sleutel) return S.vensters;
   const tv = tijdvak(r.dag), vg = $('vensterVoortgang'), schip = rekenSchip();
   melding($('reisMelding'), tt('rekenen'), ''); vg.hidden = false; vg.firstChild.style.width = '2%';
-  await getijVooruit(tv.tot + RAND);
+  await getijVooruit(tv.van, tv.tot + RAND);
   // RAND aan beide kanten alleen om mee te vergelijken (kern/65_vensters.js)
   const ruim = [], n = Math.round((tv.tot - tv.van + 2 * RAND) / VENSTER);
   for (let i = 0; i < n; i++) {
@@ -3059,13 +3084,13 @@ function schuifVertrek(n) {
 async function berekenVertrek(r) {
   S.vensters = null; $('vensters').innerHTML = '';
   if (r.t < Date.now() - 5 * MIN) { melding($('reisMelding'), TAAL === 'nl' ? 'Dit vertrektijdstip is voorbij: kies nu of later.' : 'This departure time has passed.', 'let'); return; }
-  melding($('reisMelding'), tt('rekenen'), ''); await getijVooruit(tijdvak(r.t).tot);
+  melding($('reisMelding'), tt('rekenen'), ''); await getijVooruit(tijdvak(r.t).van, tijdvak(r.t).tot);
   melding($('reisMelding'), '');
   S.gekozen = { venster: null, basis: r.t, tijdvak: tijdvak(r.t), van: r.van, naar: r.naar };
   S.schuif = 0; rekenGekozen();
 }
 async function berekenAankomst(r) {
-  melding($('reisMelding'), tt('rekenen'), ''); await pauze(); await getijVooruit(tijdvak(r.t).tot);
+  melding($('reisMelding'), tt('rekenen'), ''); await pauze(); await getijVooruit(tijdvak(r.t).van, tijdvak(r.t).tot);
   const schip = rekenSchip(), laatste = laatsteVertrek(NET, S.omg, schip, r.van, r.naar, r.t, { vroegst: Date.now() - UUR });
   melding($('reisMelding'), '');
   S.vensters = null; $('vensters').innerHTML = '';
@@ -3735,6 +3760,7 @@ function getijRef(t) {
   if (i === 0) return { hw: hw[0], lw: null };
   if (i < 0) return { hw: hw[hw.length - 1], lw: null };
   const a = hw[i - 1], b = hw[i];
+  if (b.t - a.t > 20 * UUR) return { hw: t - a.t < b.t - t ? a : b, lw: null };   // gat in de reeks (verre datum)
   let lw = null;
   for (let k = Math.ceil((a.t - r.t0) / r.dt); r.t0 + k * r.dt < b.t; k++) { const v = r.a[k]; if (!isNaN(v) && (!lw || v < lw.h)) lw = { t: r.t0 + k * r.dt, h: v }; }
   return lw && t > lw.t ? { hw: b, lw } : { hw: a, lw };
@@ -4172,8 +4198,9 @@ function toonDekking() {
 // Tot wanneer geeft RWS astronomisch getij voor Hoek van Holland? Daar houdt de stroomatlas op. Eén keer per bezoek vragen.
 function haalGetijTot() {
   if (D.getijTot || D.getijVraag) return;
-  D.getijVraag = haalReeks('HOEK', 'S_4', 'WT', Date.now(), Date.now() + 400 * DAG)
-    .then(r => { const t = laatsteGeldig(r); if (isFinite(t)) { D.getijTot = t; if (dekkingOpen()) dekkingLegenda(); } })
+  D.getijVraag = fetch(GETIJ_MAP + 'index.json').then(r => r.json()).then(j => j.tot > Date.now() ? j.tot : Promise.reject())
+    .catch(() => haalReeks('HOEK', 'S_4', 'WT', Date.now(), Date.now() + 400 * DAG).then(laatsteGeldig))
+    .then(t => { if (isFinite(t)) { D.getijTot = t; if (dekkingOpen()) dekkingLegenda(); } })
     .catch(() => { /* zonder internet: de tekst zonder einddatum */ }).finally(() => { D.getijVraag = null; });
 }
 const dekkingDagen = t => {
@@ -4426,6 +4453,7 @@ function toonVersheid() {
 
 const BRONNEN = [
   { naam: 'Waterstanden (gemeten, verwachting, astronomisch)', eigenaar: 'Rijkswaterstaat', link: 'https://waterinfo.rws.nl', via: 'RWsOS-API rwsos.rws.nl/wb-api', licentie: 'open data (CC0)' },
+  { naam: 'Astronomisch getij ver vooruit (per kalenderjaar)', eigenaar: 'Rijkswaterstaat', link: 'https://rijkswaterstaatdata.nl/waterdata/', via: 'Waterwebservices ddapi20-waterwebservices.rijkswaterstaat.nl, als bestand per maand bij de pagina (data/getij)', licentie: 'open data (CC0)' },
   { naam: 'Stroming en waterstand per rivierkilometer: model Rijn-Maasmonding (fews_rmm_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
   { naam: 'Stroming en waterstand bovenrivieren: modellen Maas en Rijn (fews_riv_maas_km, fews_riv_rijn_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
   { naam: 'Vaarwegen, bruggen (doorvaarthoogte), sluizen, bedientijden, marifoon, vaarwegdiepte', eigenaar: 'Rijkswaterstaat, vaarweginformatie.nl (FIS)', link: 'https://www.vaarweginformatie.nl', via: 'FIS-dataservice 1.3', licentie: 'open data (CC0)' },
@@ -4475,7 +4503,7 @@ function toonBronnen() {
     <details class="uitlegblok"><summary><h3>Hoe er gerekend wordt</h3></summary>
     <ul><li><b>Bruggen</b>: doorvaarthoogte bij waterstand passage = doorvaarthoogte bij NAP (of het referentievlak van de brug) − waterstand ter plekke (m NAP). <i>Schip – brug</i> is die doorvaarthoogte min de kruiphoogte van het schip; de brug past als dat 0 of meer is. Standaard zit er <b>geen marge</b> in. Met het vinkje <i>Schrikhoogte</i> (tabblad Reis) past de brug pas als er minstens de schrikhoogte van het schip overblijft: die voor stil water bij bruggen in water met een vast peil (kanalen), die voor getijdewater bij de rest. De getoonde ruimte in cm is wat er boven de doorvaarthoogte overblijft; de schipper beslist. Past de brug niet, dan kiest de tool het snelste van: wachten op lager water of een opening binnen de bedientijd. De aanvraagtermijn telt niet mee in de reistijd. Zonder brugbediening telt alleen wachten op lager water. Is een brug bij hoogwater te laag, dan staat erbij in welk passagevenster hij zonder opening te passeren is. Vaarwegen met minstens 1 m kielspeling worden niet apart vermeld.</li>
     <li><b>Waterstand</b>: gemeten tot nu, daarna de verwachting (model of RWS-eindverwachting), daarna astronomisch getij. Bij elke waarde staat de bron en het soort.</li>
-    <li><b>Stroming</b>: uit de RWS-verwachting: het model Rijn-Maasmonding (ongeveer 7 dagen vooruit) en voor de bovenrivieren de modellen Maas en Rijn (ongeveer 5 dagen). Waar dat geldt, staat op het kaartje <i>Waar rekent de tool met stroom?</i> hieronder. Daarna rekent de tool met de <b>stroomatlas</b>: per rivierkilometer een tabel van HW−6 tot HW+6 Hoek van Holland (astronomisch getij) bij springtij en doodtij, afgeleid uit RWS-modelruns, zonder rivierafvoer en wind. Bij het reisplan staat steeds waarmee gerekend is: de actuele RWS-verwachting of de stroomatlas voor de lange termijn. Hoe je de atlas per vaarweg leest:
+    <li><b>Stroming</b>: uit de RWS-verwachting: het model Rijn-Maasmonding (ongeveer 7 dagen vooruit) en voor de bovenrivieren de modellen Maas en Rijn (ongeveer 5 dagen). Waar dat geldt, staat op het kaartje <i>Waar rekent de tool met stroom?</i> hieronder. Daarna rekent de tool met de <b>stroomatlas</b>: per rivierkilometer een tabel van HW−6 tot HW+6 Hoek van Holland (astronomisch getij) bij springtij en doodtij, afgeleid uit RWS-modelruns, zonder rivierafvoer en wind. Bij het reisplan staat steeds waarmee gerekend is: de actuele RWS-verwachting of de stroomatlas voor de lange termijn. De atlas reikt zover RWS het getij geeft: per kalenderjaar vooruit. Hoe je de atlas per vaarweg leest:
       <ul><li><b>Nieuwe Maas, Oude Maas, Noord, Dordtsche Kil</b>: goed tot ongeveer 0,2–0,3 kn (getoetst tegen een officiële stroomatlas). Ook Rietbaan en Bakkerskil, met dezelfde correctie; die zijn niet apart getoetst.</li>
       <li><b>Lek (van Vianen tot Krimpen), Hollandsche IJssel, Beneden Merwede</b>: het getij overheerst; de tabel wijkt ongeveer 0,1–0,2 kn af van het RWS-model. Er is geen officiële stroomatlas voor deze vakken, dus niet onafhankelijk getoetst. Bij hoge rivierafvoer is de ebstroom sterker en de vloedstroom zwakker dan de tabel.</li>
       <li><b>Boven en Nieuwe Merwede</b>: hier bepaalt vooral de rivierafvoer de stroom; het getij geeft maar een schommeling van enkele tienden knopen en de stroom kentert niet. De atlas geeft een <b>ondergrens</b>: het getij bij lage afvoer (de laagste in de periode van de modelruns), altijd stroomafwaarts. Bij hogere afvoer stroomt het 0,5–1 kn of meer harder stroomafwaarts: stroomafwaarts ben je dan eerder, stroomopwaarts later dan gepland. Op de kaart zijn deze lijntjes en getallen lichter.</li>

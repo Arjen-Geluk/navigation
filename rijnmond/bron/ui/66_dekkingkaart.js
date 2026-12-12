@@ -35,8 +35,9 @@ function toonDekking() {
 // Tot wanneer geeft RWS astronomisch getij voor Hoek van Holland? Daar houdt de stroomatlas op. Eén keer per bezoek vragen.
 function haalGetijTot() {
   if (D.getijTot || D.getijVraag) return;
-  D.getijVraag = haalReeks('HOEK', 'S_4', 'WT', Date.now(), Date.now() + 400 * DAG)
-    .then(r => { const t = laatsteGeldig(r); if (isFinite(t)) { D.getijTot = t; if (dekkingOpen()) dekkingLegenda(); } })
+  D.getijVraag = fetch(GETIJ_MAP + 'index.json').then(r => r.json()).then(j => j.tot > Date.now() ? j.tot : Promise.reject())
+    .catch(() => haalReeks('HOEK', 'S_4', 'WT', Date.now(), Date.now() + 400 * DAG).then(laatsteGeldig))
+    .then(t => { if (isFinite(t)) { D.getijTot = t; if (dekkingOpen()) dekkingLegenda(); } })
     .catch(() => { /* zonder internet: de tekst zonder einddatum */ }).finally(() => { D.getijVraag = null; });
 }
 const dekkingDagen = t => {

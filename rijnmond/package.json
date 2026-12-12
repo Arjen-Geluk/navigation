@@ -7,6 +7,7 @@
   "scripts": {
     "vin": "node beheer/haal_vin.mjs && node beheer/haal_osm_havens.mjs && node beheer/maak_netwerk.mjs",
     "rmm": "node beheer/haal_rmm.mjs",
+    "getij": "node beheer/haal_getij.mjs",
     "momentopname": "node beheer/haal_rmm.mjs && node beheer/momentopname.mjs",
     "bouw": "node beheer/bouw.mjs",
     "test": "node --test tests/",
