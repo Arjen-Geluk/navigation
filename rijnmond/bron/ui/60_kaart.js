@@ -126,6 +126,7 @@ function toonWijs() {
     // de naam boven het punt op de kaart loopt mee met het vak
     $('wijsNaam').oninput = () => K.wijsLaag?.eachLayer(l => l.getTooltip?.() && l.setTooltipContent(`${WIJS_WAT[S.wijs][nl ? 0 : 1]}: ${esc($('wijsNaam').value)}`));
   }
+  vaarwegLaag();
   // na een tik blijft de kaart staan waar je was (niet opnieuw passen op de route)
   if (K.kaart) { K.kaart.getContainer().style.cursor = S.wijs ? 'crosshair' : ''; if (!S.wijsKeuze) kaartGrens(); }
 }
@@ -148,6 +149,14 @@ function vaarwegenNabij(ll, maxM = 400) {
     if (!oud || best.d < oud.d) per.set(naam, { naam, d: best.d, ll: naarLL(best.xy) });
   }
   return [...per.values()].sort((x, y) => x.d - y.d).slice(0, 8);
+}
+// de vaarwegen als lijnen zolang je een punt aanwijst, zodat je dicht genoeg bij de vaarweg tikt (niet klikbaar: de tik gaat naar de kaart)
+function vaarwegLaag() {
+  K.vwLaag?.remove(); K.vwLaag = null;
+  if (!S.wijs || !K.kaart) return;
+  K.vwLaag = L.layerGroup().addTo(K.kaart);
+  const kl = kleurVar('--accent');
+  for (const t of NET.takken) L.polyline(t.lijn.map(([lo, la]) => [la, lo]), { color: kl, weight: 3, opacity: 0.55, interactive: false }).addTo(K.vwLaag);
 }
 function zetKeuze(b, tik) { ruimKaartPunten(b.id); S.wijsKeuze = b; tekenWijsPunt(tik, b); toonWijs(); }
 // de kandidaten op de kaart: tik met een wit rondje, elke vaarweg als gekleurde stip met naam; tikken op een stip kiest hem
