@@ -114,8 +114,8 @@ function koppel() {
 const NIEUWS = { id: '1.7', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
 // wat er per versie nieuw is, nieuwste eerst; de nieuwste staat vet; de dank per versie
 const NIEUWS_LIJST = [
-  { versie: '1.7', nl: 'Aangewezen punten op de kaart staan bij <i>Mijn plekken</i>; een eigen naam bewaart het punt. Nieuwe havens in Rotterdam, op aangeven van de Zuiderzee.',
-    en: 'Points picked on the map are listed under <i>My places</i>; a name of your own saves a point. New harbours in Rotterdam, suggested by the Zuiderzee.' },
+  { versie: '1.7', nl: 'Aangewezen punten op de kaart staan bij <i>Mijn plekken</i>; een eigen naam bewaart het punt. De tip op aanvulling Rotterdamse thuishavens is van de Zuiderzee.',
+    en: 'Points picked on the map are listed under <i>My places</i>; a name of your own saves a point. The tip to add Rotterdam home ports came from the Zuiderzee.' },
   { versie: '1.5', nl: '<i>Bewaar reis</i>, <i>Mijn reizen</i>, <i>Afdrukken / PDF</i> en de app op je beginscherm, ook zonder internet. Dank aan de Damsterdiep.',
     en: '<i>Save trip</i>, <i>My trips</i>, <i>Print / PDF</i> and the app on your home screen, also offline. Thanks to the Damsterdiep.' },
 ];
