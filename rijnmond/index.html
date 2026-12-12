@@ -2097,7 +2097,7 @@ function vensterReeksStap(net, omg, schip, van, naar, t) {
 
 // Gunstige vensters uit een reeks: per getij (±3 uur) de vertrektijd met de kortste reistijd, verfijnd op 15 min.
 // Een venster is 30 min breed: [vertrek, vertrek + 30 min]. Elk venster heeft zijn eigen route.
-function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UUR, factor = 1.5 } = {}) {
+function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UUR, factor = 1.5, tv = null } = {}) {
   const ok = reeks.filter(x => x.route);
   if (!ok.length) return [];
   const kandidaten = ok.filter(x => !ok.some(y => y !== x && Math.abs(y.vertrek - x.vertrek) <= omgeving &&
@@ -2108,7 +2108,8 @@ function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UU
     let beste = k;
     for (const dt of [-SCHUIFSTAP, SCHUIFSTAP]) {
       const r = rekenRoute(net, omg, schip, van, naar, k.vertrek + dt, { maxDuur: 2 * DAG });
-      if (!r.fout && r.reistijd < beste.reistijd) beste = { vertrek: r.vertrek, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
+      const binnen = !tv || (r.vertrek >= tv.van && r.vertrek < tv.tot);   // verfijnen mag het tijdvak niet uit
+      if (!r.fout && binnen && r.reistijd < beste.reistijd) beste = { vertrek: r.vertrek, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
     }
     vensters.push(beste);
   }
@@ -2122,7 +2123,7 @@ function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UU
 // alles in één keer (tests en Node)
 function vertrekVensters(net, omg, schip, van, naar, dag) {
   const tv = tijdvak(dag), reeks = vensterReeks(net, omg, schip, van, naar, tv);
-  return { tijdvak: tv, reeks, vensters: gunstigeVensters(net, omg, schip, van, naar, reeks) };
+  return { tijdvak: tv, reeks, vensters: gunstigeVensters(net, omg, schip, van, naar, reeks, { tv }) };
 }
 
 // Schuif: route bij vertrek = venster + n × 15 min

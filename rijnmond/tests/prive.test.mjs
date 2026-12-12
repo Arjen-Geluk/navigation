@@ -17,10 +17,10 @@ test('NLTides-XML lezen: m/s → kn, MET → UTC', () => {
   assert.ok(Math.abs(p.reeks.kn[0] - 0.45 / K.KN) < 1e-4);          // 0,45 m/s ≈ 0,87 kn
 });
 
-test('privé-laag geeft stroom op de Lek boven Hagestein (waar het RWS-model niets heeft)', () => {
+test('privé-laag geeft stroom op de Lek boven Hagestein (na de RWS-verwachting van de rivier)', () => {
   const omg = laadMomentopname(K);
   const pl = K.plekOpNet(net, [5.23, 51.964]), tak = net.takken[pl.tak];
-  const t = omg.nu + 2 * UUR;
+  const t = Date.UTC(2026, 11, 6, 12);   // vóór de RWS-rivierverwachting (11–17-12), binnen de privé-voorbeeldreeks (5–9-12)
   assert.equal(K.stroomOp(net, omg, tak, pl.s, t).soort, 'geen', 'zonder privé-laag: geen stroom bekend');
   const prive = K.maakPrive([xml]); prive.omg = omg; omg.prive = prive;
   const s = K.stroomOp(net, omg, tak, pl.s, t);
@@ -31,7 +31,7 @@ test('privé-laag geeft stroom op de Lek boven Hagestein (waar het RWS-model nie
 test('reis Maurik → Leuvehaven rekent met de privé-laag en is sneller (stroom mee op de Lek)', () => {
   const zonder = laadMomentopname(K), met = laadMomentopname(K), hoog = schip('testschip_hoog');
   const prive = K.maakPrive([xml]); prive.omg = met; met.prive = prive;
-  const vertrek = zonder.nu + 1 * UUR;
+  const vertrek = Date.UTC(2026, 11, 6, 12);   // vóór de RWS-rivierverwachting: de privé-laag geeft de stroom
   const a = K.rekenRoute(net, zonder, hoog, plek('maurik'), plek('leuvehaven'), vertrek);
   const b = K.rekenRoute(net, met, hoog, plek('maurik'), plek('leuvehaven'), vertrek);
   assert.ok(!a.fout && !b.fout);

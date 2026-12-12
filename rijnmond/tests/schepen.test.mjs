@@ -25,7 +25,7 @@ test('42. Korte schepenlijst: Mijn schepen (eigen, gebruikt, gekozen), de rest a
 test('43. Meeneemlink: heen en terug, tekens als é en →, niets ongeldigs', () => {
   const schepen = [{ id: 's1', naam: 'Proefschip é', hoogte: 3.2, gestreken: null, diepgang: 1.1, snelheid: 6, eenheid: 'kn', thuis: 'e:abc', metGestreken: false, extra: 'weg' }];
   const plekken = [{ id: 'e:abc', naam: 'Ligplaats → noord', ll: [51.9, 4.48] }, { id: 'x', naam: 'geen eigen plek', ll: [1, 2] }];
-  const reizen = [K.maakBewaardeReis({ van: 'e:abc', naar: 'p:gouda', modus: 'vensters', dag: '2026-12-12', tijdstip: '2026-12-12T13:00', vertrek: null, schip: 's1' }, 0, 'Thuis → Gouda')];
+  const reizen = [K.maakBewaardeReis({ van: 'e:abc', naar: 'p:gouda', modus: 'vensters', dag: '2026-12-19', tijdstip: '2026-12-19T13:00', vertrek: null, schip: 's1' }, 0, 'Thuis → Gouda')];
   const tekst = K.maakMeeneemPakket({ schepen, plekken, reizen });
   assert.match(tekst, /^[A-Za-z0-9_-]+$/, 'alleen tekens die veilig in een link staan');
   const pak = K.leesMeeneemPakket(tekst);
@@ -42,7 +42,7 @@ test('44. Meeneemlink overnemen: zelfde naam wordt bijgewerkt, nieuw komt erbij,
   const pak = K.leesMeeneemPakket(K.maakMeeneemPakket({
     schepen: [{ id: 'a1', naam: 'Proefschip', hoogte: 3, diepgang: 1, snelheid: 5 }, { id: 'a2', naam: 'Tweede Proef', hoogte: 2, diepgang: 1, snelheid: 4 }],
     plekken: [{ id: 'e:p1', naam: 'Steiger', ll: [51.9, 4.5] }],
-    reizen: [K.maakBewaardeReis({ van: 'e:p1', naar: 'p:gouda', modus: 'vensters', dag: '2026-12-12', schip: 'a2' }, 0, 'Steiger → Gouda')],
+    reizen: [K.maakBewaardeReis({ van: 'e:p1', naar: 'p:gouda', modus: 'vensters', dag: '2026-12-19', schip: 'a2' }, 0, 'Steiger → Gouda')],
   }));
   const hier = {
     schepen: [{ id: 'h1', naam: 'proefschip', bekend: true, hoogte: null }, { id: 'h2', naam: 'Ander', bekend: true }],

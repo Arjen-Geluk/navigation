@@ -37,6 +37,7 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: tests op de nieuwe momentopname (12-12 14:00) weer groen, 59/59. Vertrekvensters: de verfijning van een venster (±15 min) mag het tijdvak niet uitgaan (fout gevonden door test 10). Test 21: de zijtakregel (2 min per extra wissel) is de voorwaarde voor Rietbaan en Bakkerskil; de test controleert nu dat een zijtak in de route minstens die straf in werkelijke tijd wint. Op 15-12 12:00 wint de Bakkerskil 2,1 min (aanname: de stroomdata op de Bakkerskil zijn dun, 6 van 8 punten).
 - 12-12-2026: **stroom van de bovenrivieren** (RWS-verwachting, Matroos). `beheer/lib/riv.mjs`: runs `fews_riv_maas_km` (Maas km 3–200) en `fews_riv_rijn_km` (Boven-Rijn, Waal km 868–913, Pannerdensch Kanaal, Nederrijn, Lek km 929–946, IJssel km 879–1001). 441 stations, op het RMM-raster (per uur geïnterpoleerd); id’s met prefix `R_` zodat ze niet botsen met de RMM-codes. `haal_rmm.mjs` zet ze in `rmm_punten.json` en `data/rmm.json`; `maak_netwerk.mjs --nederland` koppelt ze aan de takken (binnen 300 m van de rivieras). Takken met stroom 360 → 500 (142 met een rivierpunt). Aanname: positieve stroomsnelheid = richting oplopende km. 59 tests slagen. Pagina 5,2 MB.
 - 12-12-2026: **vaarwegen van heel Nederland** (besluit Arjen, uit VIN). `beheer/haal_vin.mjs --nederland` haalt alle objecten op (geogeneratie 5024) naar `data/ruw/nederland/`; `beheer/maak_netwerk.mjs --nederland` schrijft `gegevens/netwerk.json` (3977 knopen, 4521 takken, 4321 bruggen, 535 sluizen). Zeevaarwegen (VSS, voorzorgsgebieden, zeeroutes, NCP) vallen buiten het netwerk; de geulen blijven. Stroom alleen binnen 300 m van de rivieras van het RWS-model; elders geen stroom. Test: Vlissingen (Sloehaven) → Delfzijl, 411 km, 3344 min, 195 ms. Pagina 5,3 MB (nog niet verkleind). 59 tests slagen.
 - 12-12-2026: **versie 1.7** (besluit Arjen). Havens in Rotterdam aangevuld, op aangeven van de Zuiderzee (Buizengat, Haringvliet,
@@ -480,6 +481,7 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
   niet gevonden is; tussenoplossing: stremmingen handmatig invoeren op de pagina.
 
 ## Ideeën – later
+- Kaart in de uitleg (besluit Arjen 12-12-2026): alle vaarwegen die in het model meerekenen, met een knop. Rood = korte termijn (RWS-verwachting). Groen = lange termijn (atlas op getij, plus takken als de Hollandse IJssel). Bovenrivier met alleen afvoeren telt niet mee in de lange termijn en staat alleen als korte termijn. Per laag de bron en de duur van de verwachting in dagen tonen.
 - Stremmingen automatisch uit de NtS-berichten zodra het datumformaat van de API bekend is.
 - QR-code voor de deellink van het schip.
 - Engelse teksten voor de meldingen uit de rekenkern.

@@ -7,10 +7,10 @@ import { laadKern } from './kern.mjs';
 
 const K = laadKern(), MIN = 60000, UUR = 60 * MIN;
 const L = (j, m, d, u, min = 0) => K.lokaalNaarT(j, m, d, u * 60 + min);
-const NU = L(2026, 12, 9, 10, 0);   // wo 9-12-2026 10:00
+const NU = L(2026, 12, 16, 10, 0);   // wo 9-12-2026 10:00
 // verzonnen reis, geen echte scheepsnamen (alleen een id)
-const reis = (extra = {}) => ({ van: 'p:leuvehaven', naar: 'p:gouda', modus: 'vensters', dag: '2026-12-12', tijdstip: '2026-12-12T13:00',
-  vertrek: L(2026, 12, 12, 14, 30), schip: 's123', ...extra });
+const reis = (extra = {}) => ({ van: 'p:leuvehaven', naar: 'p:gouda', modus: 'vensters', dag: '2026-12-19', tijdstip: '2026-12-19T13:00',
+  vertrek: L(2026, 12, 19, 14, 30), schip: 's123', ...extra });
 const link = s => new URLSearchParams(s);
 
 test('37. Reis bewaren: alles erin, nieuwste bovenaan, dezelfde reis vervangt de oude, naam wijzigen en verwijderen', () => {
@@ -41,17 +41,17 @@ test('37. Reis bewaren: alles erin, nieuwste bovenaan, dezelfde reis vervangt de
 test('38. Bewaarde reis openen: datum voorbij of niet; een vaste route op een nieuwe dag houdt de klokkentijden', () => {
   const r = reis();
   assert.equal(K.reisVoorbij(r, NU), false);
-  assert.equal(K.reisVoorbij(reis({ dag: '2026-12-09' }), NU), false, 'vandaag is niet voorbij');
-  assert.equal(K.reisVoorbij(reis({ dag: '2026-12-08' }), NU), true);
+  assert.equal(K.reisVoorbij(reis({ dag: '2026-12-16' }), NU), false, 'vandaag is niet voorbij');
+  assert.equal(K.reisVoorbij(reis({ dag: '2026-12-15' }), NU), true);
   // vertrek op / aankomen vóór: een tijdstip van vandaag dat geweest is, telt als voorbij
-  assert.equal(K.reisVoorbij(reis({ modus: 'vertrek', tijdstip: '2026-12-09T08:00' }), NU), true);
-  assert.equal(K.reisVoorbij(reis({ modus: 'aankomst', tijdstip: '2026-12-09T18:00' }), NU), false);
+  assert.equal(K.reisVoorbij(reis({ modus: 'vertrek', tijdstip: '2026-12-16T08:00' }), NU), true);
+  assert.equal(K.reisVoorbij(reis({ modus: 'aankomst', tijdstip: '2026-12-16T18:00' }), NU), false);
   // naar een nieuwe dag (over de wintertijd heen: maart 2027, zomertijd)
-  const n = K.reisOpDag(reis({ dag: '2026-12-02', tijdstip: '2026-12-02T13:00', vertrek: L(2026, 12, 2, 14, 30) }), L(2027, 4, 3, 9));
+  const n = K.reisOpDag(reis({ dag: '2026-12-09', tijdstip: '2026-12-09T13:00', vertrek: L(2026, 12, 9, 14, 30) }), L(2027, 4, 3, 9));
   assert.equal(n.dag, '2027-04-03'); assert.equal(n.tijdstip, '2027-04-03T13:00');
   assert.equal(K.naarInvoer(n.vertrek), '2027-04-03T14:30');
   // een vertrek dat op de dag erna lag (nachtvenster), schuift niet mee: de pagina kiest dan opnieuw
-  assert.equal(K.reisOpDag(reis({ dag: '2026-12-02', vertrek: L(2026, 12, 3, 2) }), NU).vertrek, null);
+  assert.equal(K.reisOpDag(reis({ dag: '2026-12-09', vertrek: L(2026, 12, 10, 2) }), NU).vertrek, null);
 });
 
 test('39. Laatste invoer terugzetten: van, naar, rekenwijze, dag, tijdstip, gekozen vertrek en schip', () => {
@@ -61,35 +61,35 @@ test('39. Laatste invoer terugzetten: van, naar, rekenwijze, dag, tijdstip, geko
   for (const k of ['van', 'naar', 'modus', 'dag', 'tijdstip', 'vertrek', 'schip']) assert.equal(h[k], reis()[k], k);
   // oude opslag (alleen van, naar, modus, van vóór 09-12-2026): de dag is vandaag, het tijdstip over drie uur
   const oud = K.herstelInvoer({ vorige: { van: 'p:leuvehaven', naar: 'p:gouda', modus: 'vertrek' }, nu: NU });
-  assert.equal(oud.modus, 'vertrek'); assert.equal(oud.dag, '2026-12-09'); assert.equal(oud.tijdstip, K.naarInvoer(NU + 3 * UUR));
+  assert.equal(oud.modus, 'vertrek'); assert.equal(oud.dag, '2026-12-16'); assert.equal(oud.tijdstip, K.naarInvoer(NU + 3 * UUR));
   // niets bewaard: de standaard (de pagina zet dan Leuvehaven → Gouda)
   const leeg = K.herstelInvoer({ vorige: null, nu: NU });
-  assert.equal(leeg.bron, 'standaard'); assert.equal(leeg.van, null); assert.equal(leeg.dag, '2026-12-09');
+  assert.equal(leeg.bron, 'standaard'); assert.equal(leeg.van, null); assert.equal(leeg.dag, '2026-12-16');
   // het gekozen vertrek van vandaag is al geweest: de dag blijft, het vertrek valt weg (de pagina kiest het beste venster)
-  const weg = K.herstelInvoer({ vorige: reis({ dag: '2026-12-09', vertrek: L(2026, 12, 9, 8) }), nu: NU });
-  assert.equal(weg.voorbij, false); assert.equal(weg.dag, '2026-12-09'); assert.equal(weg.vertrek, null);
+  const weg = K.herstelInvoer({ vorige: reis({ dag: '2026-12-16', vertrek: L(2026, 12, 16, 8) }), nu: NU });
+  assert.equal(weg.voorbij, false); assert.equal(weg.dag, '2026-12-16'); assert.equal(weg.vertrek, null);
 });
 
 test('40. Datum van de vorige reis voorbij: vandaag, met melding; tijdstip van vandaag als dat nog komt', () => {
-  const v = K.herstelInvoer({ vorige: reis({ dag: '2026-12-05', tijdstip: '2026-12-05T16:00', vertrek: L(2026, 12, 5, 16) }), nu: NU });
-  assert.equal(v.voorbij, true); assert.equal(v.dag, '2026-12-09'); assert.equal(v.vertrek, null);
+  const v = K.herstelInvoer({ vorige: reis({ dag: '2026-12-12', tijdstip: '2026-12-12T16:00', vertrek: L(2026, 12, 12, 16) }), nu: NU });
+  assert.equal(v.voorbij, true); assert.equal(v.dag, '2026-12-16'); assert.equal(v.vertrek, null);
   assert.equal(v.van, 'p:leuvehaven'); assert.equal(v.naar, 'p:gouda'); assert.equal(v.schip, 's123');
-  assert.equal(v.tijdstip, '2026-12-09T16:00', '16:00 komt vandaag nog');
+  assert.equal(v.tijdstip, '2026-12-16T16:00', '16:00 komt vandaag nog');
   // vertrek op een tijdstip dat vandaag al geweest is: over drie uur
-  const t = K.herstelInvoer({ vorige: reis({ modus: 'vertrek', dag: '2026-12-05', tijdstip: '2026-12-05T07:00' }), nu: NU });
+  const t = K.herstelInvoer({ vorige: reis({ modus: 'vertrek', dag: '2026-12-12', tijdstip: '2026-12-12T07:00' }), nu: NU });
   assert.equal(t.voorbij, true); assert.equal(t.tijdstip, K.naarInvoer(NU + 3 * UUR));
 });
 
 test('41. Een link met reisgegevens gaat voor op het bewaarde', () => {
-  const vorige = reis({ van: 'p:dordrecht', naar: 'p:schoonhoven', dag: '2026-12-05' });   // bewaard én voorbij
-  const h = K.herstelInvoer({ link: link('van=p:leuvehaven&naar=q:gouda&modus=vensters&dag=2026-12-11&vertrek=2026-12-11T09:30'), vorige, nu: NU });
+  const vorige = reis({ van: 'p:dordrecht', naar: 'p:schoonhoven', dag: '2026-12-12' });   // bewaard én voorbij
+  const h = K.herstelInvoer({ link: link('van=p:leuvehaven&naar=q:gouda&modus=vensters&dag=2026-12-18&vertrek=2026-12-18T09:30'), vorige, nu: NU });
   assert.equal(h.bron, 'link'); assert.equal(h.voorbij, false, 'geen melding over de vorige reis');
-  assert.equal(h.van, 'p:leuvehaven'); assert.equal(h.naar, 'q:gouda'); assert.equal(h.dag, '2026-12-11');
-  assert.equal(K.naarInvoer(h.vertrek), '2026-12-11T09:30');
+  assert.equal(h.van, 'p:leuvehaven'); assert.equal(h.naar, 'q:gouda'); assert.equal(h.dag, '2026-12-18');
+  assert.equal(K.naarInvoer(h.vertrek), '2026-12-18T09:30');
   assert.equal(h.schip, null, 'het schip komt niet uit de link');
   // link met vertrek op: het tijdstip uit de link
-  const t = K.herstelInvoer({ link: link('van=p:gouda&naar=p:leuvehaven&modus=vertrek&t=2026-12-10T07:15'), vorige, nu: NU });
-  assert.equal(t.modus, 'vertrek'); assert.equal(t.tijdstip, '2026-12-10T07:15');
+  const t = K.herstelInvoer({ link: link('van=p:gouda&naar=p:leuvehaven&modus=vertrek&t=2026-12-17T07:15'), vorige, nu: NU });
+  assert.equal(t.modus, 'vertrek'); assert.equal(t.tijdstip, '2026-12-17T07:15');
   // een link zonder reis (zoals #kaart of #schip=…) laat het bewaarde staan
   const g = K.herstelInvoer({ link: link('kaart'), vorige: reis(), nu: NU });
   assert.equal(g.bron, 'vorige'); assert.equal(g.van, 'p:leuvehaven');
