@@ -112,16 +112,21 @@ function koppel() {
 // schip, dan eerst een bedankje. Weg te klikken; daarna onthoudt deze browser dat. Na de einddatum verschijnt het niet meer;
 // de code kan dan weg. ----
 const NIEUWS = { id: '1.7', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
+// wat er per versie nieuw is, nieuwste eerst; de nieuwste staat vet; de dank per versie
+const NIEUWS_LIJST = [
+  { versie: '1.7', nl: 'Aangewezen punten op de kaart staan bij <i>Mijn plekken</i>; een eigen naam bewaart het punt. Nieuwe havens in Rotterdam, op aangeven van de Zuiderzee.',
+    en: 'Points picked on the map are listed under <i>My places</i>; a name of your own saves a point. New harbours in Rotterdam, suggested by the Zuiderzee.' },
+  { versie: '1.5', nl: '<i>Bewaar reis</i>, <i>Mijn reizen</i>, <i>Afdrukken / PDF</i> en de app op je beginscherm, ook zonder internet. Dank aan de Damsterdiep.',
+    en: '<i>Save trip</i>, <i>My trips</i>, <i>Print / PDF</i> and the app on your home screen, also offline. Thanks to the Damsterdiep.' },
+];
 function toonNieuws() {
   const el = $('nieuws'); if (!el) return;
   if (Date.now() >= NIEUWS.tot || opslag.lees('nieuwsWeg', '') === NIEUWS.id) { el.hidden = true; return; }
   const nl = TAAL === 'nl', voorSchip = zelfdeNaam(actiefSchip()?.naam || '', NIEUWS.schip);
   el.hidden = false;
-  el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten" aria-label="${nl ? 'Sluiten' : 'Close'}" title="${nl ? 'Sluiten' : 'Close'}">✕</button>` +
+  el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten">${nl ? 'Sluiten' : 'Close'}</button>` +
     (voorSchip ? `<p><b>${nl ? 'Dank je wel, Damsterdiep!' : 'Thank you, Damsterdiep!'}</b></p>` : '') +
-    `<p><b>${nl ? 'Nieuw in versie 1.7, dankzij de vragen en tips van de Damsterdiep' : 'New in version 1.7, thanks to the questions and tips from the Damsterdiep'}:</b> ${nl
-      ? 'Punten die je op de kaart aanwijst, staan bij <i>Mijn plekken</i>; een punt bewaar je door het een eigen naam te geven. Van en naar houden elk één onbenoemd punt. De nieuwe havens in Rotterdam komen op aangeven van de Zuiderzee.'
-      : 'Points you pick on the map are listed under <i>My places</i>; give one its own name to save it. From and To each keep one unnamed point. The new harbours in Rotterdam were suggested by the Zuiderzee.'} <button type="button" class="linkknop" id="nieuwsUitleg">${nl ? 'Hoe werkt het? ›' : 'How does it work? ›'}</button></p>`;
+    NIEUWS_LIJST.map((n, i) => `<p>${i === 0 ? '<b>' : ''}${nl ? 'Versie' : 'Version'} ${n.versie}${i === 0 ? '</b>' : ''}: ${nl ? n.nl : n.en}${i === 0 ? ' <button type="button" class="linkknop" id="nieuwsUitleg">' + (nl ? 'Hoe werkt het? ›' : 'How does it work? ›') + '</button>' : ''}</p>`).join('');
   el.querySelector('.nieuwsweg').onclick = () => { opslag.zet('nieuwsWeg', NIEUWS.id); el.hidden = true; };
   $('nieuwsUitleg').onclick = () => { toonTab('bronnen'); const d = $('uitlegBewaren'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } };
 }
