@@ -45,10 +45,10 @@ function naasteHW(hw, t) {
   return Math.abs(t - h.t) <= 7 * UUR ? h : null;
 }
 
-// Het HW op de kalenderdag van `dag` (lokale tijd), het dichtst bij tijdstip `bij`; null als er die dag geen HW bekend is
-function hwOpDag(hw, dag, bij) {
+// Het eerste HW op de kalenderdag van `dag` (lokale tijd); null als er die dag geen HW bekend is. hw: op volgorde van tijd
+function hwOpDag(hw, dag) {
   const d0 = middernacht(dag), d1 = middernacht(d0 + 30 * UUR);
-  return hw.filter(h => h.t >= d0 && h.t < d1).sort((a, b) => Math.abs(a.t - bij) - Math.abs(b.t - bij))[0] || null;
+  return hw.find(h => h.t >= d0 && h.t < d1) || null;
 }
 
 // Plaats in de tabel: uur k (0 = HW−6 … 12 = HW+6), fractie f naar uur k+1, weging w
