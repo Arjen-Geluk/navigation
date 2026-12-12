@@ -146,6 +146,7 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
       const sog = Math.max(MIN_SOG, Vs + cl);
       t += stap / sog * 1000; s += r * stap;
       stroomSom += cl * stap; afst += stap; soorten[c.soort] = (soorten[c.soort] || 0) + stap;
+      if (c.na) soorten['na:verwachting'] = (soorten['na:verwachting'] || 0) + stap;   // verwachting afgelopen, geen atlas
       if (c.kwaliteit === ATLAS_GROF) soorten['grof:' + c.groep] = (soorten['grof:' + c.groep] || 0) + stap;
       if (c.kwaliteit === ATLAS_ONDERGRENS) soorten['onder:' + c.groep] = (soorten['onder:' + c.groep] || 0) + stap;
       spoor.push([t, puntOpTak(tak, s), cl]);
@@ -259,7 +260,7 @@ function maakReisplan(net, omg, schip, vertrek, aankomst, delen, extra = {}) {
   const onder = Object.keys(soorten).filter(k => k.startsWith('onder:') && soorten[k] >= 500).map(k => k.slice(6));
   if (onder.length) waarschuwingen.push(`Stroom ${onder.join(', ')}: ondergrens uit de stroomatlas (getij bij lage rivierafvoer). Bij hogere afvoer stroomt het daar 0,5–1 kn of meer harder stroomafwaarts: stroomafwaarts ben je dan eerder, stroomopwaarts later.`);
   if ((soorten.geen || 0) > 0.2 * afst) waarschuwingen.push(`Voor ${Math.round(100 * soorten.geen / afst)}% van de afstand is geen stroming bekend (gerekend met 0).`);
-  return { vertrek, aankomst, reistijd: aankomst - vertrek, afstand: afst, schip, trajecten, gebeurtenissen, spoor, waarschuwingen, soorten,
+  return { vertrek, aankomst, reistijd: aankomst - vertrek, afstand: afst, schip, trajecten, gebeurtenissen, spoor, waarschuwingen, soorten, verwachting: verwachtingEinde(net, omg, delen),
     openingen: gebeurtenissen.filter(g => g.status === 'opening').length, wacht: gebeurtenissen.reduce((s, g) => s + (g.wacht || 0), 0), ondiep: extra.ondiep || [] };
 }
 

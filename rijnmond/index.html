@@ -1665,7 +1665,8 @@ function stroomOp(net, omg, tak, s, t) {
     if (a) return { v: a.v * e[1], soort: 'atlas', bron: 'atlas', kwaliteit: a.kwaliteit, groep: a.groep };
   }
   if (!n && !RIVIER_ZONDER_MODEL.test(tak.naam)) return { v: 0, soort: 'stil', bron: null };   // haven, kanaal of pand: stilstaand water (aanname)
-  return { v: 0, soort: 'geen', bron: null };
+  // na: er was hier wel een RWS-verwachting, maar die is op tijdstip t afgelopen (en er is geen atlas)
+  return { v: 0, soort: 'geen', bron: null, na: !!(e && omg?.rmm?.v[e[0]]) };
 }
 
 // ---- bron/kern/45_atlas.js ----
@@ -1804,6 +1805,28 @@ function dekkingOp(net, omg, tak, s) {
   const n = tak.stroom.length, e = n ? tak.stroom[Math.min(n - 1, Math.max(0, Math.floor(s / (tak.L / n))))] : 0;
   const tot = e ? laatsteGeldig(omg?.rmm?.v[e[0]]) : -Infinity, soort = dekkingVak(net, e, () => tot);
   return { soort, tot: isFinite(tot) ? tot : null, kwaliteit: soort === 'lang' ? net.atlas.punten.get(net.rmm[e[0]].id).kwaliteit : null };
+}
+// Einde van de RWS-verwachting op de gevaren delen van een route ({ tak, sA, sB }): tot = het vroegste einde (de bovenrivieren
+// stoppen eerder dan de Rijn-Maasmonding), totAtlas = het vroegste einde op vakken waar daarna de atlas geldt; null = geen.
+const _reeksEind = new WeakMap();
+function reeksEind(r) { if (!r) return -Infinity; if (!_reeksEind.has(r)) _reeksEind.set(r, laatsteGeldig(r)); return _reeksEind.get(r); }
+function verwachtingEinde(net, omg, delen) {
+  let tot = Infinity, totAtlas = Infinity;
+  for (const d of delen) {
+    const t = net.takken[d.tak], n = t.stroom.length; if (!n || d.sA === d.sB) continue;
+    const vak = t.L / n, van = Math.min(d.sA, d.sB), eind = Math.max(d.sA, d.sB);
+    for (let k = Math.min(n - 1, Math.floor(van / vak)); k < n && k * vak < eind; k++) {
+      const e = t.stroom[k], x = e ? reeksEind(omg?.rmm?.v[e[0]]) : -Infinity; if (!isFinite(x)) continue;
+      tot = Math.min(tot, x); if (net.atlas?.punten.has(net.rmm[e[0]].id)) totAtlas = Math.min(totAtlas, x);
+    }
+  }
+  return { tot: isFinite(tot) ? tot : null, totAtlas: isFinite(totAtlas) ? totAtlas : null };
+}
+// einde per modelrun: { rmm (Rijn-Maasmonding), rivieren (Maas en Rijn) }, voor de bronvermelding
+function verwachtingPerModel(net, omg) {
+  const uit = { rmm: null, rivieren: null };
+  net.rmm.forEach((p, i) => { const x = reeksEind(omg?.rmm?.v[i]), k = RIVIERPUNT.test(p.id) ? 'rivieren' : 'rmm'; if (isFinite(x)) uit[k] = Math.max(uit[k] ?? 0, x); });
+  return uit;
 }
 // punten (xy) van de tak tussen afstand s0 en s1
 function stukVanTak(t, s0, s1) {
@@ -1959,6 +1982,7 @@ function vaarTak(net, omg, tak, sA, sB, t, ctx) {
       const sog = Math.max(MIN_SOG, Vs + cl);
       t += stap / sog * 1000; s += r * stap;
       stroomSom += cl * stap; afst += stap; soorten[c.soort] = (soorten[c.soort] || 0) + stap;
+      if (c.na) soorten['na:verwachting'] = (soorten['na:verwachting'] || 0) + stap;   // verwachting afgelopen, geen atlas
       if (c.kwaliteit === ATLAS_GROF) soorten['grof:' + c.groep] = (soorten['grof:' + c.groep] || 0) + stap;
       if (c.kwaliteit === ATLAS_ONDERGRENS) soorten['onder:' + c.groep] = (soorten['onder:' + c.groep] || 0) + stap;
       spoor.push([t, puntOpTak(tak, s), cl]);
@@ -2072,7 +2096,7 @@ function maakReisplan(net, omg, schip, vertrek, aankomst, delen, extra = {}) {
   const onder = Object.keys(soorten).filter(k => k.startsWith('onder:') && soorten[k] >= 500).map(k => k.slice(6));
   if (onder.length) waarschuwingen.push(`Stroom ${onder.join(', ')}: ondergrens uit de stroomatlas (getij bij lage rivierafvoer). Bij hogere afvoer stroomt het daar 0,5–1 kn of meer harder stroomafwaarts: stroomafwaarts ben je dan eerder, stroomopwaarts later.`);
   if ((soorten.geen || 0) > 0.2 * afst) waarschuwingen.push(`Voor ${Math.round(100 * soorten.geen / afst)}% van de afstand is geen stroming bekend (gerekend met 0).`);
-  return { vertrek, aankomst, reistijd: aankomst - vertrek, afstand: afst, schip, trajecten, gebeurtenissen, spoor, waarschuwingen, soorten,
+  return { vertrek, aankomst, reistijd: aankomst - vertrek, afstand: afst, schip, trajecten, gebeurtenissen, spoor, waarschuwingen, soorten, verwachting: verwachtingEinde(net, omg, delen),
     openingen: gebeurtenissen.filter(g => g.status === 'opening').length, wacht: gebeurtenissen.reduce((s, g) => s + (g.wacht || 0), 0), ondiep: extra.ondiep || [] };
 }
 
@@ -2757,10 +2781,9 @@ async function bereken() {
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
   S.nieuweDag = false;   // een nieuwe dag is gekozen (bewaarde reis met een datum die voorbij was)
   bewaarReis({ vertrek: null }); onthoudRecent(r); S.snelDelta = 0;
-  if (r.modus === 'aankomst') return berekenAankomst(r);
-  if (r.modus === 'vertrek') return berekenVertrek(r);
   S.bezig = true;
-  try { await rekenVensters(r); } finally { S.bezig = false; }
+  try { await (r.modus === 'aankomst' ? berekenAankomst : r.modus === 'vertrek' ? berekenVertrek : rekenVensters)(r); } finally { S.bezig = false; }
+  if (r.modus !== 'vensters') return;
   toonVensters();
   const V = S.vensters.vensters;
   if (!V.length) { S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = true; $('planSchuifPaneel').hidden = true; toonReisplan(); kaartRoute(); return; }
@@ -2771,17 +2794,21 @@ async function bereken() {
 }
 
 // ---- vensters rekenen: reeks per 30 min over het tijdvak, in stukjes met pauzes (de pagina blijft bruikbaar) ----
+// astronomisch getij vooruit bijhalen als tot (ms) voorbij de opgehaalde reeksen ligt; nodig voor de stroomatlas en de
+// waterstand bij bruggen, in alle rekenwijzen (12-12-2026: gebeurde alleen bij de vertrekvensters)
+async function getijVooruit(tot) {
+  const codes = STATIONS.filter(s => !s.stuwpand).map(s => s.code);   // een stuwpand heeft geen getij en telt niet mee
+  const astroTot = Math.min(...codes.map(k => S.omg.stations[k]?.astro).filter(Boolean).map(reeksTot));
+  if (astroTot >= tot) return;
+  try { await haalAstroVooruit(S.omg, codes, Math.ceil((tot - S.omg.nu) / DAG) + 1); }
+  catch { /* zonder internet: rekenen met wat er is */ }
+}
 async function rekenVensters(r) {
   const sleutel = vensterSleutel(r);
   if (S.vensters?.sleutel === sleutel) return S.vensters;
   const tv = tijdvak(r.dag), vg = $('vensterVoortgang'), schip = rekenSchip();
   melding($('reisMelding'), tt('rekenen'), ''); vg.hidden = false; vg.firstChild.style.width = '2%';
-  // astronomisch getij vooruit bijhalen als het tijdvak voorbij de opgehaalde reeksen ligt
-  const astroTot = Math.min(...Object.values(S.omg.stations).filter(s => s.astro).map(s => s.astro.t0 + (s.astro.a.length - 1) * s.astro.dt));
-  if (!(astroTot >= tv.tot)) {
-    try { await haalAstroVooruit(S.omg, STATIONS.filter(s => !s.stuwpand).map(s => s.code), Math.ceil((tv.tot - S.omg.nu) / DAG) + 1); }
-    catch { /* zonder internet: rekenen met wat er is */ }
-  }
+  await getijVooruit(tv.tot);
   const reeks = [], n = Math.round((tv.tot - tv.van) / VENSTER);
   for (let i = 0; i < n; i++) {
     reeks.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van + i * VENSTER));
@@ -2981,15 +3008,16 @@ function schuifVertrek(n) {
 }
 
 // Vertrek op een gekozen dag en tijd (07-12-2026): de route bij dat vertrek; de schuif op het Reisplan werkt vanaf dat tijdstip
-function berekenVertrek(r) {
+async function berekenVertrek(r) {
   S.vensters = null; $('vensters').innerHTML = '';
   if (r.t < Date.now() - 5 * MIN) { melding($('reisMelding'), TAAL === 'nl' ? 'Dit vertrektijdstip is voorbij: kies nu of later.' : 'This departure time has passed.', 'let'); return; }
+  melding($('reisMelding'), tt('rekenen'), ''); await getijVooruit(tijdvak(r.t).tot);
   melding($('reisMelding'), '');
   S.gekozen = { venster: null, basis: r.t, tijdvak: tijdvak(r.t), van: r.van, naar: r.naar };
   S.schuif = 0; rekenGekozen();
 }
 async function berekenAankomst(r) {
-  melding($('reisMelding'), tt('rekenen'), ''); await pauze();
+  melding($('reisMelding'), tt('rekenen'), ''); await pauze(); await getijVooruit(tijdvak(r.t).tot);
   const schip = rekenSchip(), laatste = laatsteVertrek(NET, S.omg, schip, r.van, r.naar, r.t, { vroegst: Date.now() - UUR });
   melding($('reisMelding'), '');
   S.vensters = null; $('vensters').innerHTML = '';
@@ -3059,7 +3087,7 @@ function aanvraagMeldingen(h) {
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...aanvraagMeldingen(h), ...extra];
   if (S.omg?.uitCache) w.unshift(TAAL === 'nl' ? `Geen internet: gerekend met gegevens van ${dk(Date.parse(S.omg.opgehaald))}.` : `Offline: using data from ${dk(Date.parse(S.omg.opgehaald))}.`);
-  if (h.aankomst > (S.omg.rmm.tot || 0)) w.push(h.soorten?.atlas
+  if (h.soorten?.atlas || h.soorten?.['na:verwachting']) w.push(h.soorten.atlas
     ? (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de RWS-stroomverwachting: daar is gerekend met de stroomatlas (astronomisch getij, zonder rivierafvoer en wind); buiten het atlasgebied zonder stroom.' : 'Part of the trip is beyond the RWS current forecast: the current atlas is used there (astronomical tide, no river discharge or wind).')
     : (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de stroomverwachting: daar is gerekend zonder stroom.' : 'Part of the trip is beyond the current forecast: no current used there.'));
   if (S.snelDelta) w.push(TAAL === 'nl' ? `Wat als: gerekend met ${snelheidTekst(rekenSchip().snelheid)} in plaats van ${snelheidTekst(actiefSchip().snelheid)}.` : `What if: computed with ${snelheidTekst(rekenSchip().snelheid)}.`);
@@ -3209,7 +3237,7 @@ function vulAfdruk() {
     <h2>${nl ? 'Gegevens en bronnen' : 'Data and sources'}</h2>
     <ul class="sub">
       <li>${nl ? 'Waterstanden' : 'Water levels'}: Rijkswaterstaat (Waterinfo), ${nl ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</li>
-      <li>${nl ? 'Stroom en waterstand (model)' : 'Current and level (model)'}: ${o.rmm.analyse ? `RWS RMM (Matroos), run ${dk(Date.parse(o.rmm.analyse))}${isFinite(o.rmm.tot) ? `, ${nl ? 'tot' : 'until'} ${dk(o.rmm.tot)}` : ''}` : (nl ? 'niet beschikbaar' : 'not available')}${G.atlas ? `; ${nl ? 'daarna de stroomatlas' : 'after that the current atlas'}` : ''}</li>
+      <li>${nl ? 'Stroom en waterstand (model)' : 'Current and level (model)'}: ${o.rmm.analyse ? `RWS RMM (Matroos), run ${dk(Date.parse(o.rmm.analyse))}${modelTot(o)}` : (nl ? 'niet beschikbaar' : 'not available')}${G.atlas ? `; ${nl ? 'daarna de stroomatlas' : 'after that the current atlas'}` : ''}</li>
       <li>${nl ? 'Vaarwegen, bruggen, sluizen en bedientijden' : 'Fairways, bridges, locks and operating times'}: vaarweginformatie.nl, ${nl ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</li>
       ${S.wind ? `<li>Wind: Open-Meteo, ${dk(S.wind.opgehaald)}</li>` : ''}
       <li>${nl ? 'Afgedrukt' : 'Printed'} ${dk(Date.now())} · ${esc(tt('titel'))} v${TOOL.versie} · ${esc(location.href.split('#')[0])}</li>
@@ -3330,12 +3358,17 @@ function stroomBronTekst(soorten, afst) {
 }
 // bovenaan het reisplan: met de actuele verwachting, met de atlas, of deels (vanaf het einde van de verwachting)
 function stroomBronKop(h) {
-  const nl = TAAL === 'nl', v = h.soorten?.verwachting || 0, a = h.soorten?.atlas || 0, tot = S.omg?.rmm?.tot;
-  if (!v && !a) return '';
-  const tekst = !a ? (nl ? `Stroom: <b>actuele RWS-verwachting</b>${tot ? ` (loopt tot ${dk(tot)})` : ''}.` : `Current: <b>current RWS forecast</b>${tot ? ` (until ${dk(tot)})` : ''}.`)
+  // tot: het einde op de vaarwegen van deze reis (12-12-2026); op de bovenrivieren is dat eerder dan in de Rijn-Maasmonding
+  const nl = TAAL === 'nl', v = h.soorten?.verwachting || 0, a = h.soorten?.atlas || 0, na = h.soorten?.['na:verwachting'] || 0;
+  const eind = h.verwachting?.tot, tot = a && v ? h.verwachting?.totAtlas : na && v ? null : eind;   // deels afgelopen: het einde staat in rest
+  if (!v && !a && !na) return '';
+  const km = `${komma(na / 1000, na < 10000 ? 1 : 0)} km`;
+  const tekst = !v && !a ? (nl ? `Stroom: <b>zonder stroom gerekend</b>; de reis valt na de RWS-verwachting${tot ? ` (tot ${dk(tot)})` : ''} en andere stroomgegevens zijn er hier niet.` : `Current: <b>none used</b>; the trip is beyond the RWS forecast${tot ? ` (until ${dk(tot)})` : ''} and there are no other current data here.`)
+    : !a ? (nl ? `Stroom: <b>actuele RWS-verwachting</b>${tot ? ` (loopt tot ${dk(tot)})` : ''}.` : `Current: <b>current RWS forecast</b>${tot ? ` (until ${dk(tot)})` : ''}.`)
     : !v ? (nl ? 'Stroom: <b>stroomatlas voor de lange termijn</b> (astronomisch getij, zonder rivierafvoer en wind); de reis valt na de RWS-verwachting.' : 'Current: <b>long-term current atlas</b> (astronomical tide, without river discharge and wind); the trip is beyond the RWS forecast.')
     : (nl ? `Stroom: <b>deels de RWS-verwachting, deels de stroomatlas</b>${tot ? ` (atlas vanaf ${dk(tot)})` : ''}.` : `Current: <b>partly the RWS forecast, partly the current atlas</b>${tot ? ` (atlas from ${dk(tot)})` : ''}.`);
-  return `<div class="sub">${tekst}</div>`;
+  const rest = na && (v || a) ? (nl ? ` Over ${km} is de verwachting bij passage al afgelopen${eind ? ` (vanaf ${dk(eind)})` : ''}: daar zonder stroom gerekend.` : ` Over ${km.replace(',', '.')} the forecast has ended by the time you pass${eind ? ` (from ${dk(eind)})` : ''}: no current used there.`) : '';
+  return `<div class="sub">${tekst}${rest}</div>`;
 }
 
 // Geen route bij het (verschoven) vertrek (melding Arjen 09-12-2026: het reisplan viel weg na +30 min): zeg waarom, en bij
@@ -4272,6 +4305,11 @@ function voegStremmingToe() {
 }
 
 // ---- bron/ui/85_bronnen.js ----
+// einde van de stroomverwachting per model: ", tot …; Maas en Rijn tot …"
+function modelTot(o) {
+  const nl = TAAL === 'nl', e = verwachtingPerModel(NET, o), tot = nl ? 'tot' : 'until';
+  return (e.rmm ? `, ${tot} ${dk(e.rmm)}` : '') + (e.rivieren ? `; ${nl ? 'Maas en Rijn' : 'Maas and Rhine'} ${tot} ${dk(e.rivieren)}` : '');
+}
 // Versheid van de gegevens en bronvermelding (harde eis, ONTWERP §9).
 function toonVersheid() {
   const o = S.omg, b = G.netwerk.bron;
@@ -4284,7 +4322,7 @@ function toonVersheid() {
   $('versheid').innerHTML = `
     <dl class="gegevens">
       <dt>${TAAL === 'nl' ? 'Waterstanden (RWS)' : 'Water levels (RWS)'}</dt><dd>${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
-      <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}, ${TAAL === 'nl' ? 'tot' : 'until'} ${isFinite(o.rmm.tot) ? dk(o.rmm.tot) : '–'}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
+      <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}${modelTot(o)}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
       <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
       ${G.atlas ? `<dt>${TAAL === 'nl' ? 'Stroom na de verwachting' : 'Current after the forecast'}</dt><dd>${TAAL === 'nl' ? 'stroomatlas uit RWS-modelruns' : 'current atlas from RWS model runs'} ${dagTekst(G.atlas.periode.van)} – ${dagTekst(G.atlas.periode.tot)}, ${G.atlas.punten.length} ${TAAL === 'nl' ? 'rekenpunten' : 'points'}</dd>` : ''}
       ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}

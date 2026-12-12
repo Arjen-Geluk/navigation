@@ -55,3 +55,21 @@ test('47. Zijtakken na de verwachting: geen schijnvoordeel door ontbrekende stro
   assert.ok(gerekend === 50 && meest < 4, `zijtak wint ${meest.toFixed(1)} min`);
   console.log(`    grootste winst van een zijtak na de verwachting: ${meest.toFixed(1)} min`);
 });
+
+test('48. Einde van de verwachting is dat van de vaarwegen op de route, niet van de langste reeks', () => {
+  const laag = schip('testschip_laag'), P = { nijmegen: [5.862, 51.853], tiel: [5.437, 51.883], rotterdam: [4.48, 51.907], hvh: [4.12, 51.98] };
+  const reis = (a, b, t) => { const r = K.rekenRoute(net, omg, laag, K.plekOpNet(net, P[a]), K.plekOpNet(net, P[b]), t); assert.ok(!r.fout, r.fout); return r; };
+  const m = K.verwachtingPerModel(net, omg), na = r => r.soorten['na:verwachting'] || 0;
+  assert.ok(m.rivieren < m.rmm - 24 * UUR, 'de bovenrivieren stoppen eerder');
+  // benedenrivieren: het einde van de Rijn-Maasmonding; Waal: het einde van de bovenrivieren, ook als de reis in Rotterdam eindigt
+  assert.equal(reis('rotterdam', 'hvh', omg.nu + UUR).verwachting.tot, m.rmm);
+  const vroeg = reis('nijmegen', 'rotterdam', omg.nu + UUR);
+  assert.equal(vroeg.verwachting.tot, m.rivieren); assert.equal(vroeg.verwachting.totAtlas, m.rmm); assert.equal(na(vroeg), 0);
+  // tussen de twee eindes: op de Waal boven Tiel zonder stroom; daarna (ook de onderste 38 km Waal) geldt de Rijn-Maasmonding
+  const tussen = reis('nijmegen', 'rotterdam', m.rivieren + 6 * UUR);
+  assert.ok(na(tussen) > 20000, `${na(tussen)} m na de verwachting`); assert.ok(tussen.soorten.verwachting > 20000 && !tussen.soorten.atlas);
+  // helemaal erna: Waal zonder stroom, benedenrivieren met de atlas
+  const later = reis('nijmegen', 'tiel', m.rmm + 24 * UUR);
+  assert.ok(na(later) > 0.95 * later.afstand && !later.soorten.atlas && !later.soorten.verwachting);
+  assert.equal(na(reis('rotterdam', 'hvh', m.rmm + 24 * UUR)), 0);
+});

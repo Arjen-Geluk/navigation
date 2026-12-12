@@ -2,7 +2,7 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 62 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 63 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
 - **RWS-verwachting en daarna de stroomatlas** (245 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
   Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
@@ -11,12 +11,9 @@ Stroom per vaarweg (km in het netwerk, run 12-12):
 - **Zonder stroom** (9907 km): kanalen, havens, vakken zonder rekenpunt.
 
 ## Volgende stap
-1. **Einde van de verwachting op het Reisplan**: "actuele RWS-verwachting (loopt tot …)" gebruikt `rmm.tot`, het einde van de
-   langste reeks (Rijn-Maasmonding). Op de bovenrivieren stopt de verwachting ongeveer twee dagen eerder. Alleen als meer dan 20 % van
-   de reis zonder stroom is, staat er een melding.
-2. **Test 3** controleert niets meer boven Hagestein: `soorten.astronomisch` bestaat niet bij stroom, dus de voorwaarde is altijd
+1. **Test 3** controleert niets meer boven Hagestein: `soorten.astronomisch` bestaat niet bij stroom, dus de voorwaarde is altijd
    waar. Beter: boven Hagestein rivierstroom uit de verwachting, stroomafwaarts (mee).
-3. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
+2. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
    de datums mee. Koppel ze dan aan de run én aan de weekdag (tests 1, 6 en 22 rekenen met zaterdag, zondag en maandag).
    `reizen.test.mjs` en `schepen.test.mjs` gebruiken geen modelrun en hoeven niet mee.
 
@@ -56,6 +53,14 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **einde van de verwachting op het Reisplan** (akkoord Arjen). De einddatum is nu die van de vaarwegen op de route
+  (vroegste einde; `verwachtingEinde` in `46_dekking.js`), niet die van de langste reeks: Waal, Nederrijn en Lek boven Hagestein
+  tot do 17-12, de Rijn-Maasmonding tot za 19-12. Is de verwachting bij passage al afgelopen en is er geen atlas, dan staat erbij over
+  hoeveel km zonder stroom is gerekend (`soorten['na:verwachting']`), ook onder de 20 %. Afdruk en Bronnen noemen beide einddatums.
+  Test 48.
+- 12-12-2026: **getij vooruit bij "vertrek op" en "aankomen vóór"**: het astronomisch getij werd alleen bij de vertrekvensters
+  bijgehaald. Een reis ruim een week vooruit rekende in die twee standen daardoor zonder stroomatlas, zonder dat te melden. Nu halen alle drie
+  het op (`getijVooruit` in `30_reis.js`); op de pagina gecontroleerd met 23-12 en 28-12, niet in een test vastgelegd.
 - 12-12-2026: **Rietbaan en Bakkerskil in de stroomatlas** (akkoord Arjen). Na de RWS-verwachting was de stroom daar 0 en wonnen ze tegen
   stroom in tot ruim 9 min; nu hoogstens 2,4 min, zoals binnen de verwachting. Het RWS-model heeft er gewoon rekenpunten; `atlas/maak.mjs`
   sloeg ze over door hun code. Opnieuw gemaakt uit dezelfde 96 runs: 5 punten erbij (225), de 220 bestaande ongewijzigd. Aanname: zelfde

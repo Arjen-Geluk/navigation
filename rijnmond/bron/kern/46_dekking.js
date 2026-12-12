@@ -39,6 +39,28 @@ function dekkingOp(net, omg, tak, s) {
   const tot = e ? laatsteGeldig(omg?.rmm?.v[e[0]]) : -Infinity, soort = dekkingVak(net, e, () => tot);
   return { soort, tot: isFinite(tot) ? tot : null, kwaliteit: soort === 'lang' ? net.atlas.punten.get(net.rmm[e[0]].id).kwaliteit : null };
 }
+// Einde van de RWS-verwachting op de gevaren delen van een route ({ tak, sA, sB }): tot = het vroegste einde (de bovenrivieren
+// stoppen eerder dan de Rijn-Maasmonding), totAtlas = het vroegste einde op vakken waar daarna de atlas geldt; null = geen.
+const _reeksEind = new WeakMap();
+function reeksEind(r) { if (!r) return -Infinity; if (!_reeksEind.has(r)) _reeksEind.set(r, laatsteGeldig(r)); return _reeksEind.get(r); }
+function verwachtingEinde(net, omg, delen) {
+  let tot = Infinity, totAtlas = Infinity;
+  for (const d of delen) {
+    const t = net.takken[d.tak], n = t.stroom.length; if (!n || d.sA === d.sB) continue;
+    const vak = t.L / n, van = Math.min(d.sA, d.sB), eind = Math.max(d.sA, d.sB);
+    for (let k = Math.min(n - 1, Math.floor(van / vak)); k < n && k * vak < eind; k++) {
+      const e = t.stroom[k], x = e ? reeksEind(omg?.rmm?.v[e[0]]) : -Infinity; if (!isFinite(x)) continue;
+      tot = Math.min(tot, x); if (net.atlas?.punten.has(net.rmm[e[0]].id)) totAtlas = Math.min(totAtlas, x);
+    }
+  }
+  return { tot: isFinite(tot) ? tot : null, totAtlas: isFinite(totAtlas) ? totAtlas : null };
+}
+// einde per modelrun: { rmm (Rijn-Maasmonding), rivieren (Maas en Rijn) }, voor de bronvermelding
+function verwachtingPerModel(net, omg) {
+  const uit = { rmm: null, rivieren: null };
+  net.rmm.forEach((p, i) => { const x = reeksEind(omg?.rmm?.v[i]), k = RIVIERPUNT.test(p.id) ? 'rivieren' : 'rmm'; if (isFinite(x)) uit[k] = Math.max(uit[k] ?? 0, x); });
+  return uit;
+}
 // punten (xy) van de tak tussen afstand s0 en s1
 function stukVanTak(t, s0, s1) {
   return [puntOpTak(t, s0), ...t.xy.filter((_, i) => t.cum[i] > s0 && t.cum[i] < s1), puntOpTak(t, s1)];

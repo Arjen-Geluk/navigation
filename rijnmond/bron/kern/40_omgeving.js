@@ -146,5 +146,6 @@ function stroomOp(net, omg, tak, s, t) {
     if (a) return { v: a.v * e[1], soort: 'atlas', bron: 'atlas', kwaliteit: a.kwaliteit, groep: a.groep };
   }
   if (!n && !RIVIER_ZONDER_MODEL.test(tak.naam)) return { v: 0, soort: 'stil', bron: null };   // haven, kanaal of pand: stilstaand water (aanname)
-  return { v: 0, soort: 'geen', bron: null };
+  // na: er was hier wel een RWS-verwachting, maar die is op tijdstip t afgelopen (en er is geen atlas)
+  return { v: 0, soort: 'geen', bron: null, na: !!(e && omg?.rmm?.v[e[0]]) };
 }
