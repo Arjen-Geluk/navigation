@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 // --nederland: heel Nederland (data/ruw/nederland/, zie haal_vin.mjs --nederland) zonder de vaarwegen op zee; uit gegevens/netwerk_nederland.json
 const NEDERLAND = process.argv.includes('--nederland');
-const ZEE = /Voorzorgsgebied|\bVSS\b|Vrije Sch|Vrijje|Two way Route|DW [Rr]oute|Junction|Noordzee(?!haven|kanaal)|NCP\b|Noord Hinder|Rijnveld|Helmveld|Bruine Bank|Schouwenbank|Eurogeul/i;
+const ZEE = /Voorzorgsgebied|\bVSS\b|Vrije Sch|Vrijje|Two way Route|DW [Rr]oute|Junction|IJgeul|Oostgat|Noordzee(?!haven|kanaal)|NCP\b|Noord Hinder|Rijnveld|Helmveld|Bruine Bank|Schouwenbank|Eurogeul/i;
 const lees = s => JSON.parse(readFileSync(new URL(NEDERLAND ? `../data/ruw/nederland/vin_${s}.json` : `../data/ruw/vin_${s}.json`, import.meta.url), 'utf8'));
 const ruw = Object.fromEntries(['fairway', 'bridge', 'opening', 'lock', 'chamber', 'operatingtimes', 'radiocallinpoint', 'touristharbour', 'vinharbour', 'berth',
   'fairwaydepth', 'administration', 'vtssector'].map(s => { try { return [s, lees(s)]; } catch { return [s, { objecten: [] }]; } }));
