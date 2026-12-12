@@ -70,7 +70,8 @@ function kaartHier() {
 
 // ---- aanwijzen op de kaart (1.1): vertrekpunt, bestemming of thuishaven; springt naar een plaats uit de lijst of een eigen
 // plek (≤ 500 m), anders naar de vaarweg ----
-const WIJS_HAVEN = 500;
+// een aangewezen punt koppelt alleen aan een haven of tak binnen deze afstand (m); verder weg vaart de app een omweg
+const WIJS_HAVEN = 150;
 function startWijs(wat) {
   S.wijs = wat; S.wijsKeuze = null; K.wijsLaag?.remove(); toonTab('kaart'); toonWijs();
 }
@@ -135,7 +136,6 @@ function ruimKaartPunten(behoud) {
 }
 function kaartKlik(ll) {
   if (!S.wijs) return;
-  S.wijsFout = null;
   const p = naarXY(ll);
   let beste = null;
   for (const h of [...PLAATSEN, ...EIGEN.lijst]) {
@@ -143,7 +143,12 @@ function kaartKlik(ll) {
     const q = naarXY(h.ll), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (d <= WIJS_HAVEN && (!beste || d < beste.d)) beste = { id: h.id, d, ll: h.ll };
   }
-  if (!beste) { const plek = plekOpNet(NET, ll); beste = { id: kaartId(plek.ll), ll: plek.ll, d: plek.d }; kaartPunt(beste.id); }
+  if (!beste) {
+    const plek = plekOpNet(NET, ll);
+    if (!plek || plek.d > WIJS_HAVEN) { S.wijsFout = TAAL === 'nl' ? 'Geen vaarweg of haven binnen 150 m van dit punt. Tik dichter bij het water.' : 'No waterway or harbour within 150 m of this point. Tap closer to the water.'; toonWijs(); return; }
+    beste = { id: kaartId(plek.ll), ll: plek.ll, d: plek.d }; kaartPunt(beste.id);
+  }
+  S.wijsFout = null;
   ruimKaartPunten(beste.id);
   S.wijsKeuze = beste; tekenWijsPunt(ll, beste); toonWijs();
 }
