@@ -34,6 +34,23 @@ test('10. Gunstige vertrekvensters: meerdere, 30 min breed, elk met eigen route,
   assert.ok(slecht.reistijd > vensters.find(v => v.beste).reistijd);
 });
 
+test('53. Geen schijnvenster op de rand van het tijdvak (00h00, 23h45)', () => {
+  // Leuvehaven → Hoek van Holland rond 15-12 gaf 'ma 14-12 00:00' als advies, alleen omdat het tijdvak daar begint
+  const { tijdvak, vensters } = K.vertrekVensters(net, omg, hoog, plek('leuvehaven'), plek('hvh'), L(2026, 12, 15, 12));
+  assert.ok(vensters.length >= 4);
+  for (const v of vensters) for (const dt of [-2.5, -2, -1.5, -1, 1, 1.5, 2, 2.5]) {
+    const r = K.rekenRoute(net, omg, hoog, plek('leuvehaven'), plek('hvh'), v.vertrek + dt * UUR);
+    assert.ok(r.fout || r.reistijd >= v.reistijd - 1000, `${K.dagKlok(v.vertrek)}: ${dt} uur later is sneller`);
+  }
+  assert.ok(vensters.every(v => v.vertrek > tijdvak.van));
+});
+
+test('54. Vertrektijd maakt niet uit: overdag, niet 00h00', () => {
+  const reeks = Array.from({ length: 156 }, (_, i) => ({ vertrek: L(2026, 12, 13, 21) + i * 30 * MIN, reistijd: 0, route: { trajecten: [] } }));   // van en naar gelijk: elke route duurt 0, ook bij het verfijnen
+  const tv = K.tijdvak(L(2026, 12, 15, 12)), v = K.gunstigeVensters(net, omg, laag, plek('leuvehaven'), plek('leuvehaven'), reeks, { tv });
+  assert.equal(v.map(x => K.klok(x.vertrek)).join(' '), '12:00 12:00 12:00');
+});
+
 test('11. Route kan per venster verschillen (Leuvehaven → Dordrecht, testschip_laag met en zonder de Noord)', () => {
   // De Noord verboden voor één venster laat zien dat elk venster zijn eigen route rekent; de vensters zelf rekenen vrij.
   const { vensters } = K.vertrekVensters(net, omg, laag, plek('leuvehaven'), plek('dordrecht'), L(2026, 12, 14, 12));

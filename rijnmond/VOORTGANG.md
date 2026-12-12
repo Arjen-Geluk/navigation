@@ -2,7 +2,7 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 67 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 69 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
 - **RWS-verwachting en daarna de stroomatlas** (236 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
   Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
@@ -51,6 +51,9 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **geen schijnvensters meer op de rand van het tijdvak** (melding Arjen: advies 00h00). De vergelijking loopt nu 3 uur door aan
+  beide kanten (`RAND` in `65_vensters.js`); Leuvehaven → Hoek van Holland rond 15-12 gaf "ma 14-12 00h00". Precies even snel (datum voorbij het
+  getij, zoals 13-12-2027, of stil water): het vertrek het dichtst bij 12h00 in plaats van het vroegste. Tests 53 en 54.
 - 12-12-2026: **Uitleg aangevuld** (vraag Arjen): havens, sluizen en kanalen zonder rivierstroom, korte stukken met de stroom van het vak ernaast,
   waar nog stroom ontbreekt, stadshavens alleen ter indicatie. **Lessen vastgelegd**: VIN in `docs/VAARWEGEN_VIN.md`, algemeen in de root-`CLAUDE.md`.
 - 12-12-2026: **stroom sluit aan op doorlopende vaarwegen, en weg uit havens** (verzoek Arjen). Opgelost in `maak_netwerk.mjs`; het netwerk is
@@ -526,6 +529,8 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - Feestdagen: Nieuwjaar, Pasen, Koningsdag, Bevrijdingsdag (lustrum), Hemelvaart, Pinksteren, Kerst.
 
 ## Open punten
+- **Enige venster is een randgeval**: ligt het betere vertrek meer dan 3 uur na het tijdvak, of blijft er anders niets over, dan staat er nog een
+  traag venster. Testschip hoog (gestreken) Leuvehaven → Gouda op 12-12: alleen zo 23h45 met 6 uur; ma 05h00 is veel sneller. Gevonden 12-12-2026.
 - `npm run vin` werkt niet meer: het roept het verwijderde `haal_osm_havens.mjs` aan en haalt niet heel Nederland op. Volg tot dan de
   stappen in `docs/VAARWEGEN_VIN.md`.
 - **NLTides-export nodig (Arjen):** stroompunten op de Lek tussen Hagestein en Amerongen (daar heeft het RWS-model geen
