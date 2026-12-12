@@ -872,9 +872,9 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 /* Op een ander apparaat (09-12-2026): wat er meegaat, naast de knop */
 #meePaneel .schakelaars{margin:8px 0}
 /* tijdelijk nieuwsvak (1.5, tot en met 23-12-2026): een melding ok met rechtsboven ✕ */
-.nieuws{position:relative;padding-right:40px}
+.nieuws{position:relative;padding-right:96px}
 .nieuws p{margin:0 0 4px}.nieuws p:last-child{margin:0}
-.nieuwsweg{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer;border-radius:4px}
+.nieuwsweg{position:absolute;top:8px;right:8px;padding:4px 10px;border:1px solid currentColor;background:none;color:inherit;font-size:13px;cursor:pointer;border-radius:4px}
 .nieuwsweg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .leaflet-tooltip.wijslabel{font:650 14px/1.3 system-ui,sans-serif;color:#0b2545;padding:4px 8px;border:2px solid #0b2545}
 /* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
@@ -4335,16 +4335,21 @@ function koppel() {
 // schip, dan eerst een bedankje. Weg te klikken; daarna onthoudt deze browser dat. Na de einddatum verschijnt het niet meer;
 // de code kan dan weg. ----
 const NIEUWS = { id: '1.7', tot: lokaalNaarT(2026, 12, 24, 0), schip: 'Damsterdiep' };
+// wat er per versie nieuw is, nieuwste eerst; de nieuwste staat vet; de dank per versie
+const NIEUWS_LIJST = [
+  { versie: '1.7', nl: 'Aangewezen punten op de kaart staan bij <i>Mijn plekken</i>; een eigen naam bewaart het punt. Nieuwe havens in Rotterdam, op aangeven van de Zuiderzee.',
+    en: 'Points picked on the map are listed under <i>My places</i>; a name of your own saves a point. New harbours in Rotterdam, suggested by the Zuiderzee.' },
+  { versie: '1.5', nl: '<i>Bewaar reis</i>, <i>Mijn reizen</i>, <i>Afdrukken / PDF</i> en de app op je beginscherm, ook zonder internet. Dank aan de Damsterdiep.',
+    en: '<i>Save trip</i>, <i>My trips</i>, <i>Print / PDF</i> and the app on your home screen, also offline. Thanks to the Damsterdiep.' },
+];
 function toonNieuws() {
   const el = $('nieuws'); if (!el) return;
   if (Date.now() >= NIEUWS.tot || opslag.lees('nieuwsWeg', '') === NIEUWS.id) { el.hidden = true; return; }
   const nl = TAAL === 'nl', voorSchip = zelfdeNaam(actiefSchip()?.naam || '', NIEUWS.schip);
   el.hidden = false;
-  el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten" aria-label="${nl ? 'Sluiten' : 'Close'}" title="${nl ? 'Sluiten' : 'Close'}">✕</button>` +
+  el.innerHTML = `<button type="button" class="nieuwsweg" data-tl="sluiten">${nl ? 'Sluiten' : 'Close'}</button>` +
     (voorSchip ? `<p><b>${nl ? 'Dank je wel, Damsterdiep!' : 'Thank you, Damsterdiep!'}</b></p>` : '') +
-    `<p><b>${nl ? 'Nieuw in versie 1.7, dankzij de vragen en tips van de Damsterdiep' : 'New in version 1.7, thanks to the questions and tips from the Damsterdiep'}:</b> ${nl
-      ? 'Punten die je op de kaart aanwijst, staan bij <i>Mijn plekken</i>; een punt bewaar je door het een eigen naam te geven. Van en naar houden elk één onbenoemd punt. De nieuwe havens in Rotterdam komen op aangeven van de Zuiderzee.'
-      : 'Points you pick on the map are listed under <i>My places</i>; give one its own name to save it. From and To each keep one unnamed point. The new harbours in Rotterdam were suggested by the Zuiderzee.'} <button type="button" class="linkknop" id="nieuwsUitleg">${nl ? 'Hoe werkt het? ›' : 'How does it work? ›'}</button></p>`;
+    NIEUWS_LIJST.map((n, i) => `<p>${i === 0 ? '<b>' : ''}${nl ? 'Versie' : 'Version'} ${n.versie}${i === 0 ? '</b>' : ''}: ${nl ? n.nl : n.en}${i === 0 ? ' <button type="button" class="linkknop" id="nieuwsUitleg">' + (nl ? 'Hoe werkt het? ›' : 'How does it work? ›') + '</button>' : ''}</p>`).join('');
   el.querySelector('.nieuwsweg').onclick = () => { opslag.zet('nieuwsWeg', NIEUWS.id); el.hidden = true; };
   $('nieuwsUitleg').onclick = () => { toonTab('bronnen'); const d = $('uitlegBewaren'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } };
 }

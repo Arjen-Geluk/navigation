@@ -193,9 +193,9 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 /* Op een ander apparaat (09-12-2026): wat er meegaat, naast de knop */
 #meePaneel .schakelaars{margin:8px 0}
 /* tijdelijk nieuwsvak (1.5, tot en met 23-12-2026): een melding ok met rechtsboven ✕ */
-.nieuws{position:relative;padding-right:40px}
+.nieuws{position:relative;padding-right:96px}
 .nieuws p{margin:0 0 4px}.nieuws p:last-child{margin:0}
-.nieuwsweg{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer;border-radius:4px}
+.nieuwsweg{position:absolute;top:8px;right:8px;padding:4px 10px;border:1px solid currentColor;background:none;color:inherit;font-size:13px;cursor:pointer;border-radius:4px}
 .nieuwsweg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .leaflet-tooltip.wijslabel{font:650 14px/1.3 system-ui,sans-serif;color:#0b2545;padding:4px 8px;border:2px solid #0b2545}
 /* keuzeknop (08-12-2026): twee knoppen naast elkaar, de gekozen gevuld (Knop), de andere stil */
