@@ -37,6 +37,11 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **versie 1.7** (besluit Arjen). Havens in Rotterdam aangevuld, op aangeven van de Zuiderzee (Buizengat, Haringvliet,
+  Oude Haven, Kop Wijnhaven, Red Apple, Scheepmakershaven, Wijnhaven, Rederijhaven, Bierhaven, Aelbrechtskolk, Voorhaven; Delfshaven
+  vervallen); naamgeving *haven, Rdam*, lijst alfabetisch op plaatsnaam. Aangewezen punten op de kaart: van en naar houden elk één
+  onbenoemd punt (in *Mijn plekken*, niet bewaard); een eigen naam bewaart het punt; de thuishaven moet een bewaarde plek zijn.
+  Melding *Nieuw in versie 1.7* met krediet voor de Damsterdiep en de Zuiderzee. 59 tests slagen, `npm run controle` slaagt.
 - 09-12-2026: **versie 1.6: Mijn schepen en Op een ander apparaat** (besluit Arjen). De schepenlijst toont bovenaan
   *Mijn schepen* (zelf toegevoegd, gekozen of ingevuld); de rest van de lijst achter *Ander schip kiezen…*. Een schip uit de
   lijst kan *Uit mijn lijst* (verbergen, terug te zetten onderaan de lijst). Nieuw paneel *Op een ander apparaat* (Schip):
