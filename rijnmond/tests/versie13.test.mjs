@@ -17,7 +17,7 @@ const nieuweLeuvebrug = r => r.gebeurtenissen.find(g => /^Nieuwe Leuvebrug$/.tes
 test('16. Voormelding telt niet mee in de reistijd; het aanvraagmoment staat erbij', () => {
   let gezien = 0;
   for (let u = 6; u < 30; u++) {
-    const r = K.rekenRoute(net, omg, hoog, plek('leuvehaven'), plek('dordrecht'), L(2026, 12, 7, u));
+    const r = K.rekenRoute(net, omg, hoog, plek('leuvehaven'), plek('dordrecht'), L(2026, 12, 14, u));
     if (r.fout) continue;
     for (const g of r.gebeurtenissen.filter(g => g.status === 'opening' && !g.btOnbekend)) {
       const k = net.kunstwerken.find(x => x.id === g.id);
@@ -32,7 +32,7 @@ test('16. Voormelding telt niet mee in de reistijd; het aanvraagmoment staat erb
 test('17. Speling onder bruggen: een brug past pas bij vrije hoogte ≥ doorvaarthoogte + speling', () => {
   let paar = null;
   for (let u = 0; u < 48 && !paar; u++) {
-    const t = L(2026, 12, 7, 0) + u * 30 * MIN, r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
+    const t = L(2026, 12, 14, 0) + u * 30 * MIN, r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
     const g = !r.fout && nieuweLeuvebrug(r);
     if (g?.status === 'past' && g.ruimte > 0 && g.ruimte < 0.3) paar = { t, g };
   }
@@ -47,14 +47,14 @@ test('17. Speling onder bruggen: een brug past pas bij vrije hoogte ≥ doorvaar
 });
 
 test('18. Vaarwegen met minstens 1 m kielspeling worden niet vermeld', () => {
-  const tv = K.tijdvak(L(2026, 12, 9, 12)), g = { soort: 'diepte', naam: 'kreek', status: 'past' };
+  const tv = K.tijdvak(L(2026, 12, 16, 12)), g = { soort: 'diepte', naam: 'kreek', status: 'past' };
   assert.equal(K.brugRegel(net, omg, hoog, { ...g, ruimte: 1.2 }, tv).tonen, false);
   assert.equal(K.brugRegel(net, omg, hoog, { ...g, ruimte: 0.4 }, tv).tonen, true);
   assert.equal(K.brugRegel(net, omg, hoog, { ...g, status: 'onbekend' }, tv).tonen, true);
 });
 
 test('19. Brug te laag bij hoogwater: tijdsvenster waarin doorvaart zonder opening kan', () => {
-  const { tijdvak, vensters } = K.vertrekVensters(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 7, 12));
+  const { tijdvak, vensters } = K.vertrekVensters(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 14, 12));
   const v = vensters[0], nl = K.relevanteGebeurtenissen(net, omg, krap, v.route, tijdvak).tonen.find(g => /^Nieuwe Leuvebrug$/.test(g.naam));
   assert.ok(nl.regel.spelingHW < 0 && nl.regel.venster, 'venster bij een brug die bij hoogwater te laag is');
   const { van, tot } = nl.regel.venster, k = net.kunstwerken.find(x => x.id === nl.id), hRef = k.hDicht ?? k.hVast;
@@ -76,14 +76,22 @@ test('20. Bekende schepen: lijst met namen (en gegevens als bekend), geen eigena
   assert.deepEqual(namen, [...namen].sort((a, b) => a.localeCompare(b, 'nl')), 'op alfabet');
 });
 
+// regel (07-12-2026): een zijtak (Rietbaan, Bakkerskil) wint alleen als hij echt sneller is dan de route zonder hem,
+// met meer dan de wisselstraf (2 min per extra wissel)
+function zijtakRegel(schip, r, t, naar, kop) {
+  if (!r.trajecten.some(x => /Rietbaan|Bakkerskil/.test(x.naam))) return;
+  const zonder = K.rekenRoute(net, omg, schip, plek('leuvehaven'), plek(naar), t, { verbodenTakken: new Set(net.takken.filter(x => /^(Rietbaan|Bakkerskil)$/.test(x.naam)).map(x => x.i)) });
+  assert.ok(!zonder.fout && zonder.reistijd - r.reistijd > 2 * MIN, `${kop}: zijtak wint maar ${((zonder.reistijd - r.reistijd) / MIN).toFixed(1)} min`);
+}
+
 test('21. Gelijkwaardige routes: de route met de minste vaarwegen (geen zijtak Rietbaan of Bakkerskil voor een paar minuten)', () => {
   const laag = schip('testschip_laag');
   for (const u of [8, 10, 12, 18]) {
-    const t = L(2026, 12, 8, u);
+    const t = L(2026, 12, 15, u);
     const nd = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek('dordrecht'), t);
-    assert.ok(!nd.trajecten.some(x => /Rietbaan|Bakkerskil/.test(x.naam)), `${u}:00 naar Dordrecht: ${nd.trajecten.map(x => x.naam).join(' → ')}`);
+    zijtakRegel(laag, nd, t, 'dordrecht', `${u}:00 naar Dordrecht`);
     const sh = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek('schoonhoven'), t);
-    assert.ok(!sh.trajecten.some(x => /Bakkerskil/.test(x.naam)), `${u}:00 naar Schoonhoven: ${sh.trajecten.map(x => x.naam).join(' → ')}`);
+    zijtakRegel(laag, sh, t, 'schoonhoven', `${u}:00 naar Schoonhoven`);
   }
 });
 
@@ -109,12 +117,12 @@ test('22. Aanvraagtermijnen uit de toelichting: woorden, streepjes, dagen, werkd
   const u24 = vm('Bediening voor beroepsvaart, aanvragen 24 uur van tevoren vóór 16.00u via 14 0348.');
   assert.deepEqual([u24.dagen, u24.voor], [1, 960]);
   // opening maandag 14-12 10:00: een dag vooraf vóór 16:00 = zondag 16:00; de voorafgaande werkdag = vrijdag 16:00
-  const t = L(2026, 12, 14, 10);
-  assert.equal(K.aanvraagMoment(dag, t), L(2026, 12, 13, 16));
-  assert.equal(K.aanvraagMoment(wd, t), L(2026, 12, 11, 16));
-  assert.equal(K.aanvraagMoment(vm('drie uur van tevoren'), t), L(2026, 12, 14, 7));
+  const t = L(2026, 12, 21, 10);
+  assert.equal(K.aanvraagMoment(dag, t), L(2026, 12, 20, 16));
+  assert.equal(K.aanvraagMoment(wd, t), L(2026, 12, 18, 16));
+  assert.equal(K.aanvraagMoment(vm('drie uur van tevoren'), t), L(2026, 12, 21, 7));
   // in het netwerk: veel meer objecten met een herkende termijn dan de 94 van eerst
-  const tt = L(2026, 12, 8, 12), bediend = net.kunstwerken.filter(k => k.bt != null && (k.beweegbaar || k.soort === 'sluis'));
+  const tt = L(2026, 12, 15, 12), bediend = net.kunstwerken.filter(k => k.bt != null && (k.beweegbaar || k.soort === 'sluis'));
   // (sinds 08-12-2026 telt een vaste opening, zoals de Spoorbrug Dordrecht om 12:00, niet meer mee: daar geldt de termijn niet)
   const n = bediend.filter(k => { const v = K.voormelding(net, k.bt, tt); return v.min > 0 || v.vast; }).length;
   assert.ok(n >= 130, n + ' objecten met aanvraagtermijn of vaste opening');
@@ -122,7 +130,7 @@ test('22. Aanvraagtermijnen uit de toelichting: woorden, streepjes, dagen, werkd
 });
 
 test('23. Op afroep zonder termijn: geen aanvraagmoment, wel herkend (ook uit de toelichting bij een bedienregel)', () => {
-  const vm = (note, regelNote) => K.voormelding({ bedientijden: [{ note, perioden: [{ van: '0101', tot: '1231', regels: [{ van: 0, tot: 1439, dagen: '1111111', feest: 1, advies: 'VERZ', note: regelNote }] }] }] }, 0, L(2026, 12, 9, 12));
+  const vm = (note, regelNote) => K.voormelding({ bedientijden: [{ note, perioden: [{ van: '0101', tot: '1231', regels: [{ van: 0, tot: 1439, dagen: '1111111', feest: 1, advies: 'VERZ', note: regelNote }] }] }] }, 0, L(2026, 12, 16, 12));
   const a = vm('Alleen op afroep, aanvragen op tel. 0152-000000.');
   assert.deepEqual([a.min, a.afroep], [0, true]);
   const b = vm(null, 'Alleen op afroep, 24-uur tevoren aanvragen op tel. 06-00000000 (antwoordapparaat).');
@@ -133,7 +141,7 @@ test('23. Op afroep zonder termijn: geen aanvraagmoment, wel herkend (ook uit de
 test('19b. Brug te laag bij het komende hoogwater: eerstvolgende passage daarna', () => {
   let gezien = 0;
   for (let u = 6; u < 30 && !gezien; u += 2) {
-    const tv = K.tijdvak(L(2026, 12, 7, 12)), r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 7, u));
+    const tv = K.tijdvak(L(2026, 12, 14, 12)), r = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), L(2026, 12, 14, u));
     if (r.fout) continue;
     const g = nieuweLeuvebrug(r); if (!g) continue;
     const regel = K.brugRegel(net, omg, krap, g, tv); if (!regel.volgende) continue;
@@ -155,7 +163,7 @@ test('17b. Schrikhoogte: stil water (vast peil) en getijdewater apart', () => {
   assert.equal(K.spelingBij({ ...hoog, speling: 0.2 }, getij), 0.2, 'zonder schrikhoogte telt de speling');
   assert.equal(K.spelingBij(hoog, getij), 0);
   // met schrikhoogte op getijdewater past de Nieuwe Leuvebrug later of niet zonder wachten
-  const t = L(2026, 12, 7, 12), r0 = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
+  const t = L(2026, 12, 14, 12), r0 = K.rekenRoute(net, omg, krap, plek('leuvehaven'), plek('gouda'), t);
   const r1 = K.rekenRoute(net, omg, { ...krap, schrik: { stil: 0, getij: 0.5 } }, plek('leuvehaven'), plek('gouda'), t);
   const g0 = nieuweLeuvebrug(r0), g1 = nieuweLeuvebrug(r1);
   if (g0?.status === 'past' && g0.ruimte < 0.5) assert.ok(!g1 || g1.status !== 'past' || g1.tAan !== g0.tAan, 'met 50 cm schrikhoogte past hij niet meer zonder meer');
