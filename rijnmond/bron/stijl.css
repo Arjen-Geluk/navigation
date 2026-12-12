@@ -240,6 +240,15 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 #kaart .tijdknoppen .kaartknop{height:42px;padding:4px 8px;white-space:nowrap}
 #kaart .tijdknoppen .kaarttijdknop{display:flex;flex-direction:column;justify-content:center;line-height:1.15;min-width:84px}
 .kaarttijdknop b{font-size:14px}.kaarttijdknop span{font-weight:400;font-size:11px;color:#5b6b7b}
+/* keuzevenster getij op de kaart (12-12-2026) */
+.keuzevenster{width:min(360px,calc(100vw - 32px));box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;background:var(--panel);color:var(--ink)}
+.keuzevenster::backdrop{background:#0b254566}
+.keuzekop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+.keuzeregel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:15px;text-align:left}
+button.keuzeregel{cursor:pointer}
+button.keuzeregel b{color:var(--accent)}
+.keuzeregel>span:not(.keuzedatum){font-size:13px;color:var(--muted);white-space:nowrap}
+.keuzedatum{display:flex;align-items:center;gap:8px}
 /* Vertrek verschuiven boven de kaart (09-12-2026) */
 .vertrekrij{margin:0 0 8px}
 .vertrekrij .rijkop{display:block;font-size:12px;color:var(--muted);margin:0 0 3px}

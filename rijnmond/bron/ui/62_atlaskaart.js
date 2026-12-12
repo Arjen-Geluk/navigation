@@ -40,6 +40,14 @@ function kaartGrens() {
 function kaartTijd(t) {
   A.t = t; A.tGezet = performance.now(); A.hw = S.omg ? naasteHW(hwAstro(S.omg), t) : null; A.ref = getijRef(t);
   tekenKaartTijd();
+  if (!A.hw) getijErbij(t);
+}
+// doorstappen of afspelen voorbij het geladen getij: dat getij bijladen en dan opnieuw tekenen
+async function getijErbij(t) {
+  if (A.laadt || !S.omg || t < S.omg.nu) return;
+  A.laadt = true;
+  try { await getijVooruit(t, t + DAG); } finally { A.laadt = false; }
+  if (A.t != null && naasteHW(hwAstro(S.omg), A.t)) kaartTijd(A.t);
 }
 // HW Hoek van Holland waar de tekst naar verwijst (verzoek Arjen 08-12-2026): na een HW blijft dat HW het ijkpunt tot het
 // LW erna; voorbij dat LW springt het door naar het volgende HW. LW = het laagste water tussen twee HW's (astronomisch,
@@ -60,6 +68,32 @@ function getijRef(t) {
 function kaartNu() {
   if (reisAan()) return kaartTijd(S.route.vertrek);
   kaartTijd(Math.round(Date.now() / HALF) * HALF);
+}
+// ---- alleen stroomatlas: tik op de tijd → kiezen welk getij de kaart toont (verzoek Arjen 12-12-2026) ----
+//   Reis: het HW HvH bij het vertrek van de reis · Vandaag: het HW HvH van vandaag, het dichtst bij nu · Op datum: het HW HvH
+//   van die dag, het dichtst bij de middag. De kaart staat daarna op dat HW; −/+ 30 min en afspelen gaan vandaar verder.
+const hwKeuze = { reis: () => S.route && S.omg ? naasteHW(hwAstro(S.omg), S.route.vertrek) : null, vandaag: () => S.omg ? hwOpDag(hwAstro(S.omg), Date.now(), Date.now()) : null };
+function getijMenu() {
+  const v = $('getijKeuze'), reis = hwKeuze.reis(), nu = hwKeuze.vandaag();
+  speel(false);
+  $('getijReis').hidden = !S.route; $('getijReis').disabled = !reis; $('getijReisSub').textContent = reis ? `HW HvH ${dagH(reis.t)}` : '';
+  $('getijVandaag').disabled = !nu; $('getijVandaagSub').textContent = nu ? `HW HvH ${klokH(nu.t)}` : '';
+  const dag = $('getijDag'); dag.min = naarInvoer(Date.now()).slice(0, 10); dag.value = naarInvoer(Math.max(A.t ?? 0, Date.now())).slice(0, 10);
+  haalGetijTot(); if (D.getijTot) dag.max = naarInvoer(D.getijTot).slice(0, 10);
+  melding($('getijMelding'), ''); v.showModal();
+}
+function toonGetij(hw) { $('getijKeuze').close(); kaartTijd(hw.t); }
+async function getijOpDatum() {
+  const nl = TAAL === 'nl', d = datumUitInvoer($('getijDag').value), knop = $('getijToon');
+  if (d == null) return melding($('getijMelding'), nl ? 'Kies een datum.' : 'Choose a date.', 'let');
+  if (middernacht(d) < middernacht(Date.now())) return melding($('getijMelding'), nl ? 'Deze dag is voorbij: kies vandaag of later.' : 'This day has passed: choose today or later.', 'let');
+  knop.disabled = true;
+  try { if (S.omg) await getijVooruit(d, d + 30 * UUR); } finally { knop.disabled = false; }
+  if (!$('getijKeuze').open) return;   // intussen gesloten
+  const hw = S.omg ? hwOpDag(hwAstro(S.omg), d, d + 12 * UUR) : null;
+  if (hw) return toonGetij(hw);
+  const tot = D.getijTot ? (nl ? ` RWS geeft het getij tot en met ${dagDatum(D.getijTot)}-${lokaal(D.getijTot).j}.` : ` RWS provides the tide until ${dagDatum(D.getijTot)}-${lokaal(D.getijTot).j}.`) : '';
+  melding($('getijMelding'), (nl ? 'Voor deze dag is geen getij beschikbaar.' : 'No tide available for this day.') + tot, 'let');
 }
 // een half uur verder of terug; met reis binnen vertrek … aankomst, zonder reis voorbij HW±6 door naar het vorige of volgende HW
 function kaartStap(d) {
@@ -157,18 +191,18 @@ function tekenKaartTijd() {
     for (const b of $('vertrekRij').querySelectorAll('[data-kvertrek]')) b.disabled = Math.abs((S.schuif || 0) + Number(b.dataset.kvertrek)) > VERSCHUIF_MAX;
   }
   const dag = t => dagH(t).replace(/\s\d{2}h\d{2}$/, ''), onderweg = h && A.t - h.vertrek;
-  $('tijdKop').textContent = reisAan() ? (nl ? 'Kijken langs de reis' : 'Look along the trip') : `${nl ? 'Tijd op de kaart' : 'Time on the map'} · ${dag(A.t)}`;
+  $('tijdKop').textContent = reisAan() ? (nl ? 'Kijken langs de reis' : 'Look along the trip') : `${nl ? 'Tijd op de kaart' : 'Time on the map'} · ${dag(A.t)}${lokaal(A.t).j !== lokaal(Date.now()).j ? '\u2011' + lokaal(A.t).j : ''}`;   // ander jaar: het jaartal erbij
   $('kaartTijd').textContent = klokH(A.t);
   $('kaartTijdSub').textContent = reisAan()
     ? (onderweg <= 0 ? (nl ? 'vertrek' : 'departure') : A.t >= h.aankomst ? (nl ? 'aangekomen' : 'arrived') : `${voorNa(onderweg).replace(/ (na|after)$/, '')} ${nl ? 'onderweg' : 'under way'}`)
     : A.ref ? (Math.round((A.t - A.ref.hw.t) / MIN) === 0 ? (nl ? 'bij HW' : 'at HW') : `${voorNa(A.t - A.ref.hw.t)} HW`) : '';
-  $('kaartNu').setAttribute('aria-label', reisAan() ? (nl ? 'terug naar het vertrek' : 'back to departure') : (nl ? 'naar nu' : 'to now'));
+  $('kaartNu').setAttribute('aria-label', reisAan() ? (nl ? 'terug naar het vertrek' : 'back to departure') : (nl ? 'kies het getij: reis, vandaag of een datum' : 'choose the tide: trip, today or a date'));
   $('schuiftijd').innerHTML = regels.map(r => `<div>${r}</div>`).join('');
   pasKaartTijd();
   // de reis is de standaard; de knop op de kaart zegt waar hij heen gaat: "Stroomatlas" (alleen de atlas) of "+ Reis" (reis
   // er weer bij). Zonder reis geen knop: dan altijd alleen de atlas.
   const knop = $('atlasKnop');
-  if (knop) { knop.hidden = !h; knop.innerHTML = A.reis ? (nl ? 'Stroom-<br>atlas' : 'Current<br>atlas') : (nl ? '+ Reis' : '+ Trip'); }   // atlas op twee regels: smaller (09-12-2026)
+  if (knop) { knop.hidden = !h; knop.innerHTML = A.reis ? (nl ? 'Stroomatlas' : 'Current atlas') : (nl ? '+ Reis' : '+ Trip'); }   // één regel (verzoek Arjen 12-12-2026)
   for (const el of document.querySelectorAll('.alleenReis')) el.hidden = !reisAan();
 }
 
