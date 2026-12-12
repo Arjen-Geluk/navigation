@@ -7,6 +7,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { leesNetcdf } from './lib/netcdf.mjs';
 import { eersteUitZip } from './lib/zip.mjs';
+import { haalRivieren, rivierPunten, RIVIER_PREFIX } from './lib/riv.mjs';
+import { fileURLToPath } from 'node:url';
 
 const URL_RUN = 'https://noos.matroos.rws.nl/direct/get_netcdf.php?database=maps1d&source=fews_rmm_km&zip=1';
 const pad = p => new URL('../' + p, import.meta.url);
@@ -23,10 +25,14 @@ const ns = nc.dims.find(d => d.naam === 'stations').len, ids = nc.vars.node_id.l
 const str = (s, i, n) => s.slice(i * n, (i + 1) * n).replace(/\0.*$/s, '').trim();
 const lat = nc.vars.lat.lees(), lon = nc.vars.lon.lees(), tijd = nc.vars.time.lees(), analyse = nc.vars.analysis_time.lees()[0];
 const punten = Array.from({ length: ns }, (_, i) => ({ id: str(ids, i, 64), naam: str(nm, i, 255), lat: +lat[i].toFixed(6), lon: +lon[i].toFixed(6) }));
+// bovenrivieren (RWS-verwachting, Maas en Rijn): extra punten op het RMM-raster, id's met prefix R_ (zie lib/riv.mjs)
+const rivRuns = await haalRivieren(fileURLToPath(new URL('../data/ruw/riv/', import.meta.url)));
+const riv = rivierPunten(rivRuns, tijd);
+punten.push(...riv.punten);
 const analyseIso = new Date(analyse * 60000).toISOString();
 if (process.argv.includes('--punten') || !existsSync(pad('gegevens/rmm_punten.json'))) {
-  writeFileSync(pad('gegevens/rmm_punten.json'), JSON.stringify({ bron: 'Matroos maps1d fews_rmm_km (RWS, model Rijn-Maasmonding 1D)', run: analyseIso, opgehaald: new Date().toISOString(), aantal: ns, punten }));
-  console.log('gegevens/rmm_punten.json:', ns, 'punten');
+  writeFileSync(pad('gegevens/rmm_punten.json'), JSON.stringify({ bron: 'Matroos maps1d fews_rmm_km (RWS, model Rijn-Maasmonding 1D)', run: analyseIso, opgehaald: new Date().toISOString(), aantal: punten.length, punten }));
+  console.log('gegevens/rmm_punten.json:', punten.length, 'punten (', ns, 'RMM,', riv.punten.length, 'rivier)');
 }
 // welke punten gebruikt het netwerk?
 let nodigV = null, nodigH = null;
@@ -42,8 +48,10 @@ const kolom = (A, i) => { const c = new Float32Array(nt); for (let k = 0; k < nt
 const stapV = Math.max(1, Math.round(20 / dtMin)), stapH = Math.max(1, Math.round(10 / dtMin));
 const v = {}, h = {};
 punten.forEach((p, i) => {
-  if (!nodigV || nodigV.has(p.id)) v[p.id] = b64(kolom(ve, i), stapV);
-  if (!nodigH || nodigH.has(p.id)) h[p.id] = b64(kolom(wl, i), stapH);
+  const k = i < ns ? { v: kolom(ve, i), h: kolom(wl, i) } : riv.kolommen[i - ns];
+  const rivier = p.id.startsWith(RIVIER_PREFIX);
+  if (rivier || !nodigV || nodigV.has(p.id)) v[p.id] = b64(k.v, stapV);
+  if (rivier || !nodigH || nodigH.has(p.id)) h[p.id] = b64(k.h, stapH);
 });
 const uit = { formaat: 'rijnmond-rmm/1', bron: 'RWS Matroos, maps1d fews_rmm_km (model Rijn-Maasmonding, 1D)', url: URL_RUN, analyse: analyseIso,
   opgehaald: new Date().toISOString(), t0: tijd[0] * 60000, eenheid: 'cm (waterstand t.o.v. NAP) en cm/s (stroom, + = richting oplopende km)',
