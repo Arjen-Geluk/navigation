@@ -1,6 +1,13 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
+12-12-2026 (overdracht aan een sterker model): tests 59/59 groen op de run van 12-12 (momentopname 12-12 14:00). Stroom: RWS-verwachting Maas en Rijn (korte termijn, t/m 17-12 06:00 voor de rivieren en 19-12 11:00 voor het RMM-getij), daarna de open atlas op getij (lange termijn). Bovenrivier alleen afvoer, zonder lange-termijnstroom. Testdatums zijn een week verschoven naar de run; ze horen aan de run gekoppeld te worden (open punt). Dun: stroomdata Bakkerskil (6 van 8 punten).
+
+## Volgende stap (overdracht 12-12-2026)
+1. Kaart in de uitleg: rood = vaarwegen met korte-termijnstroom, groen = vaarwegen waar ook lange termijn gerekend kan worden; per laag de bron en de duur van de verwachting in dagen. Zie *Ideeën – later*.
+2. Testdatums koppelen aan de modelrun in plaats van vaste datums (nu een week verschoven).
+3. Dekking van de atlas: op de lange termijn telt alleen de atlas op getij, plus takken als de Hollandse IJssel. De bovenrivier heeft alleen afvoeren. Besluit Arjen; niet uitzoeken zonder opdracht.
+4. Bakkerskil: stroomdata verbeteren of de zijtakregel controleren op dunne data.
 09-12-2026 (avond): **versie 1.5**, gebruikersvragen (opdracht `lokaal/rijnmond/OPDRACHT_GEBRUIKERSVRAGEN.md`): reizen
 bewaren (Mijn reizen), afdrukken/PDF, installeren als app met offline-melding, laatste invoer met dag en vertrek onthouden,
 drie stukken Uitleg (zie *Gedaan*). 56 tests slagen, `npm run controle` slaagt.
@@ -31,7 +38,7 @@ lengte en breedte (havenlijst, kolkmaat, brugopening), snelheid in kn of km/h, a
 `index.html` werkt lokaal (`npm run toon` → http://localhost:8642/rijnmond/) en is op telefoonformaat gecontroleerd.
 `RAPPORT.md` is geschreven. Branch `rijnmond` is na Arjens akkoord ("akkoord", 05-12-2026) naar GitHub gepusht.
 
-## Volgende stap
+## Eerdere volgende stap (1.2)
 Arjens oordeel over 1.1 (zie `RAPPORT.md` §7) en over 1.2 (stroomatlas, HW HvH). Atlas periodiek opnieuw maken met meer
 runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12-2026: de atlas is goed zo; hij volgt
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
