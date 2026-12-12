@@ -1,3 +1,8 @@
+// einde van de stroomverwachting per model: ", tot …; Maas en Rijn tot …"
+function modelTot(o) {
+  const nl = TAAL === 'nl', e = verwachtingPerModel(NET, o), tot = nl ? 'tot' : 'until';
+  return (e.rmm ? `, ${tot} ${dk(e.rmm)}` : '') + (e.rivieren ? `; ${nl ? 'Maas en Rijn' : 'Maas and Rhine'} ${tot} ${dk(e.rivieren)}` : '');
+}
 // Versheid van de gegevens en bronvermelding (harde eis, ONTWERP §9).
 function toonVersheid() {
   const o = S.omg, b = G.netwerk.bron;
@@ -10,7 +15,7 @@ function toonVersheid() {
   $('versheid').innerHTML = `
     <dl class="gegevens">
       <dt>${TAAL === 'nl' ? 'Waterstanden (RWS)' : 'Water levels (RWS)'}</dt><dd>${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</dd>
-      <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}, ${TAAL === 'nl' ? 'tot' : 'until'} ${isFinite(o.rmm.tot) ? dk(o.rmm.tot) : '–'}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
+      <dt>${TAAL === 'nl' ? 'Stroom en waterstand (model)' : 'Current and level (model)'}</dt><dd>${o.rmm.analyse ? `RWS RMM, run ${dk(Date.parse(o.rmm.analyse))}, ${TAAL === 'nl' ? 'opgehaald' : 'fetched'} ${o.rmm.opgehaald ? dk(Date.parse(o.rmm.opgehaald)) : '–'}${modelTot(o)}` : (TAAL === 'nl' ? 'niet beschikbaar: gerekend zonder stroom' : 'not available: no current used')}</dd>
       <dt>${TAAL === 'nl' ? 'Vaarwegen, bruggen, sluizen' : 'Fairways, bridges, locks'}</dt><dd>vaarweginformatie.nl, geogeneratie ${b.vin.geogeneratie}, ${TAAL === 'nl' ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</dd>
       ${G.atlas ? `<dt>${TAAL === 'nl' ? 'Stroom na de verwachting' : 'Current after the forecast'}</dt><dd>${TAAL === 'nl' ? 'stroomatlas uit RWS-modelruns' : 'current atlas from RWS model runs'} ${dagTekst(G.atlas.periode.van)} – ${dagTekst(G.atlas.periode.tot)}, ${G.atlas.punten.length} ${TAAL === 'nl' ? 'rekenpunten' : 'points'}</dd>` : ''}
       ${S.wind ? `<dt>Wind</dt><dd>Open-Meteo, ${dk(S.wind.opgehaald)}</dd>` : ''}

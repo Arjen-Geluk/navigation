@@ -69,12 +69,17 @@ function stroomBronTekst(soorten, afst) {
 }
 // bovenaan het reisplan: met de actuele verwachting, met de atlas, of deels (vanaf het einde van de verwachting)
 function stroomBronKop(h) {
-  const nl = TAAL === 'nl', v = h.soorten?.verwachting || 0, a = h.soorten?.atlas || 0, tot = S.omg?.rmm?.tot;
-  if (!v && !a) return '';
-  const tekst = !a ? (nl ? `Stroom: <b>actuele RWS-verwachting</b>${tot ? ` (loopt tot ${dk(tot)})` : ''}.` : `Current: <b>current RWS forecast</b>${tot ? ` (until ${dk(tot)})` : ''}.`)
+  // tot: het einde op de vaarwegen van deze reis (12-12-2026); op de bovenrivieren is dat eerder dan in de Rijn-Maasmonding
+  const nl = TAAL === 'nl', v = h.soorten?.verwachting || 0, a = h.soorten?.atlas || 0, na = h.soorten?.['na:verwachting'] || 0;
+  const eind = h.verwachting?.tot, tot = a && v ? h.verwachting?.totAtlas : na && v ? null : eind;   // deels afgelopen: het einde staat in rest
+  if (!v && !a && !na) return '';
+  const km = `${komma(na / 1000, na < 10000 ? 1 : 0)} km`;
+  const tekst = !v && !a ? (nl ? `Stroom: <b>zonder stroom gerekend</b>; de reis valt na de RWS-verwachting${tot ? ` (tot ${dk(tot)})` : ''} en andere stroomgegevens zijn er hier niet.` : `Current: <b>none used</b>; the trip is beyond the RWS forecast${tot ? ` (until ${dk(tot)})` : ''} and there are no other current data here.`)
+    : !a ? (nl ? `Stroom: <b>actuele RWS-verwachting</b>${tot ? ` (loopt tot ${dk(tot)})` : ''}.` : `Current: <b>current RWS forecast</b>${tot ? ` (until ${dk(tot)})` : ''}.`)
     : !v ? (nl ? 'Stroom: <b>stroomatlas voor de lange termijn</b> (astronomisch getij, zonder rivierafvoer en wind); de reis valt na de RWS-verwachting.' : 'Current: <b>long-term current atlas</b> (astronomical tide, without river discharge and wind); the trip is beyond the RWS forecast.')
     : (nl ? `Stroom: <b>deels de RWS-verwachting, deels de stroomatlas</b>${tot ? ` (atlas vanaf ${dk(tot)})` : ''}.` : `Current: <b>partly the RWS forecast, partly the current atlas</b>${tot ? ` (atlas from ${dk(tot)})` : ''}.`);
-  return `<div class="sub">${tekst}</div>`;
+  const rest = na && (v || a) ? (nl ? ` Over ${km} is de verwachting bij passage al afgelopen${eind ? ` (vanaf ${dk(eind)})` : ''}: daar zonder stroom gerekend.` : ` Over ${km.replace(',', '.')} the forecast has ended by the time you pass${eind ? ` (from ${dk(eind)})` : ''}: no current used there.`) : '';
+  return `<div class="sub">${tekst}${rest}</div>`;
 }
 
 // Geen route bij het (verschoven) vertrek (melding Arjen 09-12-2026: het reisplan viel weg na +30 min): zeg waarom, en bij

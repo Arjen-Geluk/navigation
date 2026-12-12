@@ -61,10 +61,9 @@ async function bereken() {
   if (r.vanId === r.naarId) { melding($('reisMelding'), TAAL === 'nl' ? 'Van en naar zijn gelijk.' : 'From and to are the same.', 'fout'); return; }
   S.nieuweDag = false;   // een nieuwe dag is gekozen (bewaarde reis met een datum die voorbij was)
   bewaarReis({ vertrek: null }); onthoudRecent(r); S.snelDelta = 0;
-  if (r.modus === 'aankomst') return berekenAankomst(r);
-  if (r.modus === 'vertrek') return berekenVertrek(r);
   S.bezig = true;
-  try { await rekenVensters(r); } finally { S.bezig = false; }
+  try { await (r.modus === 'aankomst' ? berekenAankomst : r.modus === 'vertrek' ? berekenVertrek : rekenVensters)(r); } finally { S.bezig = false; }
+  if (r.modus !== 'vensters') return;
   toonVensters();
   const V = S.vensters.vensters;
   if (!V.length) { S.route = null; S.gekozen = null; $('gekozenPaneel').hidden = true; $('planSchuifPaneel').hidden = true; toonReisplan(); kaartRoute(); return; }
@@ -75,17 +74,21 @@ async function bereken() {
 }
 
 // ---- vensters rekenen: reeks per 30 min over het tijdvak, in stukjes met pauzes (de pagina blijft bruikbaar) ----
+// astronomisch getij vooruit bijhalen als tot (ms) voorbij de opgehaalde reeksen ligt; nodig voor de stroomatlas en de
+// waterstand bij bruggen, in alle rekenwijzen (12-12-2026: gebeurde alleen bij de vertrekvensters)
+async function getijVooruit(tot) {
+  const codes = STATIONS.filter(s => !s.stuwpand).map(s => s.code);   // een stuwpand heeft geen getij en telt niet mee
+  const astroTot = Math.min(...codes.map(k => S.omg.stations[k]?.astro).filter(Boolean).map(reeksTot));
+  if (astroTot >= tot) return;
+  try { await haalAstroVooruit(S.omg, codes, Math.ceil((tot - S.omg.nu) / DAG) + 1); }
+  catch { /* zonder internet: rekenen met wat er is */ }
+}
 async function rekenVensters(r) {
   const sleutel = vensterSleutel(r);
   if (S.vensters?.sleutel === sleutel) return S.vensters;
   const tv = tijdvak(r.dag), vg = $('vensterVoortgang'), schip = rekenSchip();
   melding($('reisMelding'), tt('rekenen'), ''); vg.hidden = false; vg.firstChild.style.width = '2%';
-  // astronomisch getij vooruit bijhalen als het tijdvak voorbij de opgehaalde reeksen ligt
-  const astroTot = Math.min(...Object.values(S.omg.stations).filter(s => s.astro).map(s => s.astro.t0 + (s.astro.a.length - 1) * s.astro.dt));
-  if (!(astroTot >= tv.tot)) {
-    try { await haalAstroVooruit(S.omg, STATIONS.filter(s => !s.stuwpand).map(s => s.code), Math.ceil((tv.tot - S.omg.nu) / DAG) + 1); }
-    catch { /* zonder internet: rekenen met wat er is */ }
-  }
+  await getijVooruit(tv.tot);
   const reeks = [], n = Math.round((tv.tot - tv.van) / VENSTER);
   for (let i = 0; i < n; i++) {
     reeks.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van + i * VENSTER));
@@ -285,15 +288,16 @@ function schuifVertrek(n) {
 }
 
 // Vertrek op een gekozen dag en tijd (07-12-2026): de route bij dat vertrek; de schuif op het Reisplan werkt vanaf dat tijdstip
-function berekenVertrek(r) {
+async function berekenVertrek(r) {
   S.vensters = null; $('vensters').innerHTML = '';
   if (r.t < Date.now() - 5 * MIN) { melding($('reisMelding'), TAAL === 'nl' ? 'Dit vertrektijdstip is voorbij: kies nu of later.' : 'This departure time has passed.', 'let'); return; }
+  melding($('reisMelding'), tt('rekenen'), ''); await getijVooruit(tijdvak(r.t).tot);
   melding($('reisMelding'), '');
   S.gekozen = { venster: null, basis: r.t, tijdvak: tijdvak(r.t), van: r.van, naar: r.naar };
   S.schuif = 0; rekenGekozen();
 }
 async function berekenAankomst(r) {
-  melding($('reisMelding'), tt('rekenen'), ''); await pauze();
+  melding($('reisMelding'), tt('rekenen'), ''); await pauze(); await getijVooruit(tijdvak(r.t).tot);
   const schip = rekenSchip(), laatste = laatsteVertrek(NET, S.omg, schip, r.van, r.naar, r.t, { vroegst: Date.now() - UUR });
   melding($('reisMelding'), '');
   S.vensters = null; $('vensters').innerHTML = '';
@@ -363,7 +367,7 @@ function aanvraagMeldingen(h) {
 function toonWaarschuwingen(h, extra = []) {
   const w = [...h.waarschuwingen, ...aanvraagMeldingen(h), ...extra];
   if (S.omg?.uitCache) w.unshift(TAAL === 'nl' ? `Geen internet: gerekend met gegevens van ${dk(Date.parse(S.omg.opgehaald))}.` : `Offline: using data from ${dk(Date.parse(S.omg.opgehaald))}.`);
-  if (h.aankomst > (S.omg.rmm.tot || 0)) w.push(h.soorten?.atlas
+  if (h.soorten?.atlas || h.soorten?.['na:verwachting']) w.push(h.soorten.atlas
     ? (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de RWS-stroomverwachting: daar is gerekend met de stroomatlas (astronomisch getij, zonder rivierafvoer en wind); buiten het atlasgebied zonder stroom.' : 'Part of the trip is beyond the RWS current forecast: the current atlas is used there (astronomical tide, no river discharge or wind).')
     : (TAAL === 'nl' ? 'De reis loopt (deels) voorbij het einde van de stroomverwachting: daar is gerekend zonder stroom.' : 'Part of the trip is beyond the current forecast: no current used there.'));
   if (S.snelDelta) w.push(TAAL === 'nl' ? `Wat als: gerekend met ${snelheidTekst(rekenSchip().snelheid)} in plaats van ${snelheidTekst(actiefSchip().snelheid)}.` : `What if: computed with ${snelheidTekst(rekenSchip().snelheid)}.`);
@@ -513,7 +517,7 @@ function vulAfdruk() {
     <h2>${nl ? 'Gegevens en bronnen' : 'Data and sources'}</h2>
     <ul class="sub">
       <li>${nl ? 'Waterstanden' : 'Water levels'}: Rijkswaterstaat (Waterinfo), ${nl ? 'opgehaald' : 'fetched'} ${dk(Date.parse(o.opgehaald))}${o.uitCache ? ` (${tt('offline')})` : ''}</li>
-      <li>${nl ? 'Stroom en waterstand (model)' : 'Current and level (model)'}: ${o.rmm.analyse ? `RWS RMM (Matroos), run ${dk(Date.parse(o.rmm.analyse))}${isFinite(o.rmm.tot) ? `, ${nl ? 'tot' : 'until'} ${dk(o.rmm.tot)}` : ''}` : (nl ? 'niet beschikbaar' : 'not available')}${G.atlas ? `; ${nl ? 'daarna de stroomatlas' : 'after that the current atlas'}` : ''}</li>
+      <li>${nl ? 'Stroom en waterstand (model)' : 'Current and level (model)'}: ${o.rmm.analyse ? `RWS RMM (Matroos), run ${dk(Date.parse(o.rmm.analyse))}${modelTot(o)}` : (nl ? 'niet beschikbaar' : 'not available')}${G.atlas ? `; ${nl ? 'daarna de stroomatlas' : 'after that the current atlas'}` : ''}</li>
       <li>${nl ? 'Vaarwegen, bruggen, sluizen en bedientijden' : 'Fairways, bridges, locks and operating times'}: vaarweginformatie.nl, ${nl ? 'gepubliceerd' : 'published'} ${dk(Date.parse(b.vin.publicatie))}</li>
       ${S.wind ? `<li>Wind: Open-Meteo, ${dk(S.wind.opgehaald)}</li>` : ''}
       <li>${nl ? 'Afgedrukt' : 'Printed'} ${dk(Date.now())} · ${esc(tt('titel'))} v${TOOL.versie} · ${esc(location.href.split('#')[0])}</li>
