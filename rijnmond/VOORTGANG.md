@@ -2,7 +2,7 @@
 
 ## Stand
 12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
-beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 63 tests slagen, `npm run controle` slaagt.
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 65 tests slagen, `npm run controle` slaagt.
 Stroom per vaarweg (km in het netwerk, run 12-12):
 - **RWS-verwachting en daarna de stroomatlas** (245 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
   Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
@@ -53,6 +53,16 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **stadshavens Rotterdam met de stroom van de Nieuwe Maas** (besluit Arjen), van Boerengatbrug tot Nieuwe Leuvebrug, ook in de
+  stroomatlas op de kaart (lichte lijntjes). RWS heeft er geen rekenpunt en er is geen bron met snelheden gevonden; één artikel
+  (watertaxirotterdam.nl, zwemmen in de stadshavens) zegt alleen dát het in de Wijnhaven stroomt, met het getij. Eén punt voor alle
+  havens: Nieuwe Maas km 1000; bij eb van het Boerengat naar de Leuvehaven. Doodlopende stukken blijven zonder stroom. Regel
+  `STADSHAVENS` in `20_netwerk.js` (niet in `netwerk.json`, zodat hij een nieuwe VIN-ophaling overleeft). Waarschijnlijk te sterk: een
+  schatting uit het verhang tussen de mondingen (enkele cm) geeft eerder een paar tienden knoop. Effect op een reis: hoogstens ruim 1 min.
+  Hiermee is ook een fout weg: de Scheepmakershaven en een stuk Wijnhaven hadden al rivierstroom, de rest van de havens niet. Test 50.
+- 12-12-2026: **stroom van nu op het kaartje bij Uitleg** (verzoek Arjen): tik op een vaarweg voor snelheid, richting en rekenpunt, met
+  dezelfde waarde als de route (`stroomTer` in `46_dekking.js`). De Kaart toont de atlas, en die is 30 min later en × 1,2 (correctie),
+  dus daar kan op hetzelfde moment een andere waarde staan. Test 49.
 - 12-12-2026: **einde van de verwachting op het Reisplan** (akkoord Arjen). De einddatum is nu die van de vaarwegen op de route
   (vroegste einde; `verwachtingEinde` in `46_dekking.js`), niet die van de langste reeks: Waal, Nederrijn en Lek boven Hagestein
   tot do 17-12, de Rijn-Maasmonding tot za 19-12. Is de verwachting bij passage al afgelopen en is er geen atlas, dan staat erbij over
@@ -500,6 +510,9 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - Feestdagen: Nieuwjaar, Pasen, Koningsdag, Bevrijdingsdag (lustrum), Hemelvaart, Pinksteren, Kerst.
 
 ## Open punten
+- **Havens naast een rivier krijgen een stuk rivierstroom**: `maak_netwerk.mjs` koppelt elk vak binnen 300 m van de rivieras en ongeveer
+  evenwijdig daaraan. Daardoor hebben o.a. Nieuwe haven Arnhem (1,3 km), Haven Bergambacht, Buizengat en de eerste 200–500 m van tientallen
+  andere havens stroom die er niet is. Gevonden 12-12-2026, niet aangepast.
 - `npm run vin` werkt niet meer: het roept het verwijderde `haal_osm_havens.mjs` aan en haalt niet heel Nederland op. Volg tot dan de
   stappen in `docs/VAARWEGEN_VIN.md`.
 - **NLTides-export nodig (Arjen):** stroompunten op de Lek tussen Hagestein en Amerongen (daar heeft het RWS-model geen

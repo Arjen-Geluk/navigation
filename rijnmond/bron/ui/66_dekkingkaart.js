@@ -59,7 +59,20 @@ function dekkingLegenda() {
       + rij('rivieren', 'Red: short term only, upper rivers', `RWS forecast for the Maas and Rhine (with Waal, Nederrijn, Lek and IJssel): ${kort('rivieren')}. No current after that.`)
       + rij('geen', 'Grey: no current', 'Canals, harbours and fairways without current data: the tool uses 0.');
 }
-// tik op (of vlak bij) een vaarweg: naam en waarmee daar gerekend wordt
+// stroom van nu voor het vakje (verzoek Arjen 12-12-2026): snelheid, windstreek met pijl, en het rekenpunt waar hij vandaan komt
+const WINDSTREKEN = { nl: ['noorden', 'noordoosten', 'oosten', 'zuidoosten', 'zuiden', 'zuidwesten', 'westen', 'noordwesten'],
+  en: ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'] };
+function stroomNuHtml(tak, s) {
+  const nl = TAAL === 'nl', t = Date.now(), c = stroomTer(NET, S.omg, tak, s, t); if (!c) return '';
+  const pijl = `<span aria-hidden="true" style="display:inline-block;transform:rotate(${Math.round(c.graden)}deg)">↑</span>`;
+  const waarde = c.kn < 0.05 ? (nl ? 'vrijwel geen stroom' : 'hardly any current')
+    : `${snelheidTekst(c.kn)} ${pijl}</b> ${nl ? 'naar het' : 'to the'} ${WINDSTREKEN[nl ? 'nl' : 'en'][Math.round(c.graden / 45) % 8]}<b>`;
+  const bron = c.soort === 'verwachting' ? (nl ? 'RWS-verwachting' : 'RWS forecast') : c.soort === 'atlas' ? (nl ? 'stroomatlas' : 'current atlas') : '';
+  const punt = !c.punt ? '' : tak.stroomVan ? (nl ? `overgenomen van ${esc(c.punt)}; van de haven zelf is niets bekend` : `copied from ${esc(c.punt)}; nothing known for the harbour itself`)
+    : `${nl ? 'rekenpunt' : 'model point'} ${esc(c.punt)}`;
+  return `<br>${nl ? 'Stroom nu' : 'Current now'} (${klokH(t)}): <b>${waarde}</b><br><span class="sub">${[bron, punt].filter(Boolean).join(', ')}</span>`;
+}
+// tik op (of vlak bij) een vaarweg: naam, de stroom van nu en waarmee daar gerekend wordt
 function dekkingTik(e) {
   const p = plekOpNet(NET, [e.latlng.lng, e.latlng.lat]); if (!p) return;
   const punt = L.latLng(p.ll[1], p.ll[0]);
@@ -69,5 +82,5 @@ function dekkingTik(e) {
   const bron = d.soort === 'geen' ? (nl ? 'Zonder stroom gerekend' : 'No current used')
     : `${nl ? 'RWS-verwachting' : 'RWS forecast'}: ${d.tot ? dekkingDagen(d.tot) : '–'}<br>${d.soort === 'lang' ? (nl ? 'Daarna de stroomatlas' : 'Then the current atlas') : (nl ? 'Daarna zonder stroom' : 'No current after that')}`;
   const let_ = d.kwaliteit === ATLAS_GROF ? (nl ? ' (grove schatting)' : ' (rough estimate)') : d.kwaliteit === ATLAS_ONDERGRENS ? (nl ? ' (ondergrens)' : ' (lower bound)') : '';
-  L.popup().setLatLng(punt).setContent(`<b>${esc(NET.takken[p.tak].naam)}</b><br>${bron}${let_}`).openOn(D.kaart);
+  L.popup({ maxWidth: 230 }).setLatLng(punt).setContent(`<b>${esc(NET.takken[p.tak].naam)}</b>${stroomNuHtml(NET.takken[p.tak], p.s)}<br>${bron}${let_}`).openOn(D.kaart);
 }

@@ -34,6 +34,9 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 | Betrouwbaarheid | modelverwachting: goed voor getij en afvoer zoals verwacht; afwijkingen bij storm en sterke afvoerveranderingen. Hetzelfde model via RWsOS (`sourceName=fews_rmm_km`) kost ~30 s per punt en is daarom niet bruikbaar in de browser. |
 | Voorbeeld | run `analysis_time` 2026-12-05T18:00:00Z, opgehaald 2026-12-05T21:21:20Z, eerste tijdstip 2026-12-05T18:00Z, tot 2026-12-12T18:00Z |
 
+**Stadshavens Rotterdam** (Leuvehaven t/m Boerengat): geen rekenpunt in het model en geen andere bron met stroomsnelheden gevonden
+(12-12-2026). De tool neemt de stroom van Nieuwe Maas km 1000 over; dat is een aanname, niet getoetst.
+
 ### Bovenrivieren: RWS-modellen Maas en Rijn (Matroos, sinds 12-12-2026)
 
 | | |
