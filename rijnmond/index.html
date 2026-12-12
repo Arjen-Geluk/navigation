@@ -939,6 +939,12 @@ label.vink.schakel:has(input:checked){border-color:var(--accent);background:var(
 .uitlegblok[open]>summary::before{transform:rotate(90deg)}
 .uitlegblok>summary>h2,.uitlegblok>summary>h3{margin:10px 0}
 details.uitlegblok+details.uitlegblok{border-top:1px solid var(--line)}
+/* kaartje op Uitleg: waar rekent de tool met stroom */
+#dekkingKaart{height:clamp(280px,55svh,460px);border-radius:8px;border:1px solid var(--line);background:#e9e6de;position:relative;z-index:0}
+.dekkinggrijs{margin:8px 0;font-size:14px;gap:8px;flex-wrap:nowrap}
+.dekkinglegenda{list-style:none;margin:0;padding:0;font-size:14px}
+.dekkinglegenda li{display:flex;gap:10px;margin:8px 0}
+.dekkinglegenda i{flex:0 0 22px;height:5px;border-radius:2px;margin-top:8px}
 .legenda i{display:inline-block;width:18px;height:5px;vertical-align:3px;border-radius:2px}
 .kwicoon{border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
 /* bootje (09-12-2026): scheepje in de vaarrichting, draait via .romp */
@@ -1196,6 +1202,14 @@ footer{padding-bottom:24px}
   <!-- ======== bronnen en uitleg ======== -->
   <section class="tab" id="tab-bronnen" hidden>
     <div class="paneel tekst" id="uitleg"></div>
+    <!-- kaartje: waar rekent de tool met stroom (besluit Arjen 12-12-2026); pas opgebouwd bij openklappen -->
+    <details class="paneel tekst uitlegblok" id="dekkingBlok">
+      <summary><h2 data-t="dekkingKop">Waar rekent de tool met stroom?</h2></summary>
+      <p class="sub" data-t="dekkingIntro">Alle vaarwegen in het model. Tik op een vaarweg voor de naam en de gegevens daar. De kleuren zeggen hier niets over stroom mee of tegen.</p>
+      <div id="dekkingKaart"></div>
+      <label class="rij dekkinggrijs"><input type="checkbox" id="dekkingGrijs" checked> <span data-t="dekkingGrijs">Toon ook vaarwegen zonder stroom (grijs)</span></label>
+      <ul id="dekkingLegenda" class="dekkinglegenda"></ul>
+    </details>
     <!-- inklapbaar, dicht (voorstel, akkoord Arjen 09-12-2026) -->
     <details class="paneel tekst uitlegblok">
       <summary><h2 data-t="bronnen">Bronnen</h2></summary>
@@ -1747,6 +1761,53 @@ function hwTekst(delta, taal = 'nl') {
 function hwKort(delta) {
   const m = Math.round(delta / MIN), a = Math.abs(m);
   return `${m < 0 ? '-' : m > 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
+}
+
+// ---- bron/kern/46_dekking.js ----
+// Dekking van de stroom (kaartje op Uitleg, besluit Arjen 12-12-2026): per vaarweg met welke stroomgegevens de tool rekent.
+// Volgt de keuze in stroomOp (40_omgeving.js): eerst de RWS-verwachting, daarna de stroomatlas, anders geen stroom.
+//  - lang:     RWS-verwachting én daarna de stroomatlas (groen)
+//  - rmm:      alleen de RWS-verwachting Rijn-Maasmonding (rood)
+//  - rivieren: alleen de RWS-verwachting van Maas en Rijn met hun takken, punten R_… (rood, kortere verwachting)
+//  - geen:     gerekend zonder stroom (havens, kanalen, of geen gegevens)
+const RIVIERPUNT = /^R_/;
+
+// Per laag: { km, tot (ms, einde van de RWS-verwachting of null), lijnen: [[[lon, lat], …], …] }. Aaneengesloten vakken van
+// dezelfde soort op één tak zijn één lijn.
+function stroomDekking(net, omg) {
+  const lagen = Object.fromEntries(['lang', 'rmm', 'rivieren', 'geen'].map(k => [k, { km: 0, tot: null, lijnen: [] }]));
+  const eind = new Map(), eindVan = i => { if (!eind.has(i)) eind.set(i, laatsteGeldig(omg?.rmm?.v[i])); return eind.get(i); };
+  for (const t of net.takken) {
+    const n = Math.max(1, t.stroom.length), vak = t.L / n;
+    for (let k = 0; k < n;) {
+      const soort = dekkingVak(net, t.stroom[k], eindVan);
+      let j = k;
+      do { const e = t.stroom[j]; if (e && soort !== 'geen' && isFinite(eindVan(e[0]))) lagen[soort].tot = Math.max(lagen[soort].tot ?? 0, eindVan(e[0])); j++; }
+      while (j < n && dekkingVak(net, t.stroom[j], eindVan) === soort);
+      lagen[soort].km += (j - k) * vak / 1000;
+      lagen[soort].lijnen.push(stukVanTak(t, k * vak, j * vak).map(naarLL));
+      k = j;
+    }
+  }
+  return lagen;
+}
+// soort van één vak; e = [rekenpunt, teken] of 0
+function dekkingVak(net, e, eindVan) {
+  if (!e) return 'geen';
+  const id = net.rmm[e[0]].id;
+  if (net.atlas?.punten.has(id)) return 'lang';
+  if (!isFinite(eindVan(e[0]))) return 'geen';
+  return RIVIERPUNT.test(id) ? 'rivieren' : 'rmm';
+}
+// dekking op één plek van het netwerk: { soort, tot, kwaliteit (alleen bij lang) }
+function dekkingOp(net, omg, tak, s) {
+  const n = tak.stroom.length, e = n ? tak.stroom[Math.min(n - 1, Math.max(0, Math.floor(s / (tak.L / n))))] : 0;
+  const tot = e ? laatsteGeldig(omg?.rmm?.v[e[0]]) : -Infinity, soort = dekkingVak(net, e, () => tot);
+  return { soort, tot: isFinite(tot) ? tot : null, kwaliteit: soort === 'lang' ? net.atlas.punten.get(net.rmm[e[0]].id).kwaliteit : null };
+}
+// punten (xy) van de tak tussen afstand s0 en s1
+function stukVanTak(t, s0, s1) {
+  return [puntOpTak(t, s0), ...t.xy.filter((_, i) => t.cum[i] > s0 && t.cum[i] < s1), puntOpTak(t, s1)];
 }
 
 // ---- bron/kern/50_route.js ----
@@ -2432,9 +2493,13 @@ const TEKSTEN = {
     geenRoute: 'Geen route gevonden', mee: 'mee', tegen: 'tegen', past: 'past', getij: 'wachten op lager water', opening: 'opening nodig',
     bediend: 'bediend', wachten: 'wachten op bediening', onbekend: 'onbekend, zelf controleren', ruimte: 'ruimte', vrijeHoogte: 'doorvaarthoogte bij waterstand passage', schipBrug: 'schip – brug', dvhBij: 'doorvaarthoogte bij', hoogteSchip: 'kruiphoogte',
     water: 'waterstand', aanvragen: 'aanvragen om', donker: 'donker', geenStroom: 'zonder stroomgegevens', gegevensOud: 'gegevens van',
-    offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd'
+    offline: 'zonder internet', gegevensVers: 'gegevens', hier: 'Mijn locatie', kiesVertrek: 'kies deze vertrektijd',
+    dekkingKop: 'Waar rekent de tool met stroom?', dekkingGrijs: 'Toon ook vaarwegen zonder stroom (grijs)',
+    dekkingIntro: 'Alle vaarwegen in het model. Tik op een vaarweg voor de naam en de gegevens daar. De kleuren zeggen hier niets over stroom mee of tegen.'
   },
   en: {
+    dekkingKop: 'Where does the tool use current?', dekkingGrijs: 'Also show fairways without current (grey)',
+    dekkingIntro: 'All fairways in the model. Tap a fairway for its name and data. Here the colours say nothing about a fair or foul current.',
     titel: 'Rijnmond Passage', thema: 'Theme', tabReis: 'Trip', tabPlan: 'Passage plan', tabKaart: 'Map', tabAtlas: 'Current atlas', atlasSnel: 'faster = stronger current', getijHW: 'HW', getijLW: 'LW', atlasGrof: 'lighter = uncertain',
     tabSchip: 'Vessel', tabBronnen: 'Help', waarheen: 'Where to?', naarHuis: 'Go home', vanHuis: 'From home',
     ikBenHier: 'From here', dagMin: '−1 day', dagPlus: '+1 day', naarPlan: 'Earlier or later, speed → Passage plan', van: 'From', naar: 'To', omdraaien: 'Swap', manier: 'Calculate', modusVertrek: 'Depart at',
@@ -2723,7 +2788,7 @@ async function rekenVensters(r) {
     if (i % 6 === 5) { vg.firstChild.style.width = (90 * i / n) + '%'; await pauze(); }
   }
   // alleen vensters die nog moeten beginnen (verzoek Arjen 07-12-2026): gekozen uit de vertrektijden vanaf nu
-  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu)).filter(v => v.van >= nu);
+  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu), { tv }).filter(v => v.van >= nu);
   for (const v of vensters) v.relevant = relevanteGebeurtenissen(NET, S.omg, schip, v.route, tv);
   const snelst = Math.min(...reeks.filter(x => x.reistijd).map(x => x.reistijd));
   for (const x of reeks) if (x.band === 'groen' && x.reistijd > snelst * 1.15) x.band = 'oranje';
@@ -3956,6 +4021,81 @@ function getijAnimatie() {
 }
 function tekenGetijlijnen() { getijAnimatie(); }
 
+// ---- bron/ui/66_dekkingkaart.js ----
+// Kaartje op Uitleg: waar rekent de tool met stroom, en hoe ver vooruit (besluit Arjen 12-12-2026). Groen = ook lange
+// termijn, rood = alleen korte termijn, grijs = zonder stroom. De indeling komt uit kern/46_dekking.js, dus uit dezelfde
+// gegevens als de route. Vaste kleuren (band-groen, band-rood, stroom-geen licht): de kaartondergrond is altijd licht.
+const DEKKING_STIJL = { geen: { color: '#7d8b99', weight: 1.5, opacity: 0.75 }, rivieren: { color: '#c23a2b', weight: 3, opacity: 0.95 },
+  rmm: { color: '#c23a2b', weight: 3, opacity: 0.95 }, lang: { color: '#1f8a5b', weight: 4.5, opacity: 0.95 } };
+const D = { kaart: null, lagen: {}, dekking: null, voor: null, getijTot: null, getijVraag: null, taal: null };
+
+function dekkingOpen() { return $('dekkingBlok').open && !$('tab-bronnen').hidden; }
+function toonDekking() {
+  if (!dekkingOpen()) return;
+  if (!D.kaart) {
+    D.kaart = L.map('dekkingKaart', { zoomControl: false, zoomSnap: 0.25, scrollWheelZoom: false, preferCanvas: true }).setView([51.9, 5.2], 8);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '© Esri' }).addTo(D.kaart);
+    D.kaart.attributionControl.setPosition('topright');
+    D.kaart.on('click', dekkingTik);
+    $('dekkingGrijs').onchange = () => { if (D.lagen.geen) $('dekkingGrijs').checked ? D.lagen.geen.addTo(D.kaart).bringToBack() : D.lagen.geen.remove(); };
+  }
+  D.kaart.invalidateSize();
+  if (D.taal !== TAAL) { D.taal = TAAL; D.kaart.closePopup(); }   // een open vakje staat nog in de andere taal
+  if (D.voor !== S.omg || !D.dekking) {   // nieuwe gegevens: opnieuw indelen
+    const eerst = !D.dekking;
+    D.voor = S.omg; D.dekking = stroomDekking(NET, S.omg);
+    for (const l of Object.values(D.lagen)) l.remove();
+    for (const k of ['geen', 'rivieren', 'rmm', 'lang']) {
+      D.lagen[k] = L.polyline(D.dekking[k].lijnen.map(p => p.map(([lon, lat]) => [lat, lon])), { ...DEKKING_STIJL[k], interactive: false });
+      if (k !== 'geen' || $('dekkingGrijs').checked) D.lagen[k].addTo(D.kaart);
+    }
+    if (eerst) {
+      const g = L.latLngBounds([]); for (const k of ['lang', 'rmm', 'rivieren']) if (D.dekking[k].lijnen.length) g.extend(D.lagen[k].getBounds());
+      if (g.isValid()) D.kaart.fitBounds(g, { padding: [10, 10] });
+    }
+  }
+  dekkingLegenda(); haalGetijTot();
+}
+// Tot wanneer geeft RWS astronomisch getij voor Hoek van Holland? Daar houdt de stroomatlas op. Eén keer per bezoek vragen.
+function haalGetijTot() {
+  if (D.getijTot || D.getijVraag) return;
+  D.getijVraag = haalReeks('HOEK', 'S_4', 'WT', Date.now(), Date.now() + 400 * DAG)
+    .then(r => { const t = laatsteGeldig(r); if (isFinite(t)) { D.getijTot = t; if (dekkingOpen()) dekkingLegenda(); } })
+    .catch(() => { /* zonder internet: de tekst zonder einddatum */ }).finally(() => { D.getijVraag = null; });
+}
+const dekkingDagen = t => {
+  const d = (t - Date.now()) / DAG, nl = TAAL === 'nl';
+  if (d <= 0) return nl ? `verlopen op ${dk(t)}` : `expired ${dk(t)}`;
+  const g = d < 10 ? komma(d, 1) : String(Math.floor(d));
+  return nl ? `nog ${g} dagen (tot ${dk(t)})` : `${g.replace(',', '.')} more days (until ${dk(t)})`;
+};
+function dekkingLegenda() {
+  const nl = TAAL === 'nl', d = D.dekking, km = k => `${Math.round(d[k].km)} km`;
+  const kort = k => d[k].tot ? dekkingDagen(d[k].tot) : (nl ? 'nu geen verwachting beschikbaar' : 'no forecast available now');
+  const rij = (k, kop, tekst) => `<li><i style="background:${DEKKING_STIJL[k].color}"></i><div><b>${kop}</b> <span class="sub">${km(k)}</span><br>${tekst}</div></li>`;
+  $('dekkingLegenda').innerHTML = nl
+    ? rij('lang', 'Groen: ook lange termijn', `Eerst de RWS-verwachting Rijn-Maasmonding: ${kort('lang')}. Daarna de stroomatlas op het getij van Hoek van Holland${D.getijTot ? `: ${dekkingDagen(D.getijTot)}, zover geeft RWS het getij` : ', zover RWS het getij geeft'}.`)
+      + rij('rmm', 'Rood: alleen korte termijn, benedenrivieren en delta', `RWS-verwachting Rijn-Maasmonding: ${kort('rmm')}. Daarna zonder stroom.`)
+      + rij('rivieren', 'Rood: alleen korte termijn, bovenrivieren', `RWS-verwachting Maas en Rijn (met Waal, Nederrijn, Lek en IJssel): ${kort('rivieren')}. Daarna zonder stroom.`)
+      + rij('geen', 'Grijs: zonder stroom', 'Kanalen, havens en vaarwegen zonder stroomgegevens: de tool rekent met 0.')
+    : rij('lang', 'Green: long term too', `First the RWS Rhine-Meuse estuary forecast: ${kort('lang')}. Then the current atlas on the tide of Hook of Holland${D.getijTot ? `: ${dekkingDagen(D.getijTot)}, as far as RWS provides the tide` : ', as far as RWS provides the tide'}.`)
+      + rij('rmm', 'Red: short term only, lower rivers and delta', `RWS Rhine-Meuse estuary forecast: ${kort('rmm')}. No current after that.`)
+      + rij('rivieren', 'Red: short term only, upper rivers', `RWS forecast for the Maas and Rhine (with Waal, Nederrijn, Lek and IJssel): ${kort('rivieren')}. No current after that.`)
+      + rij('geen', 'Grey: no current', 'Canals, harbours and fairways without current data: the tool uses 0.');
+}
+// tik op (of vlak bij) een vaarweg: naam en waarmee daar gerekend wordt
+function dekkingTik(e) {
+  const p = plekOpNet(NET, [e.latlng.lng, e.latlng.lat]); if (!p) return;
+  const punt = L.latLng(p.ll[1], p.ll[0]);
+  if (D.kaart.latLngToContainerPoint(punt).distanceTo(e.containerPoint) > 22) return;
+  const nl = TAAL === 'nl', d = dekkingOp(NET, S.omg, NET.takken[p.tak], p.s);
+  if (d.soort === 'geen' && !$('dekkingGrijs').checked) return;
+  const bron = d.soort === 'geen' ? (nl ? 'Zonder stroom gerekend' : 'No current used')
+    : `${nl ? 'RWS-verwachting' : 'RWS forecast'}: ${d.tot ? dekkingDagen(d.tot) : '–'}<br>${d.soort === 'lang' ? (nl ? 'Daarna de stroomatlas' : 'Then the current atlas') : (nl ? 'Daarna zonder stroom' : 'No current after that')}`;
+  const let_ = d.kwaliteit === ATLAS_GROF ? (nl ? ' (grove schatting)' : ' (rough estimate)') : d.kwaliteit === ATLAS_ONDERGRENS ? (nl ? ' (ondergrens)' : ' (lower bound)') : '';
+  L.popup().setLatLng(punt).setContent(`<b>${esc(NET.takken[p.tak].naam)}</b><br>${bron}${let_}`).openOn(D.kaart);
+}
+
 // ---- bron/ui/80_schip.js ----
 // Schip invoeren en bewaren (alleen in deze browser), deellink en stremmingen.
 const volgnr = s => { const i = (G.bekendeSchepen || []).findIndex(b => zelfdeNaam(b.naam, s.naam)); return i < 0 ? 1e9 : i; };
@@ -4156,6 +4296,7 @@ function toonVersheid() {
 const BRONNEN = [
   { naam: 'Waterstanden (gemeten, verwachting, astronomisch)', eigenaar: 'Rijkswaterstaat', link: 'https://waterinfo.rws.nl', via: 'RWsOS-API rwsos.rws.nl/wb-api', licentie: 'open data (CC0)' },
   { naam: 'Stroming en waterstand per rivierkilometer: model Rijn-Maasmonding (fews_rmm_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
+  { naam: 'Stroming en waterstand bovenrivieren: modellen Maas en Rijn (fews_riv_maas_km, fews_riv_rijn_km)', eigenaar: 'Rijkswaterstaat', link: 'https://noos.matroos.rws.nl', via: 'Matroos, ververst door een GitHub Action (data/rmm.json)', licentie: 'open data (CC0)' },
   { naam: 'Vaarwegen, bruggen (doorvaarthoogte), sluizen, bedientijden, marifoon, vaarwegdiepte', eigenaar: 'Rijkswaterstaat, vaarweginformatie.nl (FIS)', link: 'https://www.vaarweginformatie.nl', via: 'FIS-dataservice 1.3', licentie: 'open data (CC0)' },
   { naam: 'Windverwachting', eigenaar: 'Open-Meteo', link: 'https://open-meteo.com', via: 'api.open-meteo.com', licentie: 'CC BY 4.0' },
   { naam: 'Kaart', eigenaar: 'Esri (World Topo Map)', link: 'https://www.arcgis.com/home/item.html?id=30e5fe3149c34df1ba922e6f5bbf808f', via: 'kaarttegels', licentie: '© Esri' },
@@ -4181,7 +4322,7 @@ function toonBronnen() {
   toonBediening();
   $('bronnenLijst').innerHTML = `<ul>${BRONNEN.map((x, i) => `<li><b>${esc(x.naam)}</b>: ${esc(x.eigenaar)}${x.link ? `, <a href="${x.link}" target="_blank" rel="noopener">${esc(x.link.replace('https://', ''))}</a>` : ''} (${esc(x.via)}). ${TAAL === 'nl' ? 'Licentie' : 'Licence'}: ${esc(x.licentie)}.</li>`).join('')}</ul>`;
   $('uitleg').innerHTML = TAAL === 'nl' ? `<h2>Uitleg</h2>
-    <p>De tool rekent de snelste reis over het vaarwegennet rond Rotterdam: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
+    <p>De tool rekent de snelste reis over de vaarwegen van Nederland: per stukje van 250 m de snelheid door het water plus of min de stroming langs de vaarweg, met wachten bij bruggen en sluizen.</p>
     <details class="uitlegblok" open><summary><h3>Zo begin je</h3></summary>
     <ol><li>Kies bovenaan je <b>schip</b>. De schepen uit de haven staan al in de lijst (achter <i>Ander schip kiezen…</i>); wat je kiest of zelf toevoegt, staat daarna bovenaan bij <i>Mijn schepen</i>. Ontbreken er gegevens, vul ze dan één keer in op het tabblad Schip (kruiphoogte, eventueel met gestreken mast, schrikhoogte voor stil water en getijdewater, diepgang, snelheid, lengte en breedte). Daar kies je ook of je snelheden in <b>kn of km/h</b> ziet; dat geldt overal. Je gegevens blijven in je eigen browser; er gaat niets naar een server.</li>
     <li>Kies <b>waarheen</b>: een plaats, <i>Naar huis</i>, <i>Van huis</i> (je thuishaven als vertrekpunt), of <i>Vanaf hier</i> voor je huidige plek. Bovenaan de lijsten staan de <b>poorten</b>: vaste punten aan de rand van het gebied (Gouda, Schoonhoven, Woudrichem, Biesbosch, Geertruidenberg, Moerdijk, Volkeraksluizen, Spui, Voornse Sluis, Parksluizen, Hoek van Holland), met de klok mee vanaf Gouda; daaronder de plaatsen die je met dit schip het laatst gebruikte. Met het speldje 📍 achter Van of Naar wijs je zelf een punt aan: het springt naar de dichtstbijzijnde plaats of vaarweg en de naam staat erboven. Met <i>Gebruiken</i> neem je het over. Aangewezen punten staan bij <i>Mijn plekken</i>; van en naar houden elk één punt zonder naam. Geef je een punt een eigen naam, dan wordt het bewaard (beheren op het tabblad Schip).</li>
@@ -4203,13 +4344,13 @@ function toonBronnen() {
     <details class="uitlegblok"><summary><h3>Hoe er gerekend wordt</h3></summary>
     <ul><li><b>Bruggen</b>: doorvaarthoogte bij waterstand passage = doorvaarthoogte bij NAP (of het referentievlak van de brug) − waterstand ter plekke (m NAP). <i>Schip – brug</i> is die doorvaarthoogte min de kruiphoogte van het schip; de brug past als dat 0 of meer is. Standaard zit er <b>geen marge</b> in. Met het vinkje <i>Schrikhoogte</i> (tabblad Reis) past de brug pas als er minstens de schrikhoogte van het schip overblijft: die voor stil water bij bruggen in water met een vast peil (kanalen), die voor getijdewater bij de rest. De getoonde ruimte in cm is wat er boven de doorvaarthoogte overblijft; de schipper beslist. Past de brug niet, dan kiest de tool het snelste van: wachten op lager water of een opening binnen de bedientijd. De aanvraagtermijn telt niet mee in de reistijd. Zonder brugbediening telt alleen wachten op lager water. Is een brug bij hoogwater te laag, dan staat erbij in welk passagevenster hij zonder opening te passeren is. Vaarwegen met minstens 1 m kielspeling worden niet apart vermeld.</li>
     <li><b>Waterstand</b>: gemeten tot nu, daarna de verwachting (model of RWS-eindverwachting), daarna astronomisch getij. Bij elke waarde staat de bron en het soort.</li>
-    <li><b>Stroming</b>: uit het RWS-model Rijn-Maasmonding (ongeveer 7 dagen vooruit). Daarna rekent de tool met de <b>stroomatlas</b>: per rivierkilometer een tabel van HW−6 tot HW+6 Hoek van Holland (astronomisch getij) bij springtij en doodtij, afgeleid uit RWS-modelruns, zonder rivierafvoer en wind. Bij het reisplan staat steeds waarmee gerekend is: de actuele RWS-verwachting of de stroomatlas voor de lange termijn. Hoe je de atlas per vaarweg leest:
+    <li><b>Stroming</b>: uit de RWS-verwachting: het model Rijn-Maasmonding (ongeveer 7 dagen vooruit) en voor de bovenrivieren de modellen Maas en Rijn (ongeveer 5 dagen). Waar dat geldt, staat op het kaartje <i>Waar rekent de tool met stroom?</i> hieronder. Daarna rekent de tool met de <b>stroomatlas</b>: per rivierkilometer een tabel van HW−6 tot HW+6 Hoek van Holland (astronomisch getij) bij springtij en doodtij, afgeleid uit RWS-modelruns, zonder rivierafvoer en wind. Bij het reisplan staat steeds waarmee gerekend is: de actuele RWS-verwachting of de stroomatlas voor de lange termijn. Hoe je de atlas per vaarweg leest:
       <ul><li><b>Nieuwe Maas, Oude Maas, Noord, Dordtsche Kil</b>: goed tot ongeveer 0,2–0,3 kn (getoetst tegen een officiële stroomatlas).</li>
       <li><b>Lek (van Vianen tot Krimpen), Hollandsche IJssel, Beneden Merwede</b>: het getij overheerst; de tabel wijkt ongeveer 0,1–0,2 kn af van het RWS-model. Er is geen officiële stroomatlas voor deze vakken, dus niet onafhankelijk getoetst. Bij hoge rivierafvoer is de ebstroom sterker en de vloedstroom zwakker dan de tabel.</li>
       <li><b>Boven en Nieuwe Merwede</b>: hier bepaalt vooral de rivierafvoer de stroom; het getij geeft maar een schommeling van enkele tienden knopen en de stroom kentert niet. De atlas geeft een <b>ondergrens</b>: het getij bij lage afvoer (de laagste in de periode van de modelruns), altijd stroomafwaarts. Bij hogere afvoer stroomt het 0,5–1 kn of meer harder stroomafwaarts: stroomafwaarts ben je dan eerder, stroomopwaarts later dan gepland. Op de kaart zijn deze lijntjes en getallen lichter.</li>
       <li><b>Nieuwe Waterweg, Hartelkanaal, Spui</b>: grove schatting (0,5–1 kn en tot een uur afwijking); dat staat er dan bij.</li>
-      <li><b>Buiten de atlas</b> (bijvoorbeeld de Lek boven Hagestein, de Waal): de stroming is niet bekend en er wordt met 0 gerekend.</li></ul>
-      Binnen de RWS-verwachting (ongeveer 7 dagen) rekent de tool overal met de werkelijke afvoer en wind; de atlas is alleen voor planning verder vooruit.</li>
+      <li><b>Buiten de atlas</b> (bijvoorbeeld de Lek boven Hagestein, de Waal, het Hollandsch Diep): na de RWS-verwachting is de stroming niet bekend en wordt er met 0 gerekend.</li></ul>
+      Binnen de RWS-verwachting rekent de tool met de werkelijke afvoer en wind; de atlas is alleen voor planning verder vooruit.</li>
     <li><b>Route</b>: bij routes die even snel zijn kiest de tool de route met de minste wisselingen van vaarweg (geen zijsprong via Rietbaan of Bakkerskil voor een paar minuten).</li>
     <li><b>HW HvH</b>: elk vertrek staat ten opzichte van het dichtstbijzijnde hoogwater Hoek van Holland (astronomisch), zoals "1:05 uur voor HW HvH (HW op 14:20)".</li>
     <li><b>Bruggen en sluizen</b>: bedientijden uit vaarweginformatie.nl, met seizoenen, feestdagen en spertijden; schutten rekent 30 minuten (aanname).</li>
@@ -4217,9 +4358,9 @@ function toonBronnen() {
       <li><b>Kleuren</b>: groen = goed, oranje = haalbaar met opening, wachten of iets onbekends, rood = niet haalbaar. De status staat er altijd ook in woorden bij.</li></ul>
     </details>
     ${UITLEG_BEWAREN.nl}`
-    : `<h2>Help</h2><p>The tool computes the fastest passage over the fairway network around Rotterdam, with the current along the fairway and waiting at bridges and locks.</p>
+    : `<h2>Help</h2><p>The tool computes the fastest passage over the fairways of the Netherlands, with the current along the fairway and waiting at bridges and locks.</p>
     <details class="uitlegblok" open><summary><h3>Getting started</h3></summary><p>Choose your vessel at the top (vessels from the harbour are listed behind <i>Choose another vessel…</i>; what you choose or add then stays at the top under <i>My vessels</i>; fill in missing details once under Vessel — they stay in your own browser; <i>Put on another device</i> under Vessel takes them to another device or a crew member). Choose where to go, or use <i>Go home</i> / <i>From home</i> / <i>From here</i>. At the top of the lists are the <i>gateways</i> at the edge of the area (clockwise from Gouda), then the places you used last with this vessel. Under <i>When to leave?</i> you get the best departure times around the chosen day, grouped by day and part of the day, each with one departure time (± 15 minutes), arrival, high water at Hook of Holland, <i>dark until</i> / <i>light until</i> when you leave or arrive in the dark, and how much longer it takes than the fastest window; tap one to choose it, then open the passage plan: a card per bridge and lock (the name links to its page on vaarweginformatie.nl; a bridge too low around high water shows its <i>passage window</i> and, if you arrive outside it, the <i>next passage</i>), −30/+30 min and a slider to see the effect of leaving earlier or later (with the reason when there is no route), sailing faster or slower, a reminder for your calendar and <i>Share trip</i>. Use the pin 📍 next to From or To to pick a point yourself; From and To each keep one unnamed point, and giving a point its own name saves it under <i>My places</i>; choose kn or km/h under Vessel. The map shows the current as flowing blue lines (the faster they move, the stronger the current; lighter = uncertain), the speeds as numbers, the high- and low-water triangles (▲ high, ▼ low water), the route coloured by the current (green = fair, red = foul, blue = none, under 0.2 kn) and the bridges and locks as dots (green = clear, orange = opening or waiting, red = unknown or impassable). Bridges and locks that must be requested show when to request, with the note and phone number; requests of a day or more, missed request times and on-request-only bridges give a warning. Closures are not included automatically: check the notices to skippers on vaarweginformatie.nl and enter them under Vessel.</p></details>
-    <details class="uitlegblok"><summary><h3>How it computes</h3></summary><p>Bridge clearance = bridge underside (m NAP) − local water level (m NAP), with <b>no margin</b> unless you tick <i>Safety clearance</i> (Trip; values for still and tidal water under Vessel): the clearance shown in cm is what remains, the skipper decides. Untick <i>Bridge operation</i> (Trip) to calculate without bridge openings: then only waiting for lower water counts. Water level: measured until now, then forecast, then astronomical. Current: RWS Rhine-Meuse estuary model (about 7 days ahead); beyond that a current atlas derived from RWS model runs (HW−6 … HW+6 Hoek van Holland, spring and neap; rough on the Nieuwe Waterweg, Hartelkanaal and Spui; on the Lek, Hollandsche IJssel and Beneden Merwede not independently tested; on the Boven and Nieuwe Merwede a lower bound: tide at low river discharge, with higher discharge the current downstream is 0.5–1 kn or more stronger). The trip plan shows which one was used. Each departure also shows its time relative to high water Hoek van Holland. This is an aid, not a replacement for your own checks on board; official notices to skippers always prevail.</p></details>
+    <details class="uitlegblok"><summary><h3>How it computes</h3></summary><p>Bridge clearance = bridge underside (m NAP) − local water level (m NAP), with <b>no margin</b> unless you tick <i>Safety clearance</i> (Trip; values for still and tidal water under Vessel): the clearance shown in cm is what remains, the skipper decides. Untick <i>Bridge operation</i> (Trip) to calculate without bridge openings: then only waiting for lower water counts. Water level: measured until now, then forecast, then astronomical. Current: RWS Rhine-Meuse estuary model (about 7 days ahead) and, for the upper rivers, the RWS Maas and Rhine models (about 5 days); beyond that a current atlas derived from RWS model runs (HW−6 … HW+6 Hoek van Holland, spring and neap; rough on the Nieuwe Waterweg, Hartelkanaal and Spui; on the Lek, Hollandsche IJssel and Beneden Merwede not independently tested; on the Boven and Nieuwe Merwede a lower bound: tide at low river discharge, with higher discharge the current downstream is 0.5–1 kn or more stronger). The trip plan shows which one was used. Each departure also shows its time relative to high water Hoek van Holland. This is an aid, not a replacement for your own checks on board; official notices to skippers always prevail.</p></details>
     ${UITLEG_BEWAREN.en}`;
   toonInstalleer();   // de knop Installeer als app staat in het stuk "Op je bureaublad of beginscherm"
 }
@@ -4277,7 +4418,7 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0); else if (A.speel) speel(false);   // afspelen stopt buiten de kaart
-  if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
+  if (naam === 'bronnen') { toonVersheid(); toonBronnen(); toonDekking(); }
   if (naam === 'schip') toonSchip();
   history.replaceState(null, '', location.hash.startsWith('#schip=') || location.hash.includes('van=') ? location.href : '#' + naam);
 }
@@ -4291,14 +4432,15 @@ function ververs() { return verversLoopt ??= haalOp().finally(() => { verversLoo
 async function haalOp() {
   const k = $('kopData'); k.disabled = true; k.className = 'chip'; k.textContent = tt('dataBezig') + '…';
   const r = await laadOmgeving({ voortgang: (n, van) => { k.textContent = `${tt('dataBezig')} ${Math.round(100 * n / van)}%`; } });
-  k.disabled = false; toonKop(); toonVersheid(); toonBronnen();
+  k.disabled = false; toonKop(); toonVersheid(); toonBronnen(); toonDekking();
   if (r.fout && !S.omg) melding($('reisMelding'), (TAAL === 'nl' ? 'Geen gegevens: ' : 'No data: ') + esc(r.fout), 'fout');
   return r;
 }
 
 function koppel() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => toonTab(b.dataset.tab));
-  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); toonSchip(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) toonBronnen(); };
+  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); toonSchip(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) { toonBronnen(); toonDekking(); } };
+  $('dekkingBlok').ontoggle = toonDekking;
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
   // legenda op de kaart → de uitleg over de kaart (09-12-2026)

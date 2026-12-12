@@ -34,6 +34,17 @@ licentie, betrouwbaarheid en een voorbeeld met tijdstempel. Dezelfde bronvermeld
 | Betrouwbaarheid | modelverwachting: goed voor getij en afvoer zoals verwacht; afwijkingen bij storm en sterke afvoerveranderingen. Hetzelfde model via RWsOS (`sourceName=fews_rmm_km`) kost ~30 s per punt en is daarom niet bruikbaar in de browser. |
 | Voorbeeld | run `analysis_time` 2026-12-05T18:00:00Z, opgehaald 2026-12-05T21:21:20Z, eerste tijdstip 2026-12-05T18:00Z, tot 2026-12-12T18:00Z |
 
+### Bovenrivieren: RWS-modellen Maas en Rijn (Matroos, sinds 12-12-2026)
+
+| | |
+|---|---|
+| Eigenaar | Rijkswaterstaat (`fews_riv_maas_km`, `fews_riv_rijn_km`) |
+| URL | `https://noos.matroos.rws.nl/direct/get_netcdf.php?database=maps1d&source=fews_riv_maas_km&zip=1` (en `source=fews_riv_rijn_km`) |
+| Formaat | als hierboven; stap 1 uur, omgerekend naar het raster van de Rijn-Maasmonding (`beheer/lib/riv.mjs`); id's met prefix `R_` |
+| Dekking | Maas, Boven-Rijn, Waal, Pannerdensch Kanaal, Nederrijn, Lek boven Hagestein, IJssel; ongeveer 5 dagen vooruit, daarna geen stroom |
+| Toegang en licentie | als hierboven; in `data/rmm.json`, open data (CC0) |
+| Voorbeeld | opgehaald 2026-12-12T16:26Z met de run Rijn-Maasmonding van 2026-12-12T11:00Z; reeksen tot 2026-12-17T06:00Z |
+
 ## 3. Vaarwegen, bruggen, sluizen, bedientijden: vaarweginformatie.nl (FIS-dataservice)
 
 | | |

@@ -92,7 +92,7 @@ async function rekenVensters(r) {
     if (i % 6 === 5) { vg.firstChild.style.width = (90 * i / n) + '%'; await pauze(); }
   }
   // alleen vensters die nog moeten beginnen (verzoek Arjen 07-12-2026): gekozen uit de vertrektijden vanaf nu
-  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu)).filter(v => v.van >= nu);
+  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu), { tv }).filter(v => v.van >= nu);
   for (const v of vensters) v.relevant = relevanteGebeurtenissen(NET, S.omg, schip, v.route, tv);
   const snelst = Math.min(...reeks.filter(x => x.reistijd).map(x => x.reistijd));
   for (const x of reeks) if (x.band === 'groen' && x.reistijd > snelst * 1.15) x.band = 'oranje';
