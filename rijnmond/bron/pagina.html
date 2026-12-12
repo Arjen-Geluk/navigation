@@ -200,6 +200,14 @@
   <!-- ======== bronnen en uitleg ======== -->
   <section class="tab" id="tab-bronnen" hidden>
     <div class="paneel tekst" id="uitleg"></div>
+    <!-- kaartje: waar rekent de tool met stroom (besluit Arjen 12-12-2026); pas opgebouwd bij openklappen -->
+    <details class="paneel tekst uitlegblok" id="dekkingBlok">
+      <summary><h2 data-t="dekkingKop">Waar rekent de tool met stroom?</h2></summary>
+      <p class="sub" data-t="dekkingIntro">Alle vaarwegen in het model. Tik op een vaarweg voor de naam en de gegevens daar. De kleuren zeggen hier niets over stroom mee of tegen.</p>
+      <div id="dekkingKaart"></div>
+      <label class="rij dekkinggrijs"><input type="checkbox" id="dekkingGrijs" checked> <span data-t="dekkingGrijs">Toon ook vaarwegen zonder stroom (grijs)</span></label>
+      <ul id="dekkingLegenda" class="dekkinglegenda"></ul>
+    </details>
     <!-- inklapbaar, dicht (voorstel, akkoord Arjen 09-12-2026) -->
     <details class="paneel tekst uitlegblok">
       <summary><h2 data-t="bronnen">Bronnen</h2></summary>

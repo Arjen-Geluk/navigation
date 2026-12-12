@@ -1,13 +1,29 @@
 # Voortgang – Rijnmond Passage (voorheen Vertrektool Rijnmond)
 
 ## Stand
-12-12-2026 (overdracht aan een sterker model): tests 59/59 groen op de run van 12-12 (momentopname 12-12 14:00). Stroom: RWS-verwachting Maas en Rijn (korte termijn, t/m 17-12 06:00 voor de rivieren en 19-12 11:00 voor het RMM-getij), daarna de open atlas op getij (lange termijn). Bovenrivier alleen afvoer, zonder lange-termijnstroom. Testdatums zijn een week verschoven naar de run; ze horen aan de run gekoppeld te worden (open punt). Dun: stroomdata Bakkerskil (6 van 8 punten).
+12-12-2026 (avond): **uitbreiding van versie 1.7** (Arjen): de vaarwegen van heel Nederland, zodat een reis ook van verder weg kan
+beginnen of eindigen, en de stroom van de bovenrivieren. Beide zitten in het rekenmodel. 61 tests slagen, `npm run controle` slaagt.
+Stroom per vaarweg (km in het netwerk, run 12-12):
+- **RWS-verwachting en daarna de stroomatlas** (241 km): Nieuwe Waterweg, Nieuwe en Oude Maas, Noord, Dordtsche Kil, Lek tot
+  Hagestein, Hollandsche IJssel, Merwedes, Hartelkanaal, Spui. De atlas loopt zover RWS het astronomisch getij geeft (nu t/m 31-01-2027).
+- **Alleen RWS-verwachting Rijn-Maasmonding**, ongeveer 7 dagen (255 km): o.a. Hollandsch Diep, Haringvliet, Amer, Bergsche Maas.
+- **Alleen RWS-verwachting Maas en Rijn**, ongeveer 5 dagen (445 km): Maas, Waal, Nederrijn, Lek boven Hagestein, IJssel.
+- **Zonder stroom** (9907 km): kanalen, havens, vakken zonder rekenpunt.
 
-## Volgende stap (overdracht 12-12-2026)
-1. Kaart in de uitleg: rood = vaarwegen met korte-termijnstroom, groen = vaarwegen waar ook lange termijn gerekend kan worden; per laag de bron en de duur van de verwachting in dagen. Zie *Ideeën – later*.
-2. Testdatums koppelen aan de modelrun in plaats van vaste datums (nu een week verschoven).
-3. Dekking van de atlas: op de lange termijn telt alleen de atlas op getij, plus takken als de Hollandse IJssel. De bovenrivier heeft alleen afvoeren. Besluit Arjen; niet uitzoeken zonder opdracht.
-4. Bakkerskil: stroomdata verbeteren of de zijtakregel controleren op dunne data.
+## Volgende stap
+1. **Zijtakken op de lange termijn** (fout, gevonden 12-12-2026): de Bakkerskil en de Rietbaan liggen voor het grootste deel buiten de
+   atlas. Na de RWS-verwachting is de stroom daar 0 en winnen ze tegen stroom in schijnbaar tot 10 min: op 22-12 in 12 van de
+   24 vertrekuren naar Dordrecht en 11 van de 24 naar Schoonhoven (op 15-12, binnen de verwachting, 1 van de 24). Test 21 kijkt
+   alleen naar 15-12 en ziet dit niet. `WISSEL_STRAF` (2 min) is hiervoor te klein.
+2. **Einde van de verwachting op het Reisplan**: "actuele RWS-verwachting (loopt tot …)" gebruikt `rmm.tot`, het einde van de
+   langste reeks (Rijn-Maasmonding). Op de bovenrivieren stopt de verwachting ongeveer twee dagen eerder. Alleen als meer dan 20 % van
+   de reis zonder stroom is, staat er een melding.
+3. **Test 3** controleert niets meer boven Hagestein: `soorten.astronomisch` bestaat niet bij stroom, dus de voorwaarde is altijd
+   waar. Beter: boven Hagestein rivierstroom uit de verwachting, stroomafwaarts (mee).
+4. **Testdatums**: de momentopname staat vast in git, dus de tests verlopen niet vanzelf; alleen bij een nieuwe momentopname moeten
+   de datums mee. Koppel ze dan aan de run én aan de weekdag (tests 1, 6 en 22 rekenen met zaterdag, zondag en maandag).
+   `reizen.test.mjs` en `schepen.test.mjs` gebruiken geen modelrun en hoeven niet mee.
+
 09-12-2026 (avond): **versie 1.5**, gebruikersvragen (opdracht `lokaal/rijnmond/OPDRACHT_GEBRUIKERSVRAGEN.md`): reizen
 bewaren (Mijn reizen), afdrukken/PDF, installeren als app met offline-melding, laatste invoer met dag en vertrek onthouden,
 drie stukken Uitleg (zie *Gedaan*). 56 tests slagen, `npm run controle` slaagt.
@@ -44,6 +60,16 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **kaartje op Uitleg: Waar rekent de tool met stroom?** (besluit Arjen; blijft versie 1.7). Alle vaarwegen: groen = ook lange
+  termijn, rood = alleen korte termijn, grijs = zonder stroom (uit te zetten); per laag de bron en het aantal dagen; tik op een
+  vaarweg voor de naam en de gegevens daar. Indeling in `bron/kern/46_dekking.js`, met dezelfde gegevens als `stroomOp`; kaart in
+  `bron/ui/66_dekkingkaart.js`; tests 45 en 46. Aanname: grijs is toegevoegd, omdat 90 % van het netwerk geen stroom heeft.
+  Geen nieuwe kleuren; rood en groen betekenen op de reiskaart tegen en mee, daarom staat er een zin bij. Uitleg en
+  bronvermelding (pagina en `docs/BRONNEN.md`) aangevuld met de modellen Maas en Rijn, die ontbraken.
+- 12-12-2026: **stroom bovenrivieren nagerekend**: op Waal, Boven-Rijn, Maas, IJssel en Pannerdensch Kanaal is stroomaf sneller dan stroomop
+  (Nijmegen → Tiel 2 u 10, terug 3 u 51); de aanname "positief = oplopende km" klopt.
+- 12-12-2026: **vertrekvensters binnen het tijdvak, nu ook op de pagina**: de verbetering van eerder vandaag werkte alleen in de tests;
+  de pagina gaf het tijdvak niet door (`30_reis.js`).
 - 12-12-2026: tests op de nieuwe momentopname (12-12 14:00) weer groen, 59/59. Vertrekvensters: de verfijning van een venster (±15 min) mag het tijdvak niet uitgaan (fout gevonden door test 10). Test 21: de zijtakregel (2 min per extra wissel) is de voorwaarde voor Rietbaan en Bakkerskil; de test controleert nu dat een zijtak in de route minstens die straf in werkelijke tijd wint. Op 15-12 12:00 wint de Bakkerskil 2,1 min (aanname: de stroomdata op de Bakkerskil zijn dun, 6 van 8 punten).
 - 12-12-2026: **stroom van de bovenrivieren** (RWS-verwachting, Matroos). `beheer/lib/riv.mjs`: runs `fews_riv_maas_km` (Maas km 3–200) en `fews_riv_rijn_km` (Boven-Rijn, Waal km 868–913, Pannerdensch Kanaal, Nederrijn, Lek km 929–946, IJssel km 879–1001). 441 stations, op het RMM-raster (per uur geïnterpoleerd); id’s met prefix `R_` zodat ze niet botsen met de RMM-codes. `haal_rmm.mjs` zet ze in `rmm_punten.json` en `data/rmm.json`; `maak_netwerk.mjs --nederland` koppelt ze aan de takken (binnen 300 m van de rivieras). Takken met stroom 360 → 500 (142 met een rivierpunt). Aanname: positieve stroomsnelheid = richting oplopende km. 59 tests slagen. Pagina 5,2 MB.
 - 12-12-2026: **vaarwegen van heel Nederland** (besluit Arjen, uit VIN). `beheer/haal_vin.mjs --nederland` haalt alle objecten op (geogeneratie 5024) naar `data/ruw/nederland/`; `beheer/maak_netwerk.mjs --nederland` schrijft `gegevens/netwerk.json` (3977 knopen, 4521 takken, 4321 bruggen, 535 sluizen). Zeevaarwegen (VSS, voorzorgsgebieden, zeeroutes, NCP) vallen buiten het netwerk; de geulen blijven. Stroom alleen binnen 300 m van de rivieras van het RWS-model; elders geen stroom. Test: Vlissingen (Sloehaven) → Delfzijl, 411 km, 3344 min, 195 ms. Pagina 5,3 MB (nog niet verkleind). 59 tests slagen.
@@ -468,6 +494,8 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
 - Feestdagen: Nieuwjaar, Pasen, Koningsdag, Bevrijdingsdag (lustrum), Hemelvaart, Pinksteren, Kerst.
 
 ## Open punten
+- `npm run vin` werkt niet meer: het roept het verwijderde `haal_osm_havens.mjs` aan en haalt niet heel Nederland op. Volg tot dan de
+  stappen in `docs/VAARWEGEN_VIN.md`.
 - **NLTides-export nodig (Arjen):** stroompunten op de Lek tussen Hagestein en Amerongen (daar heeft het RWS-model geen
   stroming), ongeveer elke 2 km: 51,990 N 5,13 E · 51,977 N 5,19 E · 51,964 N 5,23 E (Culemborg) · 51,963 N 5,29 E ·
   51,968 N 5,35 E · 51,969 N 5,40 E (Maurik) · 51,985 N 5,46 E (Amerongen); plus voor de toets van fase 4 een paar punten in
@@ -488,7 +516,6 @@ het model van de benedenrivieren. De bovenrivieren en de invloed van de rivieraf
   niet gevonden is; tussenoplossing: stremmingen handmatig invoeren op de pagina.
 
 ## Ideeën – later
-- Kaart in de uitleg (besluit Arjen 12-12-2026): alle vaarwegen die in het model meerekenen, met een knop. Rood = korte termijn (RWS-verwachting). Groen = lange termijn (atlas op getij, plus takken als de Hollandse IJssel). Bovenrivier met alleen afvoeren telt niet mee in de lange termijn en staat alleen als korte termijn. Per laag de bron en de duur van de verwachting in dagen tonen.
 - Stremmingen automatisch uit de NtS-berichten zodra het datumformaat van de API bekend is.
 - QR-code voor de deellink van het schip.
 - Engelse teksten voor de meldingen uit de rekenkern.

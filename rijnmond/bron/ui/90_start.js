@@ -3,7 +3,7 @@ function toonTab(naam) {
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.tab === naam);
   for (const s of document.querySelectorAll('section.tab')) s.hidden = s.id !== 'tab-' + naam;
   if (naam === 'kaart') setTimeout(maakKaart, 0); else if (A.speel) speel(false);   // afspelen stopt buiten de kaart
-  if (naam === 'bronnen') { toonVersheid(); toonBronnen(); }
+  if (naam === 'bronnen') { toonVersheid(); toonBronnen(); toonDekking(); }
   if (naam === 'schip') toonSchip();
   history.replaceState(null, '', location.hash.startsWith('#schip=') || location.hash.includes('van=') ? location.href : '#' + naam);
 }
@@ -17,14 +17,15 @@ function ververs() { return verversLoopt ??= haalOp().finally(() => { verversLoo
 async function haalOp() {
   const k = $('kopData'); k.disabled = true; k.className = 'chip'; k.textContent = tt('dataBezig') + '…';
   const r = await laadOmgeving({ voortgang: (n, van) => { k.textContent = `${tt('dataBezig')} ${Math.round(100 * n / van)}%`; } });
-  k.disabled = false; toonKop(); toonVersheid(); toonBronnen();
+  k.disabled = false; toonKop(); toonVersheid(); toonBronnen(); toonDekking();
   if (r.fout && !S.omg) melding($('reisMelding'), (TAAL === 'nl' ? 'Geen gegevens: ' : 'No data: ') + esc(r.fout), 'fout');
   return r;
 }
 
 function koppel() {
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => toonTab(b.dataset.tab));
-  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); toonSchip(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) toonBronnen(); };
+  $('taalKnop').onclick = () => { zetTaal(TAAL === 'nl' ? 'en' : 'nl'); PUNTEN.clear(); vulPlaatsKeuzes(); toonKop(); toonVensters(); toonReizen(); toonSchip(); if (S.gekozen) rekenGekozen(); if (!$('tab-bronnen').hidden) { toonBronnen(); toonDekking(); } };
+  $('dekkingBlok').ontoggle = toonDekking;
   $('themaKnop').onclick = () => { const d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); zetThema(d === 'dark' ? 'light' : 'dark'); kaartRoute(); };
   $('kopSchip').onclick = () => toonTab('schip');
   // legenda op de kaart → de uitleg over de kaart (09-12-2026)
