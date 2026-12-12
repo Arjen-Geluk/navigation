@@ -77,8 +77,8 @@ test('A6. Punt buiten het atlasgebied: geen atlas; route rekent daar met 0', () 
   // met de echte atlas: Lek boven Hagestein ligt buiten het model én buiten de atlas
   const net = laadNet(K);
   assert.ok(net.atlas.punten.size > 100);
-  // sinds 08-12-2026 ook Lek (vanaf km 952), Beneden/Boven/Nieuwe Merwede; nooit Lek bij Hagestein, Waal of Maas
-  assert.ok([...net.atlas.punten.keys()].every(id => /^(NM|OM|NO|DK|HY|NW|MO|HK|SP|LE|BE|BO|NI)_/.test(id)));
+  // sinds 08-12-2026 ook Lek (vanaf km 952), Beneden/Boven/Nieuwe Merwede; sinds 12-12-2026 Rietbaan en Bakkerskil; nooit Lek bij Hagestein, Waal of Maas
+  assert.ok([...net.atlas.punten.keys()].every(id => /^(NM|OM|NO|DK|HY|NW|MO|HK|SP|LE|BE|BO|NI|Rietbaan|Bakkerskil)_/.test(id)));
   assert.ok(![...net.atlas.punten.keys()].some(id => /^LE_/.test(id) && parseFloat(id.slice(3)) < 952), 'geen Lek bij Hagestein');
 });
 

@@ -1,7 +1,7 @@
 // Dekking van de stroom: het kaartje op Uitleg moet hetzelfde zeggen als waarmee de route rekent (stroomOp).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { laadKern, laadNet, laadMomentopname } from './kern.mjs';
+import { laadKern, laadNet, laadMomentopname, schip, lees } from './kern.mjs';
 
 const K = laadKern(), net = laadNet(K), omg = laadMomentopname(K), UUR = 3600000;
 
@@ -34,4 +34,24 @@ test('46. Dekking per laag: de lagen samen zijn het hele netwerk; bekende vaarwe
   const leeg = K.stroomDekking(net, { rmm: { v: [] } });
   assert.equal(leeg.rmm.km + leeg.rivieren.km, 0); assert.ok(leeg.lang.km > 0 && leeg.lang.tot === null);
   console.log('    ' + Object.entries(l).map(([k, x]) => `${k} ${Math.round(x.km)} km${x.tot ? ' tot ' + K.dagKlok(x.tot) : ''}`).join(' · '));
+});
+
+// Na de RWS-verwachting was de stroom op Rietbaan en Bakkerskil 0 (niet in de atlas): tegen stroom in wonnen ze tot 9 min.
+test('47. Zijtakken na de verwachting: geen schijnvoordeel door ontbrekende stroom (Rietbaan, Bakkerskil)', () => {
+  const zijtak = /^(Rietbaan|Bakkerskil)$/, MIN = 60000, laag = schip('testschip_laag');
+  const ids = net.rmm.map(p => p.id).filter(id => /^(Rietbaan|Bakkerskil)_/.test(id));
+  assert.ok(ids.length >= 5); for (const id of ids) assert.ok(net.atlas.punten.has(id), id + ' niet in de atlas');
+  const plaatsen = Object.fromEntries(JSON.parse(lees('gegevens/plaatsen.json')).plaatsen.map(p => [p.id, p])), plek = id => K.plekOpNet(net, plaatsen[id].ll);
+  const verbodenTakken = new Set(net.takken.filter(t => zijtak.test(t.naam)).map(t => t.i));
+  let meest = 0, gerekend = 0;
+  // een heel etmaal na het einde van de verwachting, met de modelrun mee (geen vaste datum)
+  for (const naar of ['dordrecht', 'schoonhoven']) for (let u = 0; u < 25; u++) {
+    const t = omg.rmm.tot + (6 + u) * UUR, r = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek(naar), t);
+    assert.ok(!r.fout, r.fout); gerekend++;
+    if (!r.trajecten.some(x => zijtak.test(x.naam))) continue;
+    const zonder = K.rekenRoute(net, omg, laag, plek('leuvehaven'), plek(naar), t, { verbodenTakken });
+    meest = Math.max(meest, (zonder.reistijd - r.reistijd) / MIN);
+  }
+  assert.ok(gerekend === 50 && meest < 4, `zijtak wint ${meest.toFixed(1)} min`);
+  console.log(`    grootste winst van een zijtak na de verwachting: ${meest.toFixed(1)} min`);
 });
