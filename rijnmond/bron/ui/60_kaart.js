@@ -69,11 +69,11 @@ function kaartHier() {
 }
 
 // ---- aanwijzen op de kaart (1.1): vertrekpunt, bestemming of thuishaven; springt naar een plaats uit de lijst of een eigen
-// plek (≤ 500 m), anders naar de vaarweg ----
+// plek (≤ 150 m), anders kies je zelf een vaarweg uit de stippen ----
 // een aangewezen punt koppelt alleen aan een haven of tak binnen deze afstand (m); verder weg vaart de app een omweg
 const WIJS_HAVEN = 150;
 function startWijs(wat) {
-  S.wijs = wat; S.wijsKeuze = null; K.wijsLaag?.remove(); toonTab('kaart'); toonWijs();
+  S.wijs = wat; S.wijsKeuze = null; S.wijsKandidaten = null; K.wijsLaag?.remove(); toonTab('kaart'); toonWijs();
 }
 // Na een tik (verzoek Arjen 08-12-2026: je zag niet goed wat je aantikte): het gekozen punt groot op de kaart met de naam
 // erboven, een stippellijn vanaf de plek waar je tikte als het punt is versprongen, en boven de kaart "Gebruiken" of
@@ -118,9 +118,9 @@ function toonWijs() {
       <div class="velden wijsvelden"><label><span>${nl ? 'Naam' : 'Name'}</span><input type="text" id="wijsNaam" maxlength="60" value="${esc(plaatsBijId(S.wijsKeuze.id).naam)}"></label>
       </div>
       <div class="rij"><button type="button" class="knop klein" id="wijsGebruik">${nl ? 'Gebruiken' : 'Use'}</button>${stop}</div>`
-    : `${nl ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${nl ? 'De keuze springt naar de dichtstbijzijnde plaats uit de lijst (binnen 500 m) of anders naar de vaarweg.' : 'It snaps to the nearest listed place (within 500 m) or else to the fairway.'} ${stop}`;
+    : `${nl ? 'Tik op de kaart voor' : 'Tap the map for'} <b>${wat}</b>. ${nl ? 'De keuze springt naar de dichtstbijzijnde plaats uit de lijst (binnen 150 m); ligt er niets binnen 150 m, dan kies je zelf een vaarweg.' : 'It snaps to the nearest listed place (within 150 m) or else to the fairway.'} ${stop}`;
   if (S.wijsFout && S.wijs) m.insertAdjacentHTML('beforeend', `<div class="melding fout">${esc(S.wijsFout)}</div>`);
-  if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; S.wijsKeuze = null; S.wijsFout = null; K.wijsLaag?.remove(); ruimKaartPunten(); toonWijs(); };
+  if (S.wijs) $('wijsStop').onclick = () => { S.wijs = null; S.wijsKeuze = null; S.wijsFout = null; S.wijsKandidaten = null; K.wijsLaag?.remove(); ruimKaartPunten(); toonWijs(); };
   if (S.wijsKeuze) {
     $('wijsGebruik').onclick = gebruikWijs;
     // de naam boven het punt op de kaart loopt mee met het vak
@@ -134,8 +134,41 @@ function ruimKaartPunten(behoud) {
   const gekozen = new Set(['van', 'naar', 'sThuis'].map(id => $(id)?.value));
   for (const id of [...PUNTEN.keys()]) if (id !== behoud && !gekozen.has(id)) PUNTEN.delete(id);
 }
+// vaarwegen in de buurt (per naam de dichtstbijzijnde tak, binnen maxM), de dichtstbijzijnde eerst
+function vaarwegenNabij(ll, maxM = 400) {
+  const p = naarXY(ll), per = new Map();
+  for (const t of NET.takken) {
+    let best = null;
+    for (let k = 0; k < t.xy.length - 1; k++) {
+      const q = opLijnstuk(p, t.xy[k], t.xy[k + 1]);
+      if (!best || q.d < best.d) best = { d: q.d, xy: q.q };
+    }
+    if (!best || best.d > maxM) continue;
+    const naam = t.naam || '—', oud = per.get(naam);
+    if (!oud || best.d < oud.d) per.set(naam, { naam, d: best.d, ll: naarLL(best.xy) });
+  }
+  return [...per.values()].sort((x, y) => x.d - y.d).slice(0, 8);
+}
+function zetKeuze(b, tik) { ruimKaartPunten(b.id); S.wijsKeuze = b; tekenWijsPunt(tik, b); toonWijs(); }
+// de kandidaten op de kaart: tik met een wit rondje, elke vaarweg als gekleurde stip met naam; tikken op een stip kiest hem
+function tekenKandidaten(tik, lijst) {
+  K.wijsLaag?.remove(); K.wijsLaag = L.layerGroup().addTo(K.kaart);
+  const kl = kleurVar('--accent');
+  L.circleMarker([tik[1], tik[0]], { radius: 4, color: kl, weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(K.wijsLaag);
+  for (const c of lijst) {
+    L.circleMarker([c.ll[1], c.ll[0]], { radius: 9, color: '#fff', weight: 2, fillColor: kl, fillOpacity: 0.9 })
+      .bindTooltip(esc(c.naam), { permanent: true, direction: 'top', offset: [0, -10], className: 'wijslabel' })
+      .on('click', e => { L.DomEvent.stopPropagation(e); kiesKandidaat(c, tik); }).addTo(K.wijsLaag);
+  }
+}
+function kiesKandidaat(c, tik) {
+  const b = { id: kaartId(c.ll), ll: c.ll, d: c.d };
+  kaartPunt(b.id); S.wijsFout = null; S.wijsKandidaten = null;
+  zetKeuze(b, tik);
+}
 function kaartKlik(ll) {
   if (!S.wijs) return;
+  S.wijsFout = null; S.wijsKandidaten = null;
   const p = naarXY(ll);
   let beste = null;
   for (const h of [...PLAATSEN, ...EIGEN.lijst]) {
@@ -143,12 +176,15 @@ function kaartKlik(ll) {
     const q = naarXY(h.ll), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
     if (d <= WIJS_HAVEN && (!beste || d < beste.d)) beste = { id: h.id, d, ll: h.ll };
   }
-  if (!beste) {
-    const plek = plekOpNet(NET, ll);
-    if (!plek || plek.d > WIJS_HAVEN) { S.wijsFout = TAAL === 'nl' ? 'Geen vaarweg of haven binnen 150 m van dit punt. Tik dichter bij het water.' : 'No waterway or harbour within 150 m of this point. Tap closer to the water.'; toonWijs(); return; }
-    beste = { id: kaartId(plek.ll), ll: plek.ll, d: plek.d }; kaartPunt(beste.id);
-  }
-  S.wijsFout = null;
-  ruimKaartPunten(beste.id);
-  S.wijsKeuze = beste; tekenWijsPunt(ll, beste); toonWijs();
+  if (beste) return zetKeuze(beste, ll);
+  const plek = plekOpNet(NET, ll);
+  if (plek && plek.d <= WIJS_HAVEN) { const b = { id: kaartId(plek.ll), ll: plek.ll, d: plek.d }; kaartPunt(b.id); return zetKeuze(b, ll); }
+  // ver van het water: de vaarwegen in de buurt laten zien, zodat je zelf kiest
+  const lijst = vaarwegenNabij(ll);
+  S.wijsKandidaten = lijst;
+  S.wijsKeuze = null;
+  S.wijsFout = lijst.length
+    ? (TAAL === 'nl' ? 'Geen haven binnen 150 m. Kies hieronder de vaarweg die je bedoelt (de stippen op de kaart).' : 'No harbour within 150 m. Choose the waterway you mean below (the dots on the map).')
+    : (TAAL === 'nl' ? 'Geen vaarweg binnen 400 m van dit punt. Tik dichter bij het water.' : 'No waterway within 400 m of this point. Tap closer to the water.');
+  tekenKandidaten(ll, lijst); toonWijs();
 }
