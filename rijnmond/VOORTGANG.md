@@ -37,6 +37,7 @@ runs (`npm run atlas:maak`, zie `atlas/VOORTGANG_ATLAS.md`). Besluit Arjen 08-12
 het model van de benedenrivieren. De bovenrivieren en de invloed van de rivierafvoer nemen we niet mee.
 
 ## Gedaan
+- 12-12-2026: **vaarwegen van heel Nederland** (besluit Arjen, uit VIN). `beheer/haal_vin.mjs --nederland` haalt alle objecten op (geogeneratie 5024) naar `data/ruw/nederland/`; `beheer/maak_netwerk.mjs --nederland` schrijft `gegevens/netwerk.json` (3977 knopen, 4521 takken, 4321 bruggen, 535 sluizen). Zeevaarwegen (VSS, voorzorgsgebieden, zeeroutes, NCP) vallen buiten het netwerk; de geulen blijven. Stroom alleen binnen 300 m van de rivieras van het RWS-model; elders geen stroom. Test: Vlissingen (Sloehaven) → Delfzijl, 411 km, 3344 min, 195 ms. Pagina 5,3 MB (nog niet verkleind). 59 tests slagen.
 - 12-12-2026: **versie 1.7** (besluit Arjen). Havens in Rotterdam aangevuld, op aangeven van de Zuiderzee (Buizengat, Haringvliet,
   Oude Haven, Kop Wijnhaven, Red Apple, Scheepmakershaven, Wijnhaven, Rederijhaven, Bierhaven, Aelbrechtskolk, Voorhaven; Delfshaven
   vervallen); naamgeving *haven, Rdam*, lijst alfabetisch op plaatsnaam. Aangewezen punten op de kaart: van en naar houden elk één

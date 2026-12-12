@@ -13,10 +13,14 @@
 //  - bodem: in de Biesbosch de bodemhoogte (NAP) uit de VIN-vaarwegdiepte.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const lees = s => JSON.parse(readFileSync(new URL(`../data/ruw/vin_${s}.json`, import.meta.url), 'utf8'));
+// --nederland: heel Nederland (data/ruw/nederland/, zie haal_vin.mjs --nederland) zonder de vaarwegen op zee; uit gegevens/netwerk_nederland.json
+const NEDERLAND = process.argv.includes('--nederland');
+const ZEE = /Voorzorgsgebied|\bVSS\b|Vrije Sch|Vrijje|Two way Route|DW [Rr]oute|Junction|Noordzee(?!haven|kanaal)|NCP\b|Noord Hinder|Rijnveld|Helmveld|Bruine Bank|Schouwenbank|Eurogeul/i;
+const lees = s => JSON.parse(readFileSync(new URL(NEDERLAND ? `../data/ruw/nederland/vin_${s}.json` : `../data/ruw/vin_${s}.json`, import.meta.url), 'utf8'));
 const ruw = Object.fromEntries(['fairway', 'bridge', 'opening', 'lock', 'chamber', 'operatingtimes', 'radiocallinpoint', 'touristharbour', 'vinharbour', 'berth',
   'fairwaydepth', 'administration', 'vtssector'].map(s => { try { return [s, lees(s)]; } catch { return [s, { objecten: [] }]; } }));
 const rmm = JSON.parse(readFileSync(new URL('../gegevens/rmm_punten.json', import.meta.url), 'utf8'));
+if (NEDERLAND) ruw.fairway.objecten = ruw.fairway.objecten.filter(f => !ZEE.test(f.Name || ''));   // zeevaarwegen (VSS, voorzorgsgebieden, zeeroutes) horen niet in het netwerk
 
 // ---- vlakke coördinaten (m) rond 51,9 N ----
 const LAT0 = 51.9, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KY = 110574;
@@ -236,7 +240,7 @@ const uit = {
   rmm: RP.map(p => ({ id: p.id, naam: p.naam, ll: [p.lon, p.lat] })), rmmWater,
   stuwen, biesbosch: BIESBOSCH, vts: vts.map(v => ({ naam: v.naam, kanaal: v.kanaal }))
 };
-writeFileSync(new URL('../gegevens/netwerk.json', import.meta.url), JSON.stringify(uit));
+writeFileSync(new URL(NEDERLAND ? '../gegevens/netwerk_nederland.json' : '../gegevens/netwerk.json', import.meta.url), JSON.stringify(uit));
 const kb = (JSON.stringify(uit).length / 1024).toFixed(0);
 console.log(`stuwen ${stuwen.length} · knopen ${uit.knopen.length}, takken ${uit.takken.length}, bruggen ${kunstwerken.filter(k => k.soort === 'brug').length}, sluizen ${kunstwerken.filter(k => k.soort === 'sluis').length},`
   + ` bedientijden ${Object.keys(bedientijden).length}, takken met stroom ${uit.takken.filter(t => t.stroom.length).length}, met bodem ${uit.takken.filter(t => t.bodem != null).length} · ${kb} kB`);
