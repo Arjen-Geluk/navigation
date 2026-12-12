@@ -17,6 +17,13 @@ een eigen zelfstandige `index.html` (geen externe assets, alles inline):
 De landingspagina toont ze in deze volgorde. De oude `3-stedenrace/` is verwijderd (staat nog in de
 git-geschiedenis); de 3-stedenrace wordt gerekend in `wedstrijden/`.
 
+## Vaarwegen uit VIN (gedeeld)
+
+Het vaarnetwerk van heel Nederland komt uit de VIN-dataservice van Rijkswaterstaat (open data, CC0). De werkwijze
+(bron, objecttypen, ophalen, bouwen, zee-filter, verversen, valkuilen) staat in
+[](rijnmond/docs/VAARWEGEN_VIN.md). Gebruik die werkwijze bij elke tool die vaarwegen,
+bruggen of sluizen nodig heeft (Wadden getijkaart, Rijnmond Passage en toekomstige tools).
+
 ## Polar en routemodellen
 
 - De polar van een schip komt uitsluitend uit een **polarbestand** van de polartool. Routemodellen
