@@ -21,8 +21,18 @@ git-geschiedenis); de 3-stedenrace wordt gerekend in `wedstrijden/`.
 
 Het vaarnetwerk van heel Nederland komt uit de VIN-dataservice van Rijkswaterstaat (open data, CC0). De werkwijze
 (bron, objecttypen, ophalen, bouwen, zee-filter, verversen, valkuilen) staat in
-[](rijnmond/docs/VAARWEGEN_VIN.md). Gebruik die werkwijze bij elke tool die vaarwegen,
+[`rijnmond/docs/VAARWEGEN_VIN.md`](rijnmond/docs/VAARWEGEN_VIN.md). Gebruik die werkwijze bij elke tool die vaarwegen,
 bruggen of sluizen nodig heeft (Wadden getijkaart, Rijnmond Passage en toekomstige tools).
+
+## Lessen voor alle tools (12-12-2026)
+
+- **Ontbrekende gegevens zijn geen nul.** Reken je toch met 0, zeg dat dan, ook bij een klein deel: anders lijkt een route zonder
+  gegevens sneller dan een route met stroom tegen.
+- **Einddatum per bron.** Toon tot wanneer de verwachting loopt voor de gegevens die echt gebruikt zijn, niet het einde van de langste reeks.
+- **Zet de dekking van gegevens op een kaart.** Gaten en onterechte waarden zie je daar meteen; tests vinden alleen waar je naar vraagt.
+- **Een test moet kunnen mislukken.** Draai een nieuwe test ook op de oude, foute gegevens.
+- **Controleer elke rekenwijze** (vensters, vertrek op, aankomen vóór), niet alleen de standaard.
+- **Afgeleide gegevens: eerst het oude bestand exact namaken**, dan pas het script wijzigen. Elk verschil komt dan van je wijziging.
 
 ## Polar en routemodellen
 
