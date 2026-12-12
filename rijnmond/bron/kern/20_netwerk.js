@@ -20,6 +20,33 @@ const STATIONS = [
   { code: 'HAGB', naam: 'Hagestein boven', ll: [5.136, 51.990], stuwpand: true }
 ];
 
+// Rotterdamse stadshavens tussen de Boerengatbrug en de Nieuwe Leuvebrug (besluit Arjen 12-12-2026): RWS heeft daar geen
+// rekenpunt en er is geen bron met stroomsnelheden; ze krijgen de stroom van het stuk Nieuwe Maas ernaast (km 1000). De havens
+// staan aan twee kanten open op de rivier, dus het water loopt mee: bij eb van het Boerengat naar de Leuvehaven. Doodlopende stukken
+// (Bierhaven, Rederijhaven, kop van de Leuvehaven, Oudehaven) blijven zonder stroom. Vakken als [boveneinde, beneneinde].
+const STADSHAVENS = { punt: 'NM_1000.00', van: 'Nieuwe Maas', vakken: [
+  [[4.5002, 51.9181], [4.4999, 51.9213]],   // Boerengat
+  [[4.4999, 51.9213], [4.4934, 51.9194]],   // Haringvliet
+  [[4.4934, 51.9194], [4.4928, 51.9191]], [[4.4928, 51.9191], [4.4924, 51.9187]],   // Oudehaven, doorgaande deel
+  [[4.4924, 51.9187], [4.4904, 51.9176]],   // Wijnhaven, oostelijk deel
+  [[4.4904, 51.9176], [4.4834, 51.9134]],   // Scheepmakershaven
+  [[4.4904, 51.9176], [4.4832, 51.9167]],   // Wijnhaven
+  [[4.4832, 51.9167], [4.4832, 51.9158]], [[4.4832, 51.9158], [4.4833, 51.9147]], [[4.4833, 51.9147], [4.4834, 51.9134]],   // Leuvehaven
+  [[4.4834, 51.9134], [4.4862, 51.9103]]    // Leuvehaven, met de Nieuwe Leuvebrug
+],
+  // aaneengesloten lijnen voor de stroomatlas op de kaart (nummers in vakken): van monding tot monding, en de arm door de Wijnhaven
+  banen: [[0, 1, 2, 3, 4, 5, 10], [6, 7, 8, 9]] };
+// geeft de lijnen terug als [[xy, …], …], elk van boven- naar benedeneinde (dus met oplopende rivierkilometer mee)
+function zetStadshavens(knopen, takken, rmm) {
+  const i = rmm.findIndex(p => p.id === STADSHAVENS.punt), lijnen = []; if (i < 0) return [];
+  const bij = ll => { const p = naarXY(ll); let b = -1, bd = 30; knopen.forEach((k, n) => { const d = afstand(k.xy, p); if (d < bd) { bd = d; b = n; } }); return b; };
+  STADSHAVENS.vakken.forEach(([boven, beneden], v) => {
+    const a = bij(boven), b = bij(beneden); if (a < 0 || b < 0) return;
+    for (const n of knopen[a].takken) { const t = takken[n]; if ((t.a === a ? t.b : t.a) === b) { t.stroom = [[i, t.a === a ? 1 : -1]]; t.stroomVan = STADSHAVENS.van; lijnen[v] ||= t.a === a ? t.xy : [...t.xy].reverse(); } }
+  });
+  return STADSHAVENS.banen.map(b => b.flatMap(v => lijnen[v] || [])).filter(l => l.length > 1);
+}
+
 function maakNet(N) {
   const knopen = N.knopen.map(ll => ({ ll, xy: naarXY(ll), takken: [] }));
   const rmmXY = N.rmm.map(p => naarXY(p.ll));
@@ -31,6 +58,7 @@ function maakNet(N) {
     knopen[t.a].takken.push(i); if (t.b !== t.a) knopen[t.b].takken.push(i);
     return tak;
   });
+  const havenlijnen = zetStadshavens(knopen, takken, N.rmm);
   const kunstwerken = N.kunstwerken.map(k => ({ ...k, xy: naarXY(k.ll) }));
   for (const k of kunstwerken) takken[k.tak].kunstwerken.push(k);
   for (const t of takken) t.kunstwerken.sort((a, b) => a.s - b.s);
@@ -52,7 +80,7 @@ function maakNet(N) {
     const s = kunstwerken.find(x => x.soort === 'sluis' && x.bt === k.bt && x.tak === k.tak && Math.abs(x.s - k.s) < 400);
     if (s) k.bijSluis = s.id;
   }
-  return { N, stuwen: new Set(N.stuwen || []), knopen, takken, kunstwerken, rmm: N.rmm, rmmXY, vts: N.vts || [], bedientijden: N.bedientijden, bron: N.bron };
+  return { N, havenlijnen, stuwen: new Set(N.stuwen || []), knopen, takken, kunstwerken, rmm: N.rmm, rmmXY, vts: N.vts || [], bedientijden: N.bedientijden, bron: N.bron };
 }
 
 function puntOpTak(t, s) {

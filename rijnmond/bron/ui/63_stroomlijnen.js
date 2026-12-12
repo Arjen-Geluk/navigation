@@ -4,6 +4,7 @@
 // is. Alleen langs de vaarwegen: de atlas kent de stroom alleen langs de rivieras.
 const SL = { canvas: null, ctx: null, banen: null, deeltjes: [], kn: null, tKn: null, raf: 0, vorige: 0, zicht: null };
 const SL_BREED = 110;        // m: lijntjes liggen tot zo ver naast de rivieras (en minstens 5 px)
+const SL_SMAL = 20;          // m: in de stadshavens
 const SL_PX_PER_KN = 40;     // px per seconde per knoop op het scherm (recht evenredig: 2 kn loopt twee keer zo snel als 1 kn)
 const SL_PX_PER_LIJN = 22;   // px rivier in beeld per lijntje (zo blijft het bij elke zoom even dicht)
 const SL_VERVAAG = 0.95;     // per beeld blijft zoveel van het spoor over: lange, zachte staartjes
@@ -24,6 +25,13 @@ function stroomBanen() {
       if (!baan || d > 2500) { baan = { pt: [], s: [] }; SL.banen.push(baan); }
       baan.s.push(baan.pt.length ? baan.s[baan.s.length - 1] + d : 0); baan.pt.push(x);
     }
+  }
+  // stadshavens Rotterdam (verzoek Arjen 12-12-2026): stroom van de Nieuwe Maas ernaast, licht getekend omdat hij is overgenomen
+  const hp = NET.atlas.punten.get(STADSHAVENS.punt);
+  if (hp) for (const lijn of NET.havenlijnen) {
+    const b = { pt: [], s: [], smal: true }, p = { ...hp, kwaliteit: ATLAS_GROF };
+    lijn.forEach((xy, i) => { const d = i ? afstand(lijn[i - 1], xy) : 0; if (i && d < 1) return; b.s.push(b.pt.length ? b.s[b.s.length - 1] + d : 0); b.pt.push({ p, xy }); });
+    SL.banen.push(b);
   }
   SL.banen = SL.banen.filter(b => b.pt.length > 1);
   for (const b of SL.banen) b.L = b.s[b.s.length - 1];
@@ -54,7 +62,7 @@ const meterPerPx = () => 40075016 * Math.cos(51.9 * Math.PI / 180) / (256 * 2 **
 function zichtBijwerken() {
   const g = K.kaart.getBounds(), a = naarXY([g.getWest(), g.getSouth()]), b = naarXY([g.getEast(), g.getNorth()]);
   SL.zicht = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
-  const mpp = meterPerPx(); SL.breed = Math.max(SL_BREED, 5 * mpp);
+  const mpp = meterPerPx(); SL.breed = Math.max(SL_BREED, 5 * mpp); SL.smal = Math.max(SL_SMAL, 2 * mpp);
   let m = 0; for (const bn of stroomBanen()) for (let i = 1; i < bn.pt.length; i++) if (inZicht(bn.pt[i].xy) || inZicht(bn.pt[i - 1].xy)) m += bn.s[i] - bn.s[i - 1];
   const n = Math.max(20, Math.min(400, Math.round(m / mpp / SL_PX_PER_LIJN)));
   while (SL.deeltjes.length > n) SL.deeltjes.pop();
@@ -67,7 +75,7 @@ function nieuwDeeltje(d) {
   for (let k = 0; k < 25; k++) {
     let r = Math.random() * totaal; b = banen[0];
     for (const x of banen) { if (r < x.L) { b = x; break; } r -= x.L; }
-    s = Math.random() * b.L; off = (Math.random() * 2 - 1) * (SL.breed || SL_BREED);
+    s = Math.random() * b.L; off = (Math.random() * 2 - 1) * (b.smal ? SL.smal || SL_SMAL : SL.breed || SL_BREED);
     if (inZicht(baanPlek(b, s, off, SL.kn || new Map()).xy)) break;
   }
   return Object.assign(d || {}, { b, s, off, leeftijd: 0, max: 90 + Math.random() * 120, px: null });

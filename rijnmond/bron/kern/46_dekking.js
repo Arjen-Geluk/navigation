@@ -39,6 +39,14 @@ function dekkingOp(net, omg, tak, s) {
   const tot = e ? laatsteGeldig(omg?.rmm?.v[e[0]]) : -Infinity, soort = dekkingVak(net, e, () => tot);
   return { soort, tot: isFinite(tot) ? tot : null, kwaliteit: soort === 'lang' ? net.atlas.punten.get(net.rmm[e[0]].id).kwaliteit : null };
 }
+// stroom op één plek en tijdstip, zoals de route ermee rekent: { kn (≥ 0), graden (waar het water heen gaat, 0 = noord), soort,
+// punt (naam van het rekenpunt) } of null als er daar en dan geen stroom bekend is
+function stroomTer(net, omg, tak, s, t) {
+  const c = stroomOp(net, omg, tak, s, t); if (c.soort === 'geen' || c.soort === 'stil') return null;
+  const [x, y] = richtingOpTak(tak, s), r = c.v < 0 ? -1 : 1, n = tak.stroom.length;
+  const e = n ? tak.stroom[Math.min(n - 1, Math.max(0, Math.floor(s / (tak.L / n))))] : 0;
+  return { kn: Math.abs(c.v) / KN, graden: (Math.atan2(x * r, y * r) * 180 / Math.PI + 360) % 360, soort: c.soort, punt: e ? net.rmm[e[0]].naam : null };
+}
 // Einde van de RWS-verwachting op de gevaren delen van een route ({ tak, sA, sB }): tot = het vroegste einde (de bovenrivieren
 // stoppen eerder dan de Rijn-Maasmonding), totAtlas = het vroegste einde op vakken waar daarna de atlas geldt; null = geen.
 const _reeksEind = new WeakMap();

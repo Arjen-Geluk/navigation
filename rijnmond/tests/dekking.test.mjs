@@ -73,3 +73,35 @@ test('48. Einde van de verwachting is dat van de vaarwegen op de route, niet van
   assert.ok(na(later) > 0.95 * later.afstand && !later.soorten.atlas && !later.soorten.verwachting);
   assert.equal(na(reis('rotterdam', 'hvh', m.rmm + 24 * UUR)), 0);
 });
+
+test('49. Stroom van nu op een plek: snelheid en richting zoals de route ermee rekent', () => {
+  const op = (ll, t) => { const p = K.plekOpNet(net, ll), tak = net.takken[p.tak]; return { p, tak, c: K.stroomTer(net, omg, tak, p.s, t), r: K.stroomOp(net, omg, tak, p.s, t) }; };
+  // Waal bij Tiel: stroomaf, dus naar het westen (180–360°)
+  const waal = op([5.437, 51.883], omg.nu); assert.match(waal.tak.naam, /Waal/);
+  assert.ok(waal.c.kn > 0.5 && waal.c.graden > 180 && waal.c.graden < 360, JSON.stringify(waal.c));
+  // Nieuwe Waterweg: in een dag zowel eb (west) als vloed (oost), en de snelheid is die van stroomOp
+  const kanten = new Set();
+  for (let u = 0; u < 25; u++) { const w = op([4.2, 51.935], omg.nu + u * UUR); if (w.c.kn > 0.3) kanten.add(w.c.graden > 180 ? 'eb' : 'vloed'); assert.ok(Math.abs(w.c.kn * K.KN - Math.abs(w.r.v)) < 1e-9); }
+  assert.equal(kanten.size, 2);
+  // Bierhaven (doodlopend, zonder gegevens): geen waarde, en geen 0
+  const haven = op([4.4845, 51.9162], omg.nu); assert.match(haven.tak.naam, /Bierhaven/); assert.equal(haven.c, null);
+});
+
+test('50. Stadshavens tussen Boerengatbrug en Nieuwe Leuvebrug: stroom van de Nieuwe Maas ernaast', () => {
+  const over = net.takken.filter(t => t.stroomVan);
+  for (const naam of ['Boerengat', 'Haringvliet', 'Oudehaven', 'Wijnhaven', 'Scheepmakershaven', 'Leuvehaven']) assert.ok(over.some(t => t.naam.startsWith(naam)), naam);
+  assert.equal(new Set(over.flatMap(t => [t.a, t.b])).size, 11, 'aaneengesloten: elf knopen van monding tot monding');
+  for (const b of ['Boerengatbrug', 'Nieuwe Leuvebrug']) assert.ok(over.some(t => t.kunstwerken.some(k => k.naam === b)), b);
+  // bij eb van het Boerengat naar de Leuvehaven, even hard als op de Nieuwe Maas; ook na de verwachting (stroomatlas)
+  const i = net.rmm.findIndex(p => p.id === 'NM_1000.00'), tak = n => over.find(t => t.kunstwerken.some(k => k.naam === n));
+  for (let u = 0; u < 13; u++) {
+    const t = omg.nu + u * UUR, v = K.reeksWaarde(omg.rmm.v[i], t); if (Math.abs(v) < 0.1) continue;
+    const bg = K.stroomTer(net, omg, tak('Boerengatbrug'), 100, t), lh = K.stroomTer(net, omg, tak('Nieuwe Leuvebrug'), 200, t), noord = g => g < 90 || g > 270;
+    assert.ok(Math.abs(bg.kn * K.KN - Math.abs(v)) < 1e-6 && Math.abs(lh.kn - bg.kn) < 1e-6);
+    assert.equal(noord(bg.graden), v > 0, 'eb: het Boerengat in'); assert.equal(noord(lh.graden), v < 0, 'eb: de Leuvehaven uit');
+  }
+  assert.equal(net.havenlijnen.length, 2);
+  for (const l of net.havenlijnen) for (let k = 1; k < l.length; k++) assert.ok(K.afstand(l[k - 1], l[k]) < 600, 'gat in de havenlijn');
+  const mond = net.havenlijnen[0].map(K.naarLL); assert.ok(mond[0][0] > 4.499 && mond.at(-1)[0] < 4.487 && mond.at(-1)[1] < 51.911, 'van Boerengat naar Leuvehaven');
+  assert.equal(K.stroomOp(net, omg, tak('Nieuwe Leuvebrug'), 200, omg.rmm.tot + 6 * UUR).soort, 'atlas');
+});
