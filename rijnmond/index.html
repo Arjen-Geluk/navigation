@@ -2218,22 +2218,32 @@ function vensterReeksStap(net, omg, schip, van, naar, t) {
 
 // Gunstige vensters uit een reeks: per getij (±3 uur) de vertrektijd met de kortste reistijd, verfijnd op 15 min.
 // Een venster is 30 min breed: [vertrek, vertrek + 30 min]. Elk venster heeft zijn eigen route.
+// Randen (12-12-2026): de reeks loopt RAND door aan beide kanten van het tijdvak. Die vertrektijden worden nooit zelf een venster, maar
+// tellen wel mee in de vergelijking: anders leek 00h00 of 23h45 het beste van een getij waarvan het echte beste net buiten het tijdvak
+// ligt. Blijft er zo niets over, dan toch het beste binnen het tijdvak (nooit een lege lijst). Precies even snel (geen stroom onderweg):
+// de tijd het dichtst bij de middag, niet de vroegste.
+const RAND = 3 * UUR;
+const vanMiddag = t => Math.abs(lokaal(t).minDag - 720);
 function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UUR, factor = 1.5, tv = null } = {}) {
   const ok = reeks.filter(x => x.route);
   if (!ok.length) return [];
-  const kandidaten = ok.filter(x => !ok.some(y => y !== x && Math.abs(y.vertrek - x.vertrek) <= omgeving &&
-    (y.reistijd < x.reistijd || (y.reistijd === x.reistijd && y.vertrek < x.vertrek))));
+  const sec = x => Math.round(x.reistijd / 1000), binnenTv = x => !tv || (x.vertrek >= tv.van && x.vertrek < tv.tot);
+  const beter = (y, x) => sec(y) !== sec(x) ? sec(y) < sec(x) : vanMiddag(y.vertrek) !== vanMiddag(x.vertrek) ? vanMiddag(y.vertrek) < vanMiddag(x.vertrek) : y.vertrek < x.vertrek;
+  const besteVan = lijst => lijst.filter(x => binnenTv(x) && !lijst.some(y => y !== x && Math.abs(y.vertrek - x.vertrek) <= omgeving && beter(y, x)));
+  let kandidaten = besteVan(ok);
+  if (!kandidaten.length) kandidaten = besteVan(ok.filter(binnenTv));
   const vensters = [];
   for (const k of kandidaten) {
     // verfijnen: 15 min eerder of later kan beter zijn
     let beste = k;
     for (const dt of [-SCHUIFSTAP, SCHUIFSTAP]) {
       const r = rekenRoute(net, omg, schip, van, naar, k.vertrek + dt, { maxDuur: 2 * DAG });
-      const binnen = !tv || (r.vertrek >= tv.van && r.vertrek < tv.tot);   // verfijnen mag het tijdvak niet uit
-      if (!r.fout && binnen && r.reistijd < beste.reistijd) beste = { vertrek: r.vertrek, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
+      if (!r.fout && binnenTv(r) &&   // verfijnen mag het tijdvak niet uit
+        r.reistijd < beste.reistijd) beste = { vertrek: r.vertrek, aankomst: r.aankomst, reistijd: r.reistijd, band: band(r), route: r };
     }
     vensters.push(beste);
   }
+  if (!vensters.length) return [];
   const snelst = Math.min(...vensters.map(v => v.reistijd));
   return vensters.filter(v => v.reistijd <= snelst * factor).sort((a, b) => a.vertrek - b.vertrek).map(v => ({
     van: v.vertrek, tot: v.vertrek + VENSTER, vertrek: v.vertrek, aankomst: v.aankomst, reistijd: v.reistijd, route: v.route,
@@ -2243,8 +2253,8 @@ function gunstigeVensters(net, omg, schip, van, naar, reeks, { omgeving = 3 * UU
 }
 // alles in één keer (tests en Node)
 function vertrekVensters(net, omg, schip, van, naar, dag) {
-  const tv = tijdvak(dag), reeks = vensterReeks(net, omg, schip, van, naar, tv);
-  return { tijdvak: tv, reeks, vensters: gunstigeVensters(net, omg, schip, van, naar, reeks, { tv }) };
+  const tv = tijdvak(dag), reeks = vensterReeks(net, omg, schip, van, naar, { van: tv.van - RAND, tot: tv.tot + RAND });
+  return { tijdvak: tv, reeks: reeks.filter(x => x.vertrek >= tv.van && x.vertrek < tv.tot), vensters: gunstigeVensters(net, omg, schip, van, naar, reeks, { tv }) };
 }
 
 // Schuif: route bij vertrek = venster + n × 15 min
@@ -2844,15 +2854,17 @@ async function rekenVensters(r) {
   if (S.vensters?.sleutel === sleutel) return S.vensters;
   const tv = tijdvak(r.dag), vg = $('vensterVoortgang'), schip = rekenSchip();
   melding($('reisMelding'), tt('rekenen'), ''); vg.hidden = false; vg.firstChild.style.width = '2%';
-  await getijVooruit(tv.tot);
-  const reeks = [], n = Math.round((tv.tot - tv.van) / VENSTER);
+  await getijVooruit(tv.tot + RAND);
+  // RAND aan beide kanten alleen om mee te vergelijken (kern/65_vensters.js)
+  const ruim = [], n = Math.round((tv.tot - tv.van + 2 * RAND) / VENSTER);
   for (let i = 0; i < n; i++) {
-    reeks.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van + i * VENSTER));
+    ruim.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van - RAND + i * VENSTER));
     if (i % 6 === 5) { vg.firstChild.style.width = (90 * i / n) + '%'; await pauze(); }
   }
   // alleen vensters die nog moeten beginnen (verzoek Arjen 07-12-2026): gekozen uit de vertrektijden vanaf nu
-  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu), { tv }).filter(v => v.van >= nu);
+  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, ruim.filter(x => x.vertrek >= nu), { tv }).filter(v => v.van >= nu);
   for (const v of vensters) v.relevant = relevanteGebeurtenissen(NET, S.omg, schip, v.route, tv);
+  const reeks = ruim.filter(x => x.vertrek >= tv.van && x.vertrek < tv.tot);
   const snelst = Math.min(...reeks.filter(x => x.reistijd).map(x => x.reistijd));
   for (const x of reeks) if (x.band === 'groen' && x.reistijd > snelst * 1.15) x.band = 'oranje';
   vg.hidden = true; melding($('reisMelding'), '');

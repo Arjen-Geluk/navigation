@@ -88,15 +88,17 @@ async function rekenVensters(r) {
   if (S.vensters?.sleutel === sleutel) return S.vensters;
   const tv = tijdvak(r.dag), vg = $('vensterVoortgang'), schip = rekenSchip();
   melding($('reisMelding'), tt('rekenen'), ''); vg.hidden = false; vg.firstChild.style.width = '2%';
-  await getijVooruit(tv.tot);
-  const reeks = [], n = Math.round((tv.tot - tv.van) / VENSTER);
+  await getijVooruit(tv.tot + RAND);
+  // RAND aan beide kanten alleen om mee te vergelijken (kern/65_vensters.js)
+  const ruim = [], n = Math.round((tv.tot - tv.van + 2 * RAND) / VENSTER);
   for (let i = 0; i < n; i++) {
-    reeks.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van + i * VENSTER));
+    ruim.push(vensterReeksStap(NET, S.omg, schip, r.van, r.naar, tv.van - RAND + i * VENSTER));
     if (i % 6 === 5) { vg.firstChild.style.width = (90 * i / n) + '%'; await pauze(); }
   }
   // alleen vensters die nog moeten beginnen (verzoek Arjen 07-12-2026): gekozen uit de vertrektijden vanaf nu
-  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, reeks.filter(x => x.vertrek >= nu), { tv }).filter(v => v.van >= nu);
+  const nu = Date.now(), vensters = gunstigeVensters(NET, S.omg, schip, r.van, r.naar, ruim.filter(x => x.vertrek >= nu), { tv }).filter(v => v.van >= nu);
   for (const v of vensters) v.relevant = relevanteGebeurtenissen(NET, S.omg, schip, v.route, tv);
+  const reeks = ruim.filter(x => x.vertrek >= tv.van && x.vertrek < tv.tot);
   const snelst = Math.min(...reeks.filter(x => x.reistijd).map(x => x.reistijd));
   for (const x of reeks) if (x.band === 'groen' && x.reistijd > snelst * 1.15) x.band = 'oranje';
   vg.hidden = true; melding($('reisMelding'), '');
